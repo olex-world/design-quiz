@@ -100,6 +100,45 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .kq li .glyph.b { font-weight: 700; }
 .kq li .glyph.bi { font-weight: 700; font-style: italic; }
 .kq .note { font: 400 12px/1.4 var(--mono); color: var(--muted); margin: -4px 0 10px; }
+.qimg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 0 12px; border-radius: 12px; border: 1px solid var(--line); }
+.kq .added { display: inline-block; font: 600 11px/1 var(--mono); color: var(--accent-text); border: 1px solid var(--accent-line); border-radius: 999px; padding: 3px 7px; margin-left: 6px; vertical-align: 2px; }
+/* ── нові питання ── */
+.nq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.nq-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+.nq-filter select { font: 500 14px/1.2 var(--body); }
+.nq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.nq { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nq .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
+.nq .meta b { color: var(--fg); font-weight: 600; }
+.nq h3 { margin: 0; font: 600 16px/1.35 var(--body); overflow-wrap: anywhere; }
+.nq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nq li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; color: var(--muted); padding: 6px 10px; border-radius: 10px; overflow-wrap: anywhere; }
+.nq li .mark { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font: 700 11px/1 var(--body); }
+.nq li.ok { color: var(--fg); font-weight: 600; background: rgba(247, 107, 21, .16); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.nq li.ok .mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.nq .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.nq .acts .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.nq .confirm { margin-top: 0; }
+.modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.45); }
+.modal-card { background: var(--panel); color: var(--fg); border-radius: 20px; padding: 22px; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; display: grid; gap: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-card h2 { font-size: 20px; }
+.modal-card .sub { margin: 0; color: var(--muted); font-size: 14px; }
+.modal-card .btns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pts-pick { display: flex; gap: 8px; }
+.pts-pick button { flex: 1; min-height: 56px; border: 1.5px solid var(--line); background: var(--panel); border-radius: 14px; cursor: pointer; font: 700 20px/1 var(--display); color: var(--fg); }
+.pts-pick button small { display: block; font: 500 12px/1 var(--mono); color: var(--muted); margin-top: 4px; }
+.pts-pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.pts-pick button:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
+.ed-label { font: 500 12px/1 var(--mono); color: var(--muted); }
+.ed-q { width: 100%; min-height: 84px; resize: vertical; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font: 500 16px/1.4 var(--body); color: var(--fg); }
+.ed-q:focus { border-color: var(--accent); outline: none; }
+.ed-opts { display: grid; gap: 8px; }
+.ed-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ed-opt input[type=radio] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.ed-opt input[type=text] { width: 100%; font-size: 16px; }
+.ed-opt .rm { border: 0; background: none; color: var(--muted); font-size: 20px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+.ed-opt .rm:hover { background: var(--soft); color: var(--fg); }
+.ed-err { color: var(--red-11); font-weight: 500; min-height: 1.3em; font-size: 14px; }
 @media (max-width: 600px) {
   .kq { grid-template-columns: 26px minmax(0, 1fr); }
   .kq .n { grid-column: 1; grid-row: 1 / span 2; }
@@ -304,6 +343,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-selected="true" aria-controls="panel-stats">Статистика<span class="count" id="tabStatsCount"></span></button>
       <button type="button" role="tab" id="tab-top" data-tab="top" aria-selected="false" aria-controls="panel-top">Топ</button>
       <button type="button" role="tab" id="tab-actions" data-tab="actions" aria-selected="false" aria-controls="panel-actions">Дії</button>
+      <button type="button" role="tab" id="tab-new" data-tab="new" aria-selected="false" aria-controls="panel-new">Нові питання<span class="count" id="tabNewCount"></span></button>
     </nav>
 
     <section role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
@@ -396,9 +436,54 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       </div>
     </div>
     </section>
+
+    <section role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden>
+      <div class="nq-head">
+        <h2>Нові питання.</h2>
+        <div class="nq-filter">
+          <select id="nqTopic" aria-label="Фільтр за темою"><option value="">усі теми</option></select>
+          <select id="nqSource" aria-label="Фільтр за джерелом"><option value="">усі джерела</option></select>
+        </div>
+      </div>
+      <div id="nqBox"><div class="empty"><b>Завантажуємо.</b>Ще мить.</div></div>
+    </section>
   </section>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+
+<div class="modal" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="modal-card">
+    <h2 id="addTitle">Додати в квіз.</h2>
+    <p class="sub" id="addQ"></p>
+    <span class="ed-label">скільки балів за правильну відповідь?</span>
+    <div class="pts-pick" id="ptsPick" role="group" aria-label="Кількість балів">
+      <button type="button" data-p="1">1<small>легке</small></button>
+      <button type="button" data-p="2">2<small>середнє</small></button>
+      <button type="button" data-p="3">3<small>складне</small></button>
+    </div>
+    <div class="ed-err" id="addErr" role="alert"></div>
+    <div class="btns">
+      <button class="btn ghost" type="button" data-close>Скасувати</button>
+      <button class="btn" type="button" id="addConfirm">Додати питання</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal-card">
+    <h2 id="editTitle">Редагувати питання.</h2>
+    <label class="ed-label" for="edQ">питання</label>
+    <textarea class="ed-q" id="edQ" maxlength="400"></textarea>
+    <span class="ed-label">варіанти · познач правильний</span>
+    <div class="ed-opts" id="edOpts"></div>
+    <div><button class="btn ghost" type="button" id="edAdd">+ варіант</button></div>
+    <div class="ed-err" id="edErr" role="alert"></div>
+    <div class="btns">
+      <button class="btn ghost" type="button" data-close>Скасувати</button>
+      <button class="btn" type="button" id="edSave">Зберегти</button>
+    </div>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script src="api.js"></script>
@@ -477,6 +562,8 @@ async function login(k) {
     await loadGroup();
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
+    if (ls.get(TAB_STORE) === 'new') loadCands();
+    else dqApi('adminCandidates', { key }).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
   } catch (err) {
     if (/ключ/i.test((err && err.message) || '')) ls.del(KEY_STORE);
     $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false;
@@ -485,7 +572,7 @@ async function login(k) {
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
 $('logoutBtn').addEventListener('click', () => {
-  ls.del(KEY_STORE); key = ''; keyData = null; clearInterval(pollTimer);
+  ls.del(KEY_STORE); key = ''; keyData = null; cands = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
 });
 
@@ -752,7 +839,7 @@ $('confirmYes').addEventListener('click', async () => {
 const TAB_STORE = 'dq-admin-tab';
 let keyData = null;
 function setTab(name) {
-  if (!['quiz', 'stats', 'top', 'actions'].includes(name)) name = 'stats';
+  if (!['quiz', 'stats', 'top', 'actions', 'new'].includes(name)) name = 'stats';
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
     const on = b.dataset.tab === name;
     b.setAttribute('aria-selected', String(on));
@@ -761,6 +848,7 @@ function setTab(name) {
   });
   ls.set(TAB_STORE, name);
   if (name === 'quiz') loadKey();
+  if (name === 'new') loadCands();
   if ((name === 'stats' || name === 'top') && data) loadGroup(true);
 }
 document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
@@ -801,8 +889,14 @@ function renderKey() {
     const row = el('div', 'kq');
     row.appendChild(el('span', 'n', String(q.i + 1).padStart(2, '0')));
     const body = el('div');
-    body.appendChild(el('h3', null, q.text));
-    if (q.kind === 'image') {
+    const h3 = el('h3', null, q.text);
+    if (q.added) h3.appendChild(el('span', 'added', 'нове'));
+    body.appendChild(h3);
+    if (q.kind === 'image' && q.img && /^data:image\//.test(q.img)) {
+      const im = document.createElement('img');
+      im.className = 'qimg'; im.src = q.img; im.alt = 'Ілюстрація до питання';
+      body.appendChild(im);
+    } else if (q.kind === 'image') {
       const mock = el('div', 'mock');
       mock.setAttribute('role', 'img');
       mock.setAttribute('aria-label', 'Інтерфейс картки: сірі прямокутники на місці аватара, тексту та зображення');
@@ -893,6 +987,162 @@ function renderStatus() {
   go.type = 'button'; go.addEventListener('click', () => setTab('actions'));
   box.appendChild(go);
 }
+
+/* ── нові питання ── */
+let cands = null;
+let candsLoading = false;
+const LETTERS = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'];
+async function loadCands(force) {
+  if (cands && !force) { renderCands(); return; }
+  if (candsLoading || !key) return;
+  candsLoading = true;
+  try { cands = await dqApi('adminCandidates', { key }); renderCands(); }
+  catch (err) {
+    $('nqBox').innerHTML = '';
+    const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити.'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
+    $('nqBox').appendChild(d);
+  } finally { candsLoading = false; }
+}
+function fillFilter(sel, values) {
+  const cur = sel.value;
+  sel.length = 1;
+  [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'uk')).forEach((v) => { const o = el('option', null, v); o.value = v; sel.appendChild(o); });
+  sel.value = [...sel.options].some((o) => o.value === cur) ? cur : '';
+}
+function renderCands() {
+  const box = $('nqBox');
+  $('tabNewCount').textContent = cands.length || '';
+  fillFilter($('nqTopic'), cands.map((c) => c.topic));
+  fillFilter($('nqSource'), cands.map((c) => c.source));
+  const t = $('nqTopic').value, so = $('nqSource').value;
+  const list = cands.filter((c) => (!t || c.topic === t) && (!so || c.source === so));
+  box.innerHTML = '';
+  if (!list.length) {
+    const d = el('div', 'empty');
+    d.append(el('b', null, cands.length ? 'За цим фільтром нічого.' : 'Нових питань немає.'), document.createTextNode(cands.length ? 'Зміни тему чи джерело.' : 'Усі запропоновані питання вже розібрано.'));
+    box.appendChild(d); return;
+  }
+  const grid = el('div', 'nq-grid');
+  list.forEach((c) => grid.appendChild(candCard(c)));
+  box.appendChild(grid);
+}
+function candCard(c) {
+  const card = el('article', 'nq');
+  const meta = el('div', 'meta');
+  if (c.topic) meta.appendChild(el('span', null, c.topic));
+  if (c.source) { const s = el('span'); s.append(document.createTextNode('джерело: '), el('b', null, c.source)); meta.appendChild(s); }
+  meta.appendChild(el('span', null, `пропоновано: ${c.points} ${plural(c.points, 'бал', 'бали', 'балів')}`));
+  card.appendChild(meta);
+  card.appendChild(el('h3', null, c.text));
+  const ul = el('ul');
+  c.options.forEach((o, j) => {
+    const ok = j === c.correct;
+    const li = el('li', ok ? 'ok' : null);
+    li.append(el('span', 'mark', ok ? '✓' : LETTERS[j] || ''), el('span', null, o));
+    ul.appendChild(li);
+  });
+  card.appendChild(ul);
+  const acts = el('div', 'acts');
+  const add = el('button', 'btn', 'Додати питання'); add.type = 'button';
+  const edit = el('button', 'btn ghost', 'Редагувати'); edit.type = 'button';
+  const del = el('button', 'btn danger-ghost', 'Видалити'); del.type = 'button';
+  acts.append(add, edit, del);
+  card.appendChild(acts);
+  const conf = el('div', 'confirm'); conf.hidden = true;
+  conf.appendChild(el('p', null, 'Видалити питання назавжди? Відновити його не вийде.'));
+  const cb = el('div', 'btns');
+  const yes = el('button', 'btn danger', 'Так, видалити'); yes.type = 'button';
+  const no = el('button', 'btn ghost', 'Скасувати'); no.type = 'button';
+  cb.append(yes, no); conf.appendChild(cb); card.appendChild(conf);
+  add.addEventListener('click', () => openAdd(c));
+  edit.addEventListener('click', () => openEdit(c));
+  del.addEventListener('click', () => { acts.hidden = true; conf.hidden = false; no.focus(); });
+  no.addEventListener('click', () => { conf.hidden = true; acts.hidden = false; del.focus(); });
+  yes.addEventListener('click', async () => {
+    yes.disabled = true;
+    try {
+      await dqApi('adminCandidateDelete', { key, id: c.id });
+      cands = cands.filter((x) => x.id !== c.id); renderCands(); toast('Питання видалено');
+    } catch (err) { yes.disabled = false; toast((err && err.message) || 'Не вдалося видалити'); }
+  });
+  return card;
+}
+
+/* модалки */
+let modalReturn = null;
+function openModal(id, focusEl) {
+  modalReturn = document.activeElement;
+  $(id).hidden = false;
+  (focusEl || $(id).querySelector('button')).focus();
+}
+function closeModal(id) { $(id).hidden = true; if (modalReturn && modalReturn.focus) modalReturn.focus(); }
+document.querySelectorAll('.modal').forEach((m) => {
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m.id); });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const open = [...document.querySelectorAll('.modal')].find((m) => !m.hidden);
+  if (open) closeModal(open.id);
+});
+
+let addTarget = null, addPoints = 1;
+function setPts(p) { addPoints = p; document.querySelectorAll('#ptsPick button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === p))); }
+document.querySelectorAll('#ptsPick button').forEach((b) => b.addEventListener('click', () => setPts(Number(b.dataset.p))));
+function openAdd(c) {
+  addTarget = c; $('addQ').textContent = c.text; $('addErr').textContent = '';
+  setPts(Math.min(3, Math.max(1, c.points || 1)));
+  openModal('addModal', document.querySelector(`#ptsPick button[data-p="${addPoints}"]`));
+}
+$('addConfirm').addEventListener('click', async () => {
+  const b = $('addConfirm'); b.disabled = true; $('addErr').textContent = '';
+  try {
+    const r = await dqApi('adminCandidateAdd', { key, id: addTarget.id, points: addPoints });
+    cands = cands.filter((x) => x.id !== addTarget.id);
+    keyData = null; renderCands(); closeModal('addModal');
+    toast(`Додано в квіз · тепер ${r.total} ${plural(r.total, 'питання', 'питання', 'питань')}, максимум ${r.max}`);
+  } catch (err) { $('addErr').textContent = (err && err.message) || 'Не вдалося додати'; }
+  finally { b.disabled = false; }
+});
+
+let editTarget = null;
+function edRow(text, checked) {
+  const row = el('div', 'ed-opt');
+  const r = document.createElement('input'); r.type = 'radio'; r.name = 'edCorrect'; r.checked = !!checked; r.setAttribute('aria-label', 'Правильна відповідь');
+  const t = document.createElement('input'); t.type = 'text'; t.value = text; t.maxLength = 200; t.setAttribute('aria-label', 'Варіант відповіді');
+  const rm = el('button', 'rm', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Прибрати варіант');
+  rm.addEventListener('click', () => { if ($('edOpts').children.length > 3) row.remove(); else $('edErr').textContent = 'Потрібно щонайменше 3 варіанти.'; });
+  row.append(r, t, rm);
+  return row;
+}
+function openEdit(c) {
+  editTarget = c; $('edErr').textContent = '';
+  $('edQ').value = c.text;
+  const box = $('edOpts'); box.innerHTML = '';
+  c.options.forEach((o, j) => box.appendChild(edRow(o, j === c.correct)));
+  openModal('editModal', $('edQ'));
+}
+$('edAdd').addEventListener('click', () => {
+  if ($('edOpts').children.length >= 8) { $('edErr').textContent = 'Максимум 8 варіантів.'; return; }
+  const row = edRow('', false); $('edOpts').appendChild(row); row.querySelector('input[type=text]').focus();
+});
+$('edSave').addEventListener('click', async () => {
+  const rows = [...$('edOpts').children];
+  const options = rows.map((r) => r.querySelector('input[type=text]').value.trim());
+  const correct = rows.findIndex((r) => r.querySelector('input[type=radio]').checked);
+  const text = $('edQ').value.trim();
+  if (!text) { $('edErr').textContent = 'Питання не може бути порожнім.'; return; }
+  if (options.some((o) => !o)) { $('edErr').textContent = 'Заповни всі варіанти або прибери зайві.'; return; }
+  if (options.length < 3) { $('edErr').textContent = 'Потрібно щонайменше 3 варіанти.'; return; }
+  if (correct < 0) { $('edErr').textContent = 'Познач одну правильну відповідь.'; return; }
+  const b = $('edSave'); b.disabled = true;
+  try {
+    const saved = await dqApi('adminCandidateSave', { key, id: editTarget.id, question: { text, options, correct } });
+    cands = cands.map((x) => (x.id === saved.id ? saved : x)); renderCands(); closeModal('editModal'); toast('Зміни збережено');
+  } catch (err) { $('edErr').textContent = (err && err.message) || 'Не вдалося зберегти'; }
+  finally { b.disabled = false; }
+});
+$('nqTopic').addEventListener('change', renderCands);
+$('nqSource').addEventListener('change', renderCands);
 
 /* ── запуск ── */
 const savedKey = ls.get(KEY_STORE);

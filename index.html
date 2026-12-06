@@ -81,6 +81,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 .glyph.bi { font-weight: 700; font-style: italic; }
 .opts.glyphs .key { width: 24px; height: 24px; font-size: 11px; }
 
+.qimg { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 14px; border: 2px solid var(--fg); }
 .mock { max-width: 420px; border: 2px solid var(--fg); border-radius: 14px; overflow: hidden; background: var(--bg); }
 .mock-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 2px solid var(--fg); }
 .mock-bar b { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
@@ -253,7 +254,11 @@ function renderQuestion() {
 
   const media = $('qMedia');
   media.innerHTML = '';
-  if (q.kind === 'image') media.appendChild(skeletonMock());
+  if (q.kind === 'image' && q.img && /^data:image\//.test(q.img)) {
+    const im = document.createElement('img');
+    im.className = 'qimg'; im.src = q.img; im.alt = 'Ілюстрація до питання';
+    media.appendChild(im);
+  } else if (q.kind === 'image') media.appendChild(skeletonMock());
 
   const box = $('qOpts');
   box.className = 'opts' + (q.kind === 'glyph' ? ' glyphs' : '');

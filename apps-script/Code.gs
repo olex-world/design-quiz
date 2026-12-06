@@ -28,6 +28,9 @@ const GRACE_MIN = 10;
  * kind: 'text' (за замовчуванням) | 'glyph' (варіанти — символи) | 'image' (з ілюстрацією).
  * os — стилі для гліфів: b — жирний, bi — жирний курсив.
  */
+// Ілюстрація до питання «Це —» (скелетон YouTube), вбудована як data URL.
+const IMG_SKELETON = 'data:image/webp;base64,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';
+
 const QUIZ = [
   { q: 'Чи є чорний, білий та сірий кольорами?', o: ['так', 'ні'], c: 1, p: 1 },
   { q: 'Як називається кольорова модель, яку всі знають як CMYK?', o: ['адитивна', 'субстрактивна', 'мультиплікативна', 'дивайдерна'], c: 1, p: 1 },
@@ -50,7 +53,7 @@ const QUIZ = [
       'Коли є кілька схожих обʼєктів, найімовірніше запамʼятається той, що відрізняється від інших'
     ], c: 1, p: 1 },
   { q: 'Тестування, яке дозволяє визначити інтерес юзера до певного функціоналу/фічі без повної імплементації цієї фічі, — це', o: ['usability testing', 'diary studies', 'fake door testing', 'cognitive walkthrough'], c: 2, p: 2 },
-  { q: 'Це —', o: ['skeleton loading', 'low fidelity browser prototype'], kind: 'image', c: 0, p: 1 },
+  { q: 'Це —', o: ['skeleton loading', 'low fidelity browser prototype'], kind: 'image', img: IMG_SKELETON, c: 0, p: 1 },
   { q: 'Дизайн-патерн, при якому змінюється швидкість та, іноді, напрямок скролу вебсторінки, — це', o: ['scrolljacking', 'scroll fading', 'infinite scroll', 'diagonal scroll'], c: 0, p: 3 },
   { q: 'Якої стадії немає в Double Diamond?', o: ['develop', 'testing', 'discover', 'define'], c: 1, p: 1 },
   { q: 'Якого дизайн-процесу не існує?', o: ['IDEO Human Centered Design Model', 'Stanford D School Design Thinking Model', 'ZURB Design Thinking Model', 'IBM Design Sprint Model'], c: 3, p: 3 },
@@ -72,7 +75,19 @@ const QUIZ = [
   { q: 'Якого етапу немає в AARRR Framework?', o: ['Activation', 'Referral', 'Acquisition', 'Revenue', 'Attention', 'Retention'], c: 4, p: 1 }
 ];
 
-const MAX_SCORE = QUIZ.reduce(function (s, q) { return s + q.p; }, 0);
+const EXTRA_SHEET = 'Додані питання';
+const CAND_SHEET = 'Нові питання';
+const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
+const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source'];
+
+/** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
+function quiz_() {
+  const extra = readSheet_(EXTRA_SHEET, EXTRA_HEADERS).map(function (r) {
+    return { q: String(r[1]), o: parseJson_(r[2], []), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]) };
+  }).filter(function (q) { return q.q && q.o.length >= 2; });
+  return QUIZ.concat(extra);
+}
+function maxScore_(Q) { return Q.reduce(function (s, q) { return s + q.p; }, 0); }
 
 /* ───────────── HTTP ───────────── */
 
@@ -102,6 +117,11 @@ function doPost(e) {
       case 'adminCreateGroup': out = adminCreateGroup(b.key, b.title); break;
       case 'adminSetOpen': out = adminSetOpen(b.key, b.group, b.open, b.minutes); break;
       case 'adminReset': out = adminReset(b.key, b.group); break;
+      case 'adminCandidates': out = adminCandidates(b.key); break;
+      case 'adminCandidateAdd': out = adminCandidateAdd(b.key, b.id, b.points); break;
+      case 'adminCandidateDelete': out = adminCandidateDelete(b.key, b.id); break;
+      case 'adminCandidateSave': out = adminCandidateSave(b.key, b.id, b.question); break;
+      case 'adminCandidatesImport': out = adminCandidatesImport(b.key, b.list); break;
       default: throw new Error('Невідома дія.');
     }
     out = { ok: true, data: out };
@@ -121,14 +141,15 @@ function quizFor_(group, device) {
   group = normalizeGroup_(group);
   const meta = groups_()[group];
   const prev = findResult_(group, device);
+  const Q = quiz_();
   return {
     group: group,
     round: meta ? (meta.round || 0) : 0,
     open: isOpen_(meta, 0),
     done: prev ? { score: prev.score, name: prev.name } : null,
-    total: QUIZ.length,
-    questions: QUIZ.map(function (q, i) {
-      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text' };
+    total: Q.length,
+    questions: Q.map(function (q, i) {
+      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', img: q.img || null };
     })
   };
 }
@@ -150,13 +171,16 @@ function submit_(payload, device) {
   if (!name) throw new Error('Вкажи імʼя.');
 
   const answers = Array.isArray(payload.answers) ? payload.answers : [];
-  if (answers.length !== QUIZ.length) throw new Error('Не всі відповіді дійшли. Спробуй ще раз.');
+  const Q = quiz_();
+  const MAX_SCORE = maxScore_(Q);
+  if (!answers.length || answers.length > Q.length) throw new Error('Не всі відповіді дійшли. Спробуй ще раз.');
 
+  // Якщо питання додали, поки студент проходив квіз, нові просто не зараховуються.
   let score = 0;
-  const clean = answers.map(function (a, i) {
-    const n = Number(a);
-    const v = Number.isInteger(n) && n >= 0 && n < QUIZ[i].o.length ? n : -1;
-    if (v === QUIZ[i].c) score += QUIZ[i].p;
+  const clean = Q.map(function (q, i) {
+    const n = Number(answers[i]);
+    const v = i < answers.length && Number.isInteger(n) && n >= 0 && n < q.o.length ? n : -1;
+    if (v === q.c) score += q.p;
     return v;
   });
 
@@ -198,18 +222,19 @@ function adminOverview(key) {
     groups: list,
     quizUrl: QUIZ_URL,
     sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
-    max: MAX_SCORE,
-    total: QUIZ.length
+    max: maxScore_(quiz_()),
+    total: quiz_().length
   };
 }
 
 /** Ключ відповідей для вкладки «Квіз» дашборду. */
 function adminQuiz(key) {
   auth_(key);
+  const Q = quiz_();
   return {
-    max: MAX_SCORE,
-    questions: QUIZ.map(function (q, i) {
-      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', correct: q.c, points: q.p };
+    max: maxScore_(Q),
+    questions: Q.map(function (q, i) {
+      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', img: q.img || null, correct: q.c, points: q.p, added: !!q.extraId };
     })
   };
 }
@@ -220,13 +245,14 @@ function adminGroup(key, group) {
   const meta = groups_()[group] || { open: true, round: 0 };
   const rows = readRows_().filter(function (r) { return r.group === group; });
 
-  const stats = QUIZ.map(function (q, i) {
+  const Q = quiz_();
+  const stats = Q.map(function (q, i) {
     return { i: i, text: q.q, points: q.p, answer: q.o[q.c], correct: 0, incorrect: 0 };
   });
   rows.forEach(function (r) {
     r.answers.forEach(function (a, i) {
       if (!stats[i]) return;
-      if (a === QUIZ[i].c) stats[i].correct++; else stats[i].incorrect++;
+      if (a === Q[i].c) stats[i].correct++; else stats[i].incorrect++;
     });
   });
 
@@ -234,7 +260,7 @@ function adminGroup(key, group) {
     group: group,
     open: isOpen_(meta, 0),
     closesAt: isOpen_(meta, 0) && meta.closesAt ? meta.closesAt : null,
-    max: MAX_SCORE,
+    max: maxScore_(Q),
     participants: rows.map(function (r) {
       return { id: r.id, name: r.name, score: r.score, durationSec: r.durationSec, finishedAt: r.finishedAt };
     }),
@@ -290,7 +316,135 @@ function adminReset(key, group) {
   }
 }
 
+/* ───────────── Нові питання (кандидати) ───────────── */
+
+function candRows_() {
+  return readSheet_(CAND_SHEET, CAND_HEADERS).map(function (r) {
+    return { id: String(r[0]), text: String(r[1]), options: parseJson_(r[2], []), correct: Number(r[3]) || 0,
+      points: Number(r[4]) || 1, topic: String(r[5] || ''), source: String(r[6] || '') };
+  }).filter(function (c) { return c.id && c.text; });
+}
+
+function adminCandidates(key) {
+  auth_(key);
+  return candRows_();
+}
+
+/** Переносить питання з «Нових» у квіз з обраною кількістю балів (1–3). */
+function adminCandidateAdd(key, id, points) {
+  auth_(key);
+  const p = Math.round(Number(points));
+  if (!(p >= 1 && p <= 3)) throw new Error('Бали мають бути від 1 до 3.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const c = candRows_().filter(function (x) { return x.id === String(id); })[0];
+    if (!c) throw new Error('Питання не знайдено. Онови сторінку.');
+    validateQuestion_(c);
+    sheetOf_(EXTRA_SHEET, EXTRA_HEADERS).appendRow([c.id, c.text, JSON.stringify(c.options), c.correct, p, new Date()]);
+    deleteById_(CAND_SHEET, CAND_HEADERS, c.id);
+  } finally {
+    lock.releaseLock();
+  }
+  return { total: quiz_().length, max: maxScore_(quiz_()) };
+}
+
+/** Видаляє питання з «Нових» назавжди. */
+function adminCandidateDelete(key, id) {
+  auth_(key);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (!deleteById_(CAND_SHEET, CAND_HEADERS, String(id))) throw new Error('Питання не знайдено. Онови сторінку.');
+  } finally {
+    lock.releaseLock();
+  }
+  return true;
+}
+
+/** Зберігає відредаговане формулювання питання й відповідей. */
+function adminCandidateSave(key, id, q) {
+  auth_(key);
+  q = q || {};
+  const c = {
+    text: String(q.text || '').replace(/\s+/g, ' ').trim().slice(0, 400),
+    options: (Array.isArray(q.options) ? q.options : []).map(function (o) { return String(o || '').replace(/\s+/g, ' ').trim().slice(0, 200); }).filter(String),
+    correct: Number(q.correct)
+  };
+  validateQuestion_(c);
+  const sh = sheetOf_(CAND_SHEET, CAND_HEADERS);
+  const last = sh.getLastRow();
+  if (last < 2) throw new Error('Питання не знайдено.');
+  const ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) {
+      sh.getRange(i + 2, 2, 1, 3).setValues([[c.text, JSON.stringify(c.options), c.correct]]);
+      return candRows_().filter(function (x) { return x.id === String(id); })[0];
+    }
+  }
+  throw new Error('Питання не знайдено. Онови сторінку.');
+}
+
+/** Додає пачку кандидатів (для початкового наповнення з банку питань). Повтори за id пропускає. */
+function adminCandidatesImport(key, list) {
+  auth_(key);
+  const have = {};
+  candRows_().forEach(function (c) { have[c.id] = true; });
+  readSheet_(EXTRA_SHEET, EXTRA_HEADERS).forEach(function (r) { have[String(r[0])] = true; });
+  const sh = sheetOf_(CAND_SHEET, CAND_HEADERS);
+  let added = 0;
+  (Array.isArray(list) ? list : []).forEach(function (c) {
+    if (!c || !c.id || have[c.id]) return;
+    validateQuestion_(c);
+    sh.appendRow([String(c.id), c.text, JSON.stringify(c.options), Number(c.correct), Number(c.points) || 1, c.topic || '', c.source || '']);
+    have[c.id] = true; added++;
+  });
+  return added;
+}
+
+function validateQuestion_(c) {
+  if (!c.text) throw new Error('Питання не може бути порожнім.');
+  if (!Array.isArray(c.options) || c.options.length < 3) throw new Error('Потрібно щонайменше 3 варіанти відповіді.');
+  if (!(Number.isInteger(c.correct) && c.correct >= 0 && c.correct < c.options.length)) throw new Error('Познач одну правильну відповідь.');
+}
+
 /* ───────────── Службове ───────────── */
+
+function sheetOf_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A:A').setNumberFormat('@');
+  }
+  return sh;
+}
+
+function readSheet_(name, headers) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh) return [];
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, headers.length).getValues().filter(function (r) { return r[0] !== ''; });
+}
+
+function deleteById_(name, headers, id) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh) return false;
+  const last = sh.getLastRow();
+  if (last < 2) return false;
+  const ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === id) { sh.deleteRow(i + 2); return true; }
+  }
+  return false;
+}
+
+function parseJson_(v, fallback) {
+  try { return JSON.parse(v); } catch (e) { return fallback; }
+}
 
 /** Чи відкрита група зараз. graceMin — запас хвилин після спливання таймера. */
 function isOpen_(meta, graceMin) {
@@ -373,5 +527,5 @@ function toDate_(v) {
 /** Запусти один раз вручну з редактора, щоб створити аркуш і надати доступи. */
 function setup() {
   sheet_().getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
-  Logger.log('Готово. Максимум балів: ' + MAX_SCORE + ', питань: ' + QUIZ.length);
+  Logger.log('Готово. Максимум балів: ' + maxScore_(quiz_()) + ', питань: ' + quiz_().length);
 }
