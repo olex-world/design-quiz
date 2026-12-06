@@ -1067,7 +1067,7 @@ function candCard(c) {
   const acts = el('div', 'acts');
   const add = el('button', 'btn', 'Додати питання'); add.type = 'button';
   const edit = el('button', 'btn secondary', 'Редагувати'); edit.type = 'button';
-  const del = el('button', 'btn danger-ghost', 'Видалити'); del.type = 'button';
+  const del = el('button', 'btn tertiary', 'Видалити'); del.type = 'button';
   acts.append(add, edit, del);
   card.appendChild(acts);
   const conf = el('div', 'confirm'); conf.hidden = true;
