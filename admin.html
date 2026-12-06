@@ -327,12 +327,12 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
   </header>
 
   <section class="gate" id="loading" hidden>
-    <h1 class="title">Завантажуємо.</h1>
+    <h1 class="title">Завантажуємо</h1>
     <p>Зʼєднуємось із таблицею, це може зайняти кілька секунд.</p>
   </section>
 
   <section class="gate" id="gate" hidden>
-    <h1 class="title">Дашборд.</h1>
+    <h1 class="title">Дашборд</h1>
     <p>Введи ключ доступу (константа ADMIN_KEY у Code.gs). Браузер запамʼятає його лише на цьому пристрої.</p>
     <form id="gateForm" autocomplete="off">
       <input type="password" id="keyInput" placeholder="ключ доступу" aria-label="Ключ доступу">
@@ -343,7 +343,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
   <section id="main" hidden>
     <div class="head">
-      <h1 class="title">Дашборд.</h1>
+      <h1 class="title">Дашборд</h1>
       <div class="sync" id="sync"></div>
     </div>
 
@@ -358,11 +358,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <section role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
       <div class="panel">
         <div class="panel-head">
-          <h2>Питання і правильні відповіді.</h2>
+          <h2>Питання і правильні відповіді</h2>
           <div class="keysum" id="keySum"></div>
         </div>
         <div class="pfilter" id="ptsFilter" role="group" aria-label="Фільтр за балами"></div>
-        <div id="keyBox"><div class="empty"><b>Завантажуємо.</b>Ще мить.</div></div>
+        <div id="keyBox"><div class="empty"><b>Завантажуємо</b>Ще мить.</div></div>
       </div>
     </section>
 
@@ -375,16 +375,16 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           <div class="tile"><span class="eyebrow">медіана балів</span><span class="val" id="tMedian">—</span><span class="sub" id="tMedianSub"></span></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Бали учасників.</h2><span class="eyebrow" id="stripNote"></span></div>
+          <div class="panel-head"><h2>Бали учасників</h2><span class="eyebrow" id="stripNote"></span></div>
           <div id="stripBox"></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Учасники.</h2><span class="eyebrow" id="peopleNote"></span></div>
+          <div class="panel-head"><h2>Учасники</h2><span class="eyebrow" id="peopleNote"></span></div>
           <div id="peopleBox"></div>
         </div>
         <div class="panel">
           <div class="panel-head">
-            <h2>Відповіді по питаннях.</h2>
+            <h2>Відповіді по питаннях</h2>
             <div class="seg" role="group" aria-label="Сортування питань">
               <button type="button" data-sort="order" aria-pressed="true">за порядком</button>
               <button type="button" data-sort="hard" aria-pressed="false">найскладніші</button>
@@ -398,11 +398,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <section role="tabpanel" id="panel-top" aria-labelledby="tab-top" hidden>
       <div class="col">
         <div class="panel">
-          <div class="panel-head"><h2>Топ-3.</h2></div>
+          <div class="panel-head"><h2>Топ-3</h2></div>
           <div id="podiumBox"></div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h2>Рейтинг.</h2><span class="eyebrow" id="rankNote"></span></div>
+          <div class="panel-head"><h2>Рейтинг</h2><span class="eyebrow" id="rankNote"></span></div>
           <div id="rankBox"></div>
         </div>
       </div>
@@ -412,7 +412,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <div class="toprow">
       <div class="panel share">
         <div class="share-main">
-          <div class="panel-head"><h2>Надіслати.</h2></div>
+          <div class="panel-head"><h2>Надіслати</h2></div>
           <span class="eyebrow">посилання для студентів</span>
           <div class="share-link">
             <input type="text" id="shareInput" readonly aria-label="Посилання на квіз">
@@ -433,7 +433,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       </div>
 
       <div class="panel danger-zone">
-        <div class="panel-head"><h2>Скинути результати.</h2></div>
+        <div class="panel-head"><h2>Скинути результати</h2></div>
         <p>Видаляє всі результати з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.</p>
         <button class="btn danger-ghost" id="resetBtn" type="button">Скинути результати</button>
         <div class="confirm" id="confirmBox" hidden>
@@ -449,13 +449,13 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
     <section role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden>
       <div class="nq-head">
-        <h2>Нові питання.</h2>
+        <h2>Нові питання</h2>
         <div class="nq-filter">
           <select id="nqTopic" aria-label="Фільтр за темою"><option value="">усі теми</option></select>
           <select id="nqSource" aria-label="Фільтр за джерелом"><option value="">усі джерела</option></select>
         </div>
       </div>
-      <div id="nqBox"><div class="empty"><b>Завантажуємо.</b>Ще мить.</div></div>
+      <div id="nqBox"><div class="empty"><b>Завантажуємо</b>Ще мить.</div></div>
     </section>
   </section>
 </div>
@@ -463,7 +463,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
 <div class="modal" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="addTitle">
   <div class="modal-card">
-    <h2 id="addTitle">Додати в квіз.</h2>
+    <h2 id="addTitle">Додати в квіз</h2>
     <p class="sub" id="addQ"></p>
     <span class="ed-label">скільки балів за правильну відповідь?</span>
     <div class="pts-pick" id="ptsPick" role="group" aria-label="Кількість балів">
@@ -481,7 +481,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
 <div class="modal" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="modal-card">
-    <h2 id="editTitle">Редагувати питання.</h2>
+    <h2 id="editTitle">Редагувати питання</h2>
     <label class="ed-label" for="edQ">питання</label>
     <textarea class="ed-q" id="edQ" maxlength="400"></textarea>
     <span class="ed-label">варіанти · познач правильний</span>
@@ -629,7 +629,7 @@ function renderTiles() {
 function emptyState(box) {
   box.innerHTML = '';
   const d = el('div', 'empty');
-  d.append(el('b', null, 'Поки ніхто не пройшов.'), document.createTextNode('Надішли студентам посилання вище. Нові результати зʼявляться тут самі.'));
+  d.append(el('b', null, 'Поки ніхто не пройшов'), document.createTextNode('Надішли студентам посилання вище. Нові результати зʼявляться тут самі.'));
   box.appendChild(d);
 }
 
@@ -880,7 +880,7 @@ async function loadKey() {
   } catch (err) {
     $('keyBox').innerHTML = '';
     const d = el('div', 'empty');
-    d.append(el('b', null, 'Не вдалося завантажити.'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
+    d.append(el('b', null, 'Не вдалося завантажити'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
     $('keyBox').appendChild(d);
   }
 }
@@ -1022,7 +1022,7 @@ async function loadCands(force) {
   try { cands = await dqApi('adminCandidates', { key }); renderCands(); }
   catch (err) {
     $('nqBox').innerHTML = '';
-    const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити.'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
+    const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
     $('nqBox').appendChild(d);
   } finally { candsLoading = false; }
 }
@@ -1042,7 +1042,7 @@ function renderCands() {
   box.innerHTML = '';
   if (!list.length) {
     const d = el('div', 'empty');
-    d.append(el('b', null, cands.length ? 'За цим фільтром нічого.' : 'Нових питань немає.'), document.createTextNode(cands.length ? 'Зміни тему чи джерело.' : 'Усі запропоновані питання вже розібрано.'));
+    d.append(el('b', null, cands.length ? 'За цим фільтром нічого' : 'Нових питань немає'), document.createTextNode(cands.length ? 'Зміни тему чи джерело.' : 'Усі запропоновані питання вже розібрано.'));
     box.appendChild(d); return;
   }
   const grid = el('div', 'nq-grid');
