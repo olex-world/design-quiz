@@ -35,7 +35,9 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; min-height: 24px; }
 .topright { display: inline-flex; gap: 16px; align-items: center; }
-.install { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--fg); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-transform: lowercase; }
+.install { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: -8px 0; border-radius: 50%; background: none; border: 0; padding: 0; color: var(--fg); cursor: pointer; }
+.install:hover { background: var(--accent-soft); color: var(--accent-text); }
+.install:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 1px; }
 .brand { color: var(--fg); font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
 .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 40px; gap: 32px; }
 
@@ -111,7 +113,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 <div class="app">
   <header class="topbar">
     <span class="brand">projector.</span>
-    <span class="topright"><button type="button" class="install" data-install hidden>встановити ↓</button><span id="meta">design quiz</span></span>
+    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><span id="meta">design quiz</span></span>
   </header>
   <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
 
