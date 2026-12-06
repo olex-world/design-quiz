@@ -64,11 +64,90 @@ input:focus, select:focus { border-color: var(--fg); outline: none; }
 .sync { font: 400 12px/1.4 var(--mono); color: var(--muted); }
 .sync .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
 
-.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 22px; scrollbar-width: none; }
-.tabs button { flex: none; border: 0; background: none; padding: 12px 14px; min-height: 44px; font: 600 15px/1 var(--body); color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }
+.tabs button {
+  border: 0; background: none; cursor: pointer; white-space: nowrap; min-height: 44px;
+  font: 700 17px/1 var(--display); letter-spacing: -0.01em; color: var(--muted);
+  padding: 12px 14px 14px; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
 .tabs button:hover { color: var(--fg); }
 .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
 .tabs button:focus-visible { outline: 2.5px solid var(--fg); outline-offset: -2px; }
+.tabs .count { font: 500 12px/1 var(--mono); color: var(--muted); margin-left: 6px; }
+.keysum { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 500 13px/1.4 var(--mono); color: var(--muted); }
+.keysum b { color: var(--fg); font-weight: 600; }
+.keylist { display: grid; gap: 0; }
+.kq { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.kq:last-child { border-bottom: 0; }
+.kq .n { font: 600 12px/1.6 var(--mono); color: var(--muted); }
+.kq h3 { margin: 0 0 10px; font: 600 16px/1.35 var(--body); }
+.kq .pts { margin: 0; align-self: start; }
+.kq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kq li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; color: var(--muted); padding: 7px 10px; border-radius: 10px; }
+.kq li .mark { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font: 700 11px/1 var(--body); }
+.kq li.ok { color: var(--fg); font-weight: 600; background: var(--good-soft); }
+.kq li.ok .mark { background: var(--good); border-color: var(--good); color: #fff; }
+.kq li .glyph { font: 400 22px/1 Georgia, "Times New Roman", serif; }
+.kq li .glyph.b { font-weight: 700; }
+.kq li .glyph.bi { font-weight: 700; font-style: italic; }
+.kq .note { font: 400 12px/1.4 var(--mono); color: var(--muted); margin: -4px 0 10px; }
+@media (max-width: 600px) {
+  .kq { grid-template-columns: 26px minmax(0, 1fr); }
+  .kq .n { grid-column: 1; grid-row: 1 / span 2; }
+  .kq .pts { grid-column: 2; grid-row: 1; justify-self: start; }
+  .kq > div { grid-column: 2; grid-row: 2; min-width: 0; }
+}
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; max-width: 720px; margin: 8px auto 4px; }
+.pod { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.pod .who { font: 700 15px/1.25 var(--body); max-width: 100%; overflow-wrap: anywhere; }
+.pod .pts-big { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pod .pts-big small { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: 0; margin-left: 3px; }
+.pod .step {
+  width: 100%; border-radius: 14px 14px 0 0; background: var(--soft); border: 1px solid var(--line); border-bottom: 0;
+  display: grid; place-items: start center; padding-top: 12px;
+  font: 800 40px/1 var(--display); letter-spacing: -0.04em; color: var(--muted);
+}
+.pod.p1 .step { height: 150px; background: var(--fg); color: var(--invert-fg); border-color: var(--fg); }
+.pod.p2 .step { height: 108px; }
+.pod.p3 .step { height: 78px; }
+.pod.empty .step { opacity: .45; }
+.ava { flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--soft); color: var(--fg); font: 700 15px/1 var(--body); text-transform: uppercase; }
+.pod .ava { width: 64px; height: 64px; font-size: 20px; box-shadow: 0 0 0 3px var(--panel), 0 0 0 6px var(--medal, var(--line)); }
+.pod.p1 .ava { width: 84px; height: 84px; font-size: 26px; }
+.pod.p1 { --medal: #d4a72c; }
+.pod.p2 { --medal: #a7adb4; }
+.pod.p3 { --medal: #b8763e; }
+.podium-base { max-width: 720px; margin: 0 auto 6px; border-top: 2px solid var(--fg); }
+.tie-note { text-align: center; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 10px; }
+.rank-list { display: grid; }
+.rk { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rk:last-child { border-bottom: 0; }
+.rk .place { font: 600 13px/1 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.rk .ava { width: 36px; height: 36px; font-size: 13px; }
+.rk .nm { min-width: 0; }
+.rk .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.rk .sc { font: 700 18px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk .sc small { font: 500 12px/1 var(--mono); color: var(--muted); margin-left: 2px; }
+.rk.medal .place { color: var(--fg); }
+@media (max-width: 520px) {
+  .podium { gap: 6px; }
+  .pod .ava { width: 48px; height: 48px; font-size: 16px; }
+  .pod.p1 .ava { width: 62px; height: 62px; font-size: 20px; }
+  .pod .who { font-size: 13px; }
+  .pod .pts-big { font-size: 20px; }
+  .pod.p1 .step { height: 120px; } .pod.p2 .step { height: 86px; } .pod.p3 .step { height: 62px; }
+  .pod .step { font-size: 30px; }
+}
+.mock { max-width: 340px; margin: 0 0 12px; border: 2px solid var(--fg); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.mock-bar { display: flex; gap: 5px; padding: 8px 10px; border-bottom: 2px solid var(--fg); }
+.mock-bar b { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.mock-body { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 14px; }
+.sk { background: var(--line); border-radius: 5px; }
+.sk.ava { width: 52px; height: 52px; border-radius: 50%; }
+.sk-lines { display: grid; gap: 8px; align-content: center; }
+.sk-lines .sk, .sk-row .sk { height: 10px; }
+.sk.wide { grid-column: 1 / -1; height: 88px; border-radius: 8px; }
+.sk-row { grid-column: 1 / -1; display: grid; gap: 8px; }
 .statusline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font: 500 14px/1.3 var(--body); }
 .statusline .st { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .statusline .st i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
@@ -224,13 +303,23 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </div>
 
     <nav class="tabs" role="tablist" aria-label="Розділи дашборду">
-      <button type="button" role="tab" data-tab="overview" id="tab-overview">Огляд</button>
-      <button type="button" role="tab" data-tab="people" id="tab-people">Учасники</button>
-      <button type="button" role="tab" data-tab="answers" id="tab-answers">Відповіді</button>
-      <button type="button" role="tab" data-tab="settings" id="tab-settings">Налаштування</button>
+      <button type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-selected="false" aria-controls="panel-quiz">Квіз<span class="count" id="tabQuizCount"></span></button>
+      <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-selected="true" aria-controls="panel-stats">Статистика<span class="count" id="tabStatsCount"></span></button>
+      <button type="button" role="tab" id="tab-top" data-tab="top" aria-selected="false" aria-controls="panel-top">Топ</button>
+      <button type="button" role="tab" id="tab-actions" data-tab="actions" aria-selected="false" aria-controls="panel-actions">Дії</button>
     </nav>
 
-    <div class="pane" role="tabpanel" data-pane="overview" aria-labelledby="tab-overview">
+    <section role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Питання і правильні відповіді.</h2>
+          <div class="keysum" id="keySum"></div>
+        </div>
+        <div id="keyBox"><div class="empty"><b>Завантажуємо.</b>Ще мить.</div></div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="panel-stats" aria-labelledby="tab-stats">
       <div class="col">
         <div class="statusline" id="statusLine"></div>
         <div class="tiles">
@@ -242,17 +331,10 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           <div class="panel-head"><h2>Бали учасників.</h2><span class="eyebrow" id="stripNote"></span></div>
           <div id="stripBox"></div>
         </div>
-      </div>
-    </div>
-
-    <div class="pane" role="tabpanel" data-pane="people" aria-labelledby="tab-people" hidden>
         <div class="panel">
           <div class="panel-head"><h2>Учасники.</h2><span class="eyebrow" id="peopleNote"></span></div>
           <div id="peopleBox"></div>
         </div>
-    </div>
-
-    <div class="pane" role="tabpanel" data-pane="answers" aria-labelledby="tab-answers" hidden>
         <div class="panel">
           <div class="panel-head">
             <h2>Відповіді по питаннях.</h2>
@@ -263,9 +345,23 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           </div>
           <div id="qBox"></div>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <div class="pane" role="tabpanel" data-pane="settings" aria-labelledby="tab-settings" hidden>
+    <section role="tabpanel" id="panel-top" aria-labelledby="tab-top" hidden>
+      <div class="col">
+        <div class="panel">
+          <div class="panel-head"><h2>Топ-3.</h2></div>
+          <div id="podiumBox"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Рейтинг.</h2><span class="eyebrow" id="rankNote"></span></div>
+          <div id="rankBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="panel-actions" aria-labelledby="tab-actions" hidden>
     <div class="toprow">
       <div class="panel share">
         <div class="share-main">
@@ -303,7 +399,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         </div>
       </div>
     </div>
-    </div>
+    </section>
   </section>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -393,6 +489,7 @@ async function login(k) {
     renderGroupSelect();
     await loadGroup();
     startPolling();
+    if (ls.get(TAB_STORE) === 'quiz') loadKey();
   } catch (err) {
     if (/ключ/i.test((err && err.message) || '')) ls.del(KEY_STORE);
     $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false;
@@ -401,7 +498,7 @@ async function login(k) {
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
 $('logoutBtn').addEventListener('click', () => {
-  ls.del(KEY_STORE); key = ''; clearInterval(pollTimer);
+  ls.del(KEY_STORE); key = ''; keyData = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
 });
 
@@ -457,7 +554,8 @@ function startPolling() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && key && data) loadGroup(true); });
 
 function renderAll() {
-  renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare(); renderStatus();
+  renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare(); renderStatus(); renderTop();
+  $('tabStatsCount').textContent = data.participants.length || '';
   const opt = [...$('groupSel').options].find((o) => o.value === current);
   if (opt) opt.textContent = `${current} · ${data.participants.length}`;
 }
@@ -703,23 +801,140 @@ $('confirmYes').addEventListener('click', async () => {
 });
 
 
-/* ── таби ── */
+/* ── вкладки ── */
 const TAB_STORE = 'dq-admin-tab';
+let keyData = null;
 function setTab(name) {
-  if (!document.querySelector(`.pane[data-pane="${name}"]`)) name = 'overview';
-  document.querySelectorAll('.tabs [role=tab]').forEach((b) => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-  document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+  if (!['quiz', 'stats', 'top', 'actions'].includes(name)) name = 'stats';
+  document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    $('panel-' + b.dataset.tab).hidden = !on;
+  });
   ls.set(TAB_STORE, name);
+  if (name === 'quiz') loadKey();
+  if ((name === 'stats' || name === 'top') && data) loadGroup(true);
 }
-document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-document.querySelector('.tabs').addEventListener('keydown', (e) => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
-  const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-  setTab(next.dataset.tab); next.focus();
+document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+  b.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+    const i = tabs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : -1);
+    const next = tabs[(i + tabs.length) % tabs.length];
+    next.focus(); setTab(next.dataset.tab);
+  });
 });
-setTab(ls.get(TAB_STORE) || 'overview');
+
+async function loadKey() {
+  if (keyData || !key) return;
+  try {
+    keyData = await dqApi('adminQuiz', { key });
+    renderKey();
+  } catch (err) {
+    $('keyBox').innerHTML = '';
+    const d = el('div', 'empty');
+    d.append(el('b', null, 'Не вдалося завантажити.'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
+    $('keyBox').appendChild(d);
+  }
+}
+function renderKey() {
+  const qs = keyData.questions;
+  $('tabQuizCount').textContent = qs.length;
+  const byPts = {};
+  qs.forEach((q) => { byPts[q.points] = (byPts[q.points] || 0) + 1; });
+  const sum = $('keySum'); sum.innerHTML = '';
+  const add = (label, val) => { const s = el('span'); s.append(document.createTextNode(label + ' '), el('b', null, val)); sum.appendChild(s); };
+  add('питань', String(qs.length));
+  add('максимум', keyData.max + ' ' + plural(keyData.max, 'бал', 'бали', 'балів'));
+  Object.keys(byPts).sort((a, b) => b - a).forEach((p) => add('по ' + p + ' ' + plural(+p, 'балу', 'бали', 'балів') + ':', byPts[p] + ' ' + plural(byPts[p], 'питання', 'питання', 'питань')));
+  const list = el('div', 'keylist');
+  qs.forEach((q) => {
+    const row = el('div', 'kq');
+    row.appendChild(el('span', 'n', String(q.i + 1).padStart(2, '0')));
+    const body = el('div');
+    body.appendChild(el('h3', null, q.text));
+    if (q.kind === 'image') {
+      const mock = el('div', 'mock');
+      mock.setAttribute('role', 'img');
+      mock.setAttribute('aria-label', 'Інтерфейс картки: сірі прямокутники на місці аватара, тексту та зображення');
+      mock.innerHTML =
+        '<div class="mock-bar"><b></b><b></b><b></b></div>' +
+        '<div class="mock-body">' +
+          '<div class="sk ava"></div>' +
+          '<div class="sk-lines"><div class="sk" style="width:70%"></div><div class="sk" style="width:45%"></div></div>' +
+          '<div class="sk wide"></div>' +
+          '<div class="sk-row"><div class="sk"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:60%"></div></div>' +
+        '</div>';
+      body.appendChild(mock);
+      body.appendChild(el('div', 'note', 'цю ілюстрацію студент бачить у квізі'));
+    }
+    const ul = el('ul');
+    q.options.forEach((o, j) => {
+      const ok = j === q.correct;
+      const li = el('li', ok ? 'ok' : null);
+      li.appendChild(el('span', 'mark', ok ? '✓' : ''));
+      li.appendChild(el('span', q.kind === 'glyph' ? 'glyph ' + ((q.styles && q.styles[j]) || '') : null, o));
+      if (ok) li.setAttribute('aria-label', 'Правильна відповідь: ' + o);
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    row.appendChild(body);
+    row.appendChild(el('span', 'pts' + (q.points === 1 ? ' p1' : ''), q.points + ' ' + plural(q.points, 'бал', 'бали', 'балів')));
+    list.appendChild(row);
+  });
+  $('keyBox').innerHTML = ''; $('keyBox').appendChild(list);
+}
+
+/* ── топ ── */
+function initials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('') || '?';
+}
+function avatar(p) { return el('span', 'ava', initials(p.name)); }
+function ranked() {
+  const list = data.participants.slice().sort((a, b) => b.score - a.score || a.durationSec - b.durationSec || a.name.localeCompare(b.name, 'uk'));
+  list.forEach((p, i) => { p.place = i + 1; }); // при рівних балах вище швидший
+  return list;
+}
+function renderTop() {
+  const pBox = $('podiumBox'), rBox = $('rankBox');
+  const list = ranked();
+  $('rankNote').textContent = list.length ? list.length + ' ' + plural(list.length, 'студент', 'студенти', 'студентів') + ' · від більшого балу до меншого' : '';
+  if (!list.length) { emptyState(pBox); rBox.innerHTML = ''; return; }
+  pBox.innerHTML = '';
+  const podium = el('div', 'podium');
+  [[1, list[1]], [0, list[0]], [2, list[2]]].forEach(([i, p]) => {
+    const pos = i + 1;
+    const pod = el('div', 'pod p' + pos + (p ? '' : ' empty'));
+    if (p) {
+      pod.appendChild(avatar(p));
+      pod.appendChild(el('div', 'who', p.name));
+      const pts = el('div', 'pts-big'); pts.append(document.createTextNode(p.score), el('small', null, plural(p.score, 'бал', 'бали', 'балів')));
+      pod.appendChild(pts);
+      pod.setAttribute('aria-label', pos + ' місце: ' + p.name + ', ' + p.score + ' ' + plural(p.score, 'бал', 'бали', 'балів'));
+    }
+    pod.appendChild(el('div', 'step', String(pos)));
+    podium.appendChild(pod);
+  });
+  pBox.append(podium, el('div', 'podium-base'));
+  const top3 = list.slice(0, 3);
+  if ((top3.length > 1 && new Set(top3.map((p) => p.score)).size < top3.length) || (list[3] && list[3].score === list[2].score)) {
+    pBox.appendChild(el('div', 'tie-note', 'при однакових балах вище той, хто пройшов квіз швидше'));
+  }
+  const rl = el('div', 'rank-list');
+  list.forEach((p, i) => {
+    const row = el('div', 'rk' + (i < 3 ? ' medal' : ''));
+    row.appendChild(el('span', 'place', p.place));
+    row.appendChild(avatar(p));
+    const nm = el('div', 'nm'); nm.appendChild(el('b', null, p.name));
+    row.appendChild(nm);
+    const sc = el('span', 'sc'); sc.append(document.createTextNode(p.score), el('small', null, '/' + data.max));
+    row.appendChild(sc);
+    rl.appendChild(row);
+  });
+  rBox.innerHTML = ''; rBox.appendChild(rl);
+}
 
 function renderStatus() {
   const box = $('statusLine'); if (!box || !data) return;
@@ -728,12 +943,13 @@ function renderStatus() {
   box.appendChild(st);
   if (data.open && data.closesAt) box.appendChild(el('span', 'eyebrow', `закриється о ${new Date(data.closesAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`));
   const go = el('button', 'linkbtn', data.open ? 'посилання й таймер' : 'відкрити квіз');
-  go.type = 'button'; go.addEventListener('click', () => setTab('settings'));
+  go.type = 'button'; go.addEventListener('click', () => setTab('actions'));
   box.appendChild(go);
 }
 
 /* ── запуск ── */
 const savedKey = ls.get(KEY_STORE);
+setTab(ls.get(TAB_STORE) || 'stats');
 if (savedKey) login(savedKey); else { $('gate').hidden = false; $('keyInput').focus(); }
 </script>
 </body>

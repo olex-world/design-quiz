@@ -92,6 +92,7 @@ function doPost(e) {
         out = submit_(b.payload || {}, device); break;
       case 'adminOverview': out = adminOverview(b.key); break;
       case 'adminGroup': out = adminGroup(b.key, b.group); break;
+      case 'adminQuiz': out = adminQuiz(b.key); break;
       case 'adminCreateGroup': out = adminCreateGroup(b.key, b.title); break;
       case 'adminSetOpen': out = adminSetOpen(b.key, b.group, b.open, b.minutes); break;
       case 'adminReset': out = adminReset(b.key, b.group); break;
@@ -193,6 +194,17 @@ function adminOverview(key) {
     sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
     max: MAX_SCORE,
     total: QUIZ.length
+  };
+}
+
+/** Ключ відповідей для вкладки «Квіз» дашборду. */
+function adminQuiz(key) {
+  auth_(key);
+  return {
+    max: MAX_SCORE,
+    questions: QUIZ.map(function (q, i) {
+      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', correct: q.c, points: q.p };
+    })
   };
 }
 
