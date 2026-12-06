@@ -5,6 +5,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дашборд">
 <link rel="stylesheet" href="tokens.css">
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -266,6 +269,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
   <header class="topbar">
     <div class="brand">projector.<span>дашборд квізу</span></div>
     <nav class="toplinks" id="topLinks" hidden>
+      <button class="linkbtn" type="button" data-install hidden>встановити ↓</button>
       <a id="sheetLink" href="#" target="_blank" rel="noopener">таблиця ↗</a>
       <button class="linkbtn" id="logoutBtn" type="button">вийти</button>
     </nav>
@@ -395,6 +399,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="install.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';

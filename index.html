@@ -5,6 +5,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz">
 <link rel="stylesheet" href="tokens.css">
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,6 +34,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; min-height: 24px; }
+.topright { display: inline-flex; gap: 16px; align-items: center; }
+.install { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--fg); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-transform: lowercase; }
 .brand { color: var(--fg); font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
 .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 40px; gap: 32px; }
 
@@ -106,7 +111,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 <div class="app">
   <header class="topbar">
     <span class="brand">projector.</span>
-    <span id="meta">design quiz</span>
+    <span class="topright"><button type="button" class="install" data-install hidden>встановити ↓</button><span id="meta">design quiz</span></span>
   </header>
   <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
 
@@ -160,6 +165,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="install.js"></script>
 <script>
 const GROUP = new URLSearchParams(location.search).get('group') || 'general';
 
