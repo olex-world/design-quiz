@@ -154,7 +154,6 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
   <main class="screen" id="sDone" hidden>
     <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
-    <div class="hint" id="doneNote" hidden>Ти вже проходив цей квіз, це твій результат.</div>
   </main>
 
   <main class="screen center-msg" id="sClosed" hidden>
@@ -361,7 +360,6 @@ function showDone(score, repeat, name) {
   $('doneName').textContent = fn ? fn + ',' : '';
   $('doneName').hidden = !fn;
   $('meta').textContent = 'design quiz';
-  $('doneNote').hidden = !repeat;
   $('scoreWord').textContent = balWord(score);
   show('sDone');
   const el = $('scoreNum');
