@@ -182,6 +182,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </nav>
   </header>
 
+  <section class="gate" id="loading" hidden>
+    <h1 class="title">Завантажуємо.</h1>
+    <p>Зʼєднуємось із таблицею, це може зайняти кілька секунд.</p>
+  </section>
+
   <section class="gate" id="gate" hidden>
     <h1 class="title">Дашборд.</h1>
     <p>Введи ключ доступу (константа ADMIN_KEY у Code.gs). Браузер запамʼятає його лише на цьому пристрої.</p>
@@ -349,6 +354,7 @@ function shareUrl(group) {
 async function login(k) {
   $('gateErr').textContent = '';
   $('gateBtn').disabled = true;
+  $('gate').hidden = true; $('loading').hidden = false;
   try {
     overview = await dqApi('adminOverview', { key: k });
     key = k; ls.set(KEY_STORE, k);
@@ -364,7 +370,7 @@ async function login(k) {
     if (/ключ/i.test((err && err.message) || '')) ls.del(KEY_STORE);
     $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false;
     $('gateErr').textContent = (err && err.message) || 'Не вдалося увійти.';
-  } finally { $('gateBtn').disabled = false; }
+  } finally { $('gateBtn').disabled = false; $('loading').hidden = true; }
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
 $('logoutBtn').addEventListener('click', () => {
