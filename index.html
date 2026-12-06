@@ -96,7 +96,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 
 .done-title { margin: 0; font: 800 clamp(38px, 7.6vw, 88px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
 .score-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; font: 500 clamp(22px, 3vw, 30px)/1.2 var(--body); }
-.score-num { color: var(--accent-text); font: 800 clamp(96px, 20vw, 200px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.score-num { color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .06em .04em 0; font: 800 clamp(96px, 20vw, 200px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
 .center-msg h1 { margin: 0; font: 800 clamp(32px, 6vw, 64px)/1 var(--display); letter-spacing: -0.04em; }
 .center-msg p { margin: 0; color: var(--muted); max-width: 46ch; font-size: 18px; }
 
