@@ -64,6 +64,17 @@ input:focus, select:focus { border-color: var(--fg); outline: none; }
 .sync { font: 400 12px/1.4 var(--mono); color: var(--muted); }
 .sync .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
 
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 22px; scrollbar-width: none; }
+.tabs button { flex: none; border: 0; background: none; padding: 12px 14px; min-height: 44px; font: 600 15px/1 var(--body); color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+.tabs button:focus-visible { outline: 2.5px solid var(--fg); outline-offset: -2px; }
+.statusline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font: 500 14px/1.3 var(--body); }
+.statusline .st { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.statusline .st i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+.statusline .st.on i { background: var(--good); }
+.statusline .linkbtn { font: 500 13px/1 var(--mono); text-decoration: underline; text-underline-offset: 3px; }
+.toprow { margin-bottom: 0; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .toprow { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: stretch; }
 @media (max-width: 860px) { .toprow { grid-template-columns: minmax(0, 1fr); } }
@@ -212,6 +223,49 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <div class="sync" id="sync"></div>
     </div>
 
+    <nav class="tabs" role="tablist" aria-label="Розділи дашборду">
+      <button type="button" role="tab" data-tab="overview" id="tab-overview">Огляд</button>
+      <button type="button" role="tab" data-tab="people" id="tab-people">Учасники</button>
+      <button type="button" role="tab" data-tab="answers" id="tab-answers">Відповіді</button>
+      <button type="button" role="tab" data-tab="settings" id="tab-settings">Налаштування</button>
+    </nav>
+
+    <div class="pane" role="tabpanel" data-pane="overview" aria-labelledby="tab-overview">
+      <div class="col">
+        <div class="statusline" id="statusLine"></div>
+        <div class="tiles">
+          <div class="tile"><span class="eyebrow">пройшли квіз</span><span class="val" id="tCount">0</span><span class="sub" id="tCountSub">учасників</span></div>
+          <div class="tile"><span class="eyebrow">середній час</span><span class="val" id="tTime">—</span><span class="sub" id="tTimeSub">хв:сек</span></div>
+          <div class="tile"><span class="eyebrow">медіана балів</span><span class="val" id="tMedian">—</span><span class="sub" id="tMedianSub"></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Бали учасників.</h2><span class="eyebrow" id="stripNote"></span></div>
+          <div id="stripBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" role="tabpanel" data-pane="people" aria-labelledby="tab-people" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Учасники.</h2><span class="eyebrow" id="peopleNote"></span></div>
+          <div id="peopleBox"></div>
+        </div>
+    </div>
+
+    <div class="pane" role="tabpanel" data-pane="answers" aria-labelledby="tab-answers" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Відповіді по питаннях.</h2>
+            <div class="seg" role="group" aria-label="Сортування питань">
+              <button type="button" data-sort="order" aria-pressed="true">за порядком</button>
+              <button type="button" data-sort="hard" aria-pressed="false">найскладніші</button>
+            </div>
+          </div>
+          <div id="qBox"></div>
+        </div>
+    </div>
+
+    <div class="pane" role="tabpanel" data-pane="settings" aria-labelledby="tab-settings" hidden>
     <div class="toprow">
       <div class="panel share">
         <div class="share-main">
@@ -249,33 +303,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         </div>
       </div>
     </div>
-
-    <div class="layout">
-      <div class="col">
-        <div class="tiles">
-          <div class="tile"><span class="eyebrow">пройшли квіз</span><span class="val" id="tCount">0</span><span class="sub" id="tCountSub">учасників</span></div>
-          <div class="tile"><span class="eyebrow">середній час</span><span class="val" id="tTime">—</span><span class="sub" id="tTimeSub">хв:сек</span></div>
-          <div class="tile"><span class="eyebrow">медіана балів</span><span class="val" id="tMedian">—</span><span class="sub" id="tMedianSub"></span></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Бали учасників.</h2><span class="eyebrow" id="stripNote"></span></div>
-          <div id="stripBox"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Учасники.</h2><span class="eyebrow" id="peopleNote"></span></div>
-          <div id="peopleBox"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Відповіді по питаннях.</h2>
-            <div class="seg" role="group" aria-label="Сортування питань">
-              <button type="button" data-sort="order" aria-pressed="true">за порядком</button>
-              <button type="button" data-sort="hard" aria-pressed="false">найскладніші</button>
-            </div>
-          </div>
-          <div id="qBox"></div>
-        </div>
-      </div>
     </div>
   </section>
 </div>
@@ -430,7 +457,7 @@ function startPolling() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && key && data) loadGroup(true); });
 
 function renderAll() {
-  renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare();
+  renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare(); renderStatus();
   const opt = [...$('groupSel').options].find((o) => o.value === current);
   if (opt) opt.textContent = `${current} · ${data.participants.length}`;
 }
@@ -611,6 +638,7 @@ function renderShare() {
 }
 let cdTimer = null;
 function setSwitch(open, closesAt) {
+  if (data) { data.open = open; data.closesAt = closesAt || null; } if (typeof renderStatus === "function") renderStatus();
   $('openSwitch').setAttribute('aria-checked', String(open));
   $('openNote').textContent = open ? (closesAt ? 'квіз відкритий за таймером' : 'квіз відкритий') : 'нові відповіді не приймаються';
   clearInterval(cdTimer);
@@ -673,6 +701,36 @@ $('confirmYes').addEventListener('click', async () => {
   } catch (err) { toast((err && err.message) || 'Не вдалося скинути'); }
   finally { $('confirmYes').disabled = false; }
 });
+
+
+/* ── таби ── */
+const TAB_STORE = 'dq-admin-tab';
+function setTab(name) {
+  if (!document.querySelector(`.pane[data-pane="${name}"]`)) name = 'overview';
+  document.querySelectorAll('.tabs [role=tab]').forEach((b) => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+  ls.set(TAB_STORE, name);
+}
+document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelector('.tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const tabs = [...document.querySelectorAll('.tabs [role=tab]')];
+  const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  setTab(next.dataset.tab); next.focus();
+});
+setTab(ls.get(TAB_STORE) || 'overview');
+
+function renderStatus() {
+  const box = $('statusLine'); if (!box || !data) return;
+  box.innerHTML = '';
+  const st = el('span', 'st' + (data.open ? ' on' : '')); st.append(el('i'), document.createTextNode(data.open ? 'Квіз відкритий' : 'Квіз закритий'));
+  box.appendChild(st);
+  if (data.open && data.closesAt) box.appendChild(el('span', 'eyebrow', `закриється о ${new Date(data.closesAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`));
+  const go = el('button', 'linkbtn', data.open ? 'посилання й таймер' : 'відкрити квіз');
+  go.type = 'button'; go.addEventListener('click', () => setTab('settings'));
+  box.appendChild(go);
+}
 
 /* ── запуск ── */
 const savedKey = ls.get(KEY_STORE);
