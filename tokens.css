@@ -1,20 +1,20 @@
 /* Design Quiz — токени на основі Radix Colors (radix-ui.com/colors), MIT.
-   Акцент — orange, нейтральні — sand, стани — green / red. Світла й темна теми:
+   Акцент — coral: шкала Radix Tomato з кораловим основним кроком #e8613c, нейтральні — sand, стани — green / red. Світла й темна теми:
    темна вмикається темною темою пристрою або класом .night (див. theme.js). */
 :root {
   color-scheme: light;
-  --orange-1: #fefcfb; --orange-2: #fff7ed; --orange-3: #ffefd6; --orange-4: #ffdfb5; --orange-5: #ffd19a; --orange-6: #ffc182; --orange-7: #f5ae73; --orange-8: #ec9455; --orange-9: #f76b15; --orange-10: #ef5f00; --orange-11: #cc4e00; --orange-12: #582d1d;
+  --coral-1: #fffcfc; --coral-2: #fff8f7; --coral-3: #feebe7; --coral-4: #ffdcd3; --coral-5: #ffcdc2; --coral-6: #fdbdaf; --coral-7: #f5a898; --coral-8: #ec8e7b; --coral-9: #e8613c; --coral-10: #dc5532; --coral-11: #c2441e; --coral-12: #5c271f;
   --sand-1: #fdfdfc; --sand-2: #f9f9f8; --sand-3: #f1f0ef; --sand-4: #e9e8e6; --sand-5: #e2e1de; --sand-6: #dad9d6; --sand-7: #cfceca; --sand-8: #bcbbb5; --sand-9: #8d8d86; --sand-10: #82827c; --sand-11: #63635e; --sand-12: #21201c;
   --green-1: #fbfefc; --green-2: #f4fbf6; --green-3: #e6f6eb; --green-4: #d6f1df; --green-5: #c4e8d1; --green-6: #adddc0; --green-7: #8eceaa; --green-8: #5bb98b; --green-9: #30a46c; --green-10: #2b9a66; --green-11: #218358; --green-12: #193b2d;
   --red-1: #fffcfc; --red-2: #fff7f7; --red-3: #feebec; --red-4: #ffdbdc; --red-5: #ffcdce; --red-6: #fdbdbe; --red-7: #f4a9aa; --red-8: #eb8e90; --red-9: #e5484d; --red-10: #dc3e42; --red-11: #ce2c31; --red-12: #641723;
   /* семантичні токени */
-  --accent: var(--orange-9); --accent-hover: var(--orange-10); --accent-text: var(--orange-11);
-  --accent-soft: var(--orange-3); --accent-line: var(--orange-7); --on-accent: #fff;
+  --accent: var(--coral-9); --accent-hover: var(--coral-10); --accent-text: var(--coral-11);
+  --accent-soft: var(--coral-3); --accent-line: var(--coral-7); --on-accent: #fff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --orange-1: #17120e; --orange-2: #1e160f; --orange-3: #331e0b; --orange-4: #462100; --orange-5: #562800; --orange-6: #66350c; --orange-7: #7e451d; --orange-8: #a35829; --orange-9: #f76b15; --orange-10: #ff801f; --orange-11: #ffa057; --orange-12: #ffe0c2;
+    --coral-1: #181111; --coral-2: #1f1513; --coral-3: #391714; --coral-4: #4e1511; --coral-5: #5e1c16; --coral-6: #6e2920; --coral-7: #853a2d; --coral-8: #ac4d39; --coral-9: #e8613c; --coral-10: #f07352; --coral-11: #ff9d80; --coral-12: #fbd3cb;
     --sand-1: #111110; --sand-2: #191918; --sand-3: #222221; --sand-4: #2a2a28; --sand-5: #31312e; --sand-6: #3b3a37; --sand-7: #494844; --sand-8: #62605b; --sand-9: #6f6d66; --sand-10: #7c7b74; --sand-11: #b5b3ad; --sand-12: #eeeeec;
     --green-1: #0e1512; --green-2: #121b17; --green-3: #132d21; --green-4: #113b29; --green-5: #174933; --green-6: #20573e; --green-7: #28684a; --green-8: #2f7c57; --green-9: #30a46c; --green-10: #33b074; --green-11: #3dd68c; --green-12: #b1f1cb;
     --red-1: #191111; --red-2: #201314; --red-3: #3b1219; --red-4: #500f1c; --red-5: #611623; --red-6: #72232d; --red-7: #8c333a; --red-8: #b54548; --red-9: #e5484d; --red-10: #ec5d5e; --red-11: #ff9592; --red-12: #ffd1d9;
@@ -22,7 +22,7 @@
 }
 :root.night {
   color-scheme: dark;
-  --orange-1: #17120e; --orange-2: #1e160f; --orange-3: #331e0b; --orange-4: #462100; --orange-5: #562800; --orange-6: #66350c; --orange-7: #7e451d; --orange-8: #a35829; --orange-9: #f76b15; --orange-10: #ff801f; --orange-11: #ffa057; --orange-12: #ffe0c2;
+  --coral-1: #181111; --coral-2: #1f1513; --coral-3: #391714; --coral-4: #4e1511; --coral-5: #5e1c16; --coral-6: #6e2920; --coral-7: #853a2d; --coral-8: #ac4d39; --coral-9: #e8613c; --coral-10: #f07352; --coral-11: #ff9d80; --coral-12: #fbd3cb;
   --sand-1: #111110; --sand-2: #191918; --sand-3: #222221; --sand-4: #2a2a28; --sand-5: #31312e; --sand-6: #3b3a37; --sand-7: #494844; --sand-8: #62605b; --sand-9: #6f6d66; --sand-10: #7c7b74; --sand-11: #b5b3ad; --sand-12: #eeeeec;
   --green-1: #0e1512; --green-2: #121b17; --green-3: #132d21; --green-4: #113b29; --green-5: #174933; --green-6: #20573e; --green-7: #28684a; --green-8: #2f7c57; --green-9: #30a46c; --green-10: #33b074; --green-11: #3dd68c; --green-12: #b1f1cb;
   --red-1: #191111; --red-2: #201314; --red-3: #3b1219; --red-4: #500f1c; --red-5: #611623; --red-6: #72232d; --red-7: #8c333a; --red-8: #b54548; --red-9: #e5484d; --red-10: #ec5d5e; --red-11: #ff9592; --red-12: #ffd1d9;
