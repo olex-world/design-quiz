@@ -53,7 +53,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px/1 var(--body); color: var(--on-accent); background: var(--accent-grad) border-box; border: 2px solid transparent; border-radius: 999px; padding: 18px 30px; cursor: pointer; transition: transform .15s ease, opacity .15s ease; white-space: nowrap; }
 .btn:hover { transform: translateY(-1px); background: var(--accent-grad-hover) border-box; border-color: transparent; }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.btn:disabled { opacity: 1; cursor: not-allowed; transform: none; background: var(--accent-grad) border-box; color: rgba(255,255,255,.72); }
 .btn:focus-visible, .opt:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 3px; }
 .field input:focus-visible { outline: none; }
 .arrow { font-family: var(--mono); font-weight: 400; }

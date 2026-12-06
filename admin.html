@@ -53,7 +53,9 @@ h2 { margin: 0; font: 800 22px/1.1 var(--display); letter-spacing: -0.02em; }
 .btn.danger { background: var(--bad); border-color: var(--red-11); color: #fff; }
 .btn.danger-ghost { background: transparent; border-color: var(--red-11); color: var(--red-11); }
 .btn.danger-ghost:hover { background: var(--bad-soft); }
-.btn:disabled { opacity: .4; cursor: default; }
+.btn:disabled { cursor: not-allowed; }
+.btn:not(.ghost):not(.danger):not(.danger-ghost):disabled { background: var(--accent-grad) border-box; color: rgba(255,255,255,.72); }
+.btn.ghost:disabled, .btn.danger:disabled, .btn.danger-ghost:disabled { opacity: .4; }
 .btn:focus-visible, .linkbtn:focus-visible, select:focus-visible, input:focus-visible, .switch:focus-visible, th button:focus-visible, .seg button:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
 
 input[type=text], input[type=password], select { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
