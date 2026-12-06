@@ -150,7 +150,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
   </main>
 
   <main class="screen" id="sDone" hidden>
-    <h1 class="done-title">Дякую! Класно почілили.</h1>
+    <h1 class="done-title"><span id="doneName">Дякую</span>! Класно почілили.</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
     <div class="hint" id="doneNote" hidden>Ти вже проходив цей квіз, це твій результат.</div>
   </main>
@@ -350,7 +350,12 @@ async function finish() {
 }
 $('retryBtn').addEventListener('click', finish);
 
-function showDone(score, repeat) {
+function firstName(full) {
+  const w = String(full || '').replace(/\s+/g, ' ').trim().split(' ')[0] || '';
+  return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+}
+function showDone(score, repeat, name) {
+  $('doneName').textContent = firstName(name || (state && state.name)) || 'Дякую';
   $('meta').textContent = 'design quiz';
   $('doneNote').hidden = !repeat;
   $('scoreWord').textContent = balWord(score);
@@ -379,7 +384,7 @@ async function boot() {
     $('reloadBtn').hidden = false;
     return;
   }
-  if (quiz.done) { store.del(progressKey()); showDone(quiz.done.score, true); return; }
+  if (quiz.done) { store.del(progressKey()); showDone(quiz.done.score, true, quiz.done.name); return; }
   if (!quiz.open) { show('sClosed'); return; }
   const saved = store.get(progressKey());
   if (saved && Array.isArray(saved.answers) && saved.answers.length === quiz.total) {
