@@ -48,14 +48,16 @@ h2 { margin: 0; font: 800 22px/1.1 var(--display); letter-spacing: -0.02em; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px/1 var(--body); color: var(--on-accent); background: var(--accent-grad) border-box; border: 1.5px solid transparent; border-radius: 999px; padding: 11px 18px; cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--accent-grad-hover) border-box; border-color: transparent; }
-.btn.ghost { background: transparent; color: var(--accent-text); border-color: var(--accent-line); }
-.btn.ghost:hover { background: var(--accent-soft); }
+.btn.secondary, .btn.ghost { background: transparent; color: var(--accent-text); border-color: var(--accent); }
+.btn.secondary:hover, .btn.ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btn.tertiary { background: var(--tertiary-bg); color: var(--fg); border-color: var(--tertiary-line); }
+.btn.tertiary:hover { background: var(--tertiary-bg-hover); border-color: var(--tertiary-line); }
 .btn.danger { background: var(--bad); border-color: var(--red-11); color: #fff; }
 .btn.danger-ghost { background: transparent; border-color: var(--red-11); color: var(--red-11); }
 .btn.danger-ghost:hover { background: var(--bad-soft); }
 .btn:disabled { cursor: not-allowed; }
-.btn:not(.ghost):not(.danger):not(.danger-ghost):disabled { background: var(--accent-grad) border-box; color: rgba(255,255,255,.72); }
-.btn.ghost:disabled, .btn.danger:disabled, .btn.danger-ghost:disabled { opacity: .4; }
+.btn:not(.ghost):not(.secondary):not(.tertiary):not(.danger):not(.danger-ghost):disabled { background: var(--accent-grad) border-box; color: rgba(255,255,255,.72); }
+.btn.ghost:disabled, .btn.secondary:disabled, .btn.tertiary:disabled, .btn.danger:disabled, .btn.danger-ghost:disabled { opacity: .4; }
 .btn:focus-visible, .linkbtn:focus-visible, select:focus-visible, input:focus-visible, .switch:focus-visible, th button:focus-visible, .seg button:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
 
 input[type=text], input[type=password], select { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
@@ -437,7 +439,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           <p id="confirmText"></p>
           <div class="btns">
             <button class="btn danger" id="confirmYes" type="button">Так, видалити</button>
-            <button class="btn ghost" id="confirmNo" type="button">Скасувати</button>
+            <button class="btn tertiary" id="confirmNo" type="button">Скасувати</button>
           </div>
         </div>
       </div>
@@ -470,7 +472,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </div>
     <div class="ed-err" id="addErr" role="alert"></div>
     <div class="btns">
-      <button class="btn ghost" type="button" data-close>Скасувати</button>
+      <button class="btn tertiary" type="button" data-close>Скасувати</button>
       <button class="btn" type="button" id="addConfirm">Додати питання</button>
     </div>
   </div>
@@ -483,10 +485,10 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <textarea class="ed-q" id="edQ" maxlength="400"></textarea>
     <span class="ed-label">варіанти · познач правильний</span>
     <div class="ed-opts" id="edOpts"></div>
-    <div><button class="btn ghost" type="button" id="edAdd">+ варіант</button></div>
+    <div><button class="btn secondary" type="button" id="edAdd">+ варіант</button></div>
     <div class="ed-err" id="edErr" role="alert"></div>
     <div class="btns">
-      <button class="btn ghost" type="button" data-close>Скасувати</button>
+      <button class="btn tertiary" type="button" data-close>Скасувати</button>
       <button class="btn" type="button" id="edSave">Зберегти</button>
     </div>
   </div>
@@ -1064,7 +1066,7 @@ function candCard(c) {
   card.appendChild(ul);
   const acts = el('div', 'acts');
   const add = el('button', 'btn', 'Додати питання'); add.type = 'button';
-  const edit = el('button', 'btn ghost', 'Редагувати'); edit.type = 'button';
+  const edit = el('button', 'btn secondary', 'Редагувати'); edit.type = 'button';
   const del = el('button', 'btn danger-ghost', 'Видалити'); del.type = 'button';
   acts.append(add, edit, del);
   card.appendChild(acts);
@@ -1072,7 +1074,7 @@ function candCard(c) {
   conf.appendChild(el('p', null, 'Видалити питання назавжди? Відновити його не вийде.'));
   const cb = el('div', 'btns');
   const yes = el('button', 'btn danger', 'Так, видалити'); yes.type = 'button';
-  const no = el('button', 'btn ghost', 'Скасувати'); no.type = 'button';
+  const no = el('button', 'btn tertiary', 'Скасувати'); no.type = 'button';
   cb.append(yes, no); conf.appendChild(cb); card.appendChild(conf);
   add.addEventListener('click', () => openAdd(c));
   edit.addEventListener('click', () => openEdit(c));

@@ -14,10 +14,13 @@
   --accent-grad: linear-gradient(to top right, #E79263, #D22718);
   --accent-grad-hover: linear-gradient(to top right, #DD7F4D, #BC1F12); --accent-text: var(--orange-11);
   --accent-soft: var(--orange-3); --accent-line: var(--orange-7); --on-accent: #fff;
+  /* кнопки: primary — градієнт, secondary — контур, tertiary — білий фон 20% */
+  --tertiary-bg: rgba(255, 255, 255, .2); --tertiary-bg-hover: rgba(255, 255, 255, .28); --tertiary-line: var(--sand-6);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
+    --tertiary-line: transparent;
     --orange-1: #17120e; --orange-2: #1e160f; --orange-3: #331e0b; --orange-4: #462100; --orange-5: #562800; --orange-6: #66350c; --orange-7: #7e451d; --orange-8: #a35829; --orange-9: #f76b15; --orange-10: #ff801f; --orange-11: #ffa057; --orange-12: #ffe0c2;
     --sand-1: #111110; --sand-2: #191918; --sand-3: #222221; --sand-4: #2a2a28; --sand-5: #31312e; --sand-6: #3b3a37; --sand-7: #494844; --sand-8: #62605b; --sand-9: #6f6d66; --sand-10: #7c7b74; --sand-11: #b5b3ad; --sand-12: #eeeeec;
     --green-1: #0e1512; --green-2: #121b17; --green-3: #132d21; --green-4: #113b29; --green-5: #174933; --green-6: #20573e; --green-7: #28684a; --green-8: #2f7c57; --green-9: #30a46c; --green-10: #33b074; --green-11: #3dd68c; --green-12: #b1f1cb;
@@ -26,6 +29,7 @@
 }
 :root.night {
   color-scheme: dark;
+  --tertiary-line: transparent;
   --orange-1: #17120e; --orange-2: #1e160f; --orange-3: #331e0b; --orange-4: #462100; --orange-5: #562800; --orange-6: #66350c; --orange-7: #7e451d; --orange-8: #a35829; --orange-9: #f76b15; --orange-10: #ff801f; --orange-11: #ffa057; --orange-12: #ffe0c2;
   --sand-1: #111110; --sand-2: #191918; --sand-3: #222221; --sand-4: #2a2a28; --sand-5: #31312e; --sand-6: #3b3a37; --sand-7: #494844; --sand-8: #62605b; --sand-9: #6f6d66; --sand-10: #7c7b74; --sand-11: #b5b3ad; --sand-12: #eeeeec;
   --green-1: #0e1512; --green-2: #121b17; --green-3: #132d21; --green-4: #113b29; --green-5: #174933; --green-6: #20573e; --green-7: #28684a; --green-8: #2f7c57; --green-9: #30a46c; --green-10: #33b074; --green-11: #3dd68c; --green-12: #b1f1cb;
