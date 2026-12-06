@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design Quiz</title>
+<meta name="theme-color" content="#0c0c0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #ffffff; --fg: #0c0c0c; --muted: #74746f; --line: #e4e4df; --soft: #f3f3ef; --invert-fg: #ffffff;
+  --display: "Onest", "Helvetica Neue", Arial, sans-serif;
+  --body: "Onest", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0d0d0c; --fg: #f4f4f0; --muted: #9a9a93; --line: #2a2a27; --soft: #1a1a18; --invert-fg: #0d0d0c; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+
+.app {
+  min-height: 100%; display: flex; flex-direction: column; max-width: 980px; margin: 0 auto;
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; min-height: 24px; }
+.brand { color: var(--fg); font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
+.screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 40px; gap: 32px; }
+
+.hero { margin: 0; font: 800 clamp(40px, 8.4vw, 96px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+.hero span { display: block; color: var(--muted); font-weight: 500; }
+.start-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; max-width: 720px; }
+.field { flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; }
+.field input { font: 500 24px/1.2 var(--body); color: var(--fg); background: transparent; border: 0; border-bottom: 2px solid var(--line); padding: 8px 0 10px; outline: none; border-radius: 0; width: 100%; }
+.field input:focus { border-bottom-color: var(--fg); }
+.field input::placeholder { color: var(--muted); opacity: .6; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px/1 var(--body); color: var(--invert-fg); background: var(--fg); border: 2px solid var(--fg); border-radius: 999px; padding: 18px 30px; cursor: pointer; transition: transform .15s ease, opacity .15s ease; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .35; cursor: default; transform: none; }
+.btn:focus-visible, .opt:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.field input:focus-visible { outline: none; }
+.arrow { font-family: var(--mono); font-weight: 400; }
+.hint { font: 400 13px/1.4 var(--mono); color: var(--muted); }
+.err { font: 500 14px/1.4 var(--body); color: #c0341d; min-height: 1.4em; }
+
+.progress { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 14px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .35s ease; }
+.q-screen { justify-content: flex-start; padding-top: clamp(28px, 8vh, 80px); }
+.q-num { font: 600 13px/1 var(--mono); color: var(--muted); }
+.q-text { margin: 0; font: 800 clamp(26px, 4.4vw, 46px)/1.08 var(--display); letter-spacing: -0.03em; text-wrap: balance; max-width: 22ch; }
+.q-text.long { font-size: clamp(22px, 3.2vw, 34px); max-width: 30ch; letter-spacing: -0.02em; }
+
+.opts { display: grid; gap: 10px; max-width: 760px; }
+.opt { display: flex; align-items: center; gap: 16px; text-align: left; font: 500 18px/1.35 var(--body); color: var(--fg); background: var(--soft); border: 2px solid transparent; border-radius: 18px; padding: 16px 18px; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.opt:hover { border-color: var(--fg); }
+.opt .key { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font: 600 12px/1 var(--mono); text-transform: uppercase; opacity: .7; }
+.opt.picked { background: var(--fg); color: var(--invert-fg); border-color: var(--fg); }
+.opt.picked .key { opacity: 1; }
+.opts.locked .opt { pointer-events: none; }
+.opts.glyphs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; }
+.opts.glyphs .opt { flex-direction: column; gap: 6px; padding: 18px 8px 14px; justify-content: center; }
+.opts.glyphs .glyph { font: 400 44px/1.1 Georgia, "Times New Roman", serif; }
+.glyph.b { font-weight: 700; }
+.glyph.bi { font-weight: 700; font-style: italic; }
+.opts.glyphs .key { width: 24px; height: 24px; font-size: 11px; }
+
+.mock { max-width: 420px; border: 2px solid var(--fg); border-radius: 14px; overflow: hidden; background: var(--bg); }
+.mock-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 2px solid var(--fg); }
+.mock-bar b { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.mock-body { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 16px; }
+.sk { background: var(--line); border-radius: 6px; }
+.sk.ava { width: 64px; height: 64px; border-radius: 50%; }
+.sk-lines { display: grid; gap: 10px; align-content: center; }
+.sk-lines .sk { height: 12px; }
+.sk.wide { grid-column: 1 / -1; height: 110px; border-radius: 10px; }
+.sk-row { grid-column: 1 / -1; display: grid; gap: 10px; }
+.sk-row .sk { height: 12px; }
+
+.done-title { margin: 0; font: 800 clamp(38px, 7.6vw, 88px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+.score-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; font: 500 clamp(22px, 3vw, 30px)/1.2 var(--body); }
+.score-num { font: 800 clamp(96px, 20vw, 200px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.center-msg h1 { margin: 0; font: 800 clamp(32px, 6vw, 64px)/1 var(--display); letter-spacing: -0.04em; }
+.center-msg p { margin: 0; color: var(--muted); max-width: 46ch; font-size: 18px; }
+
+.slide-in { animation: slide .35s ease both; }
+@keyframes slide { from { opacity: .001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide-in { animation: none; } .progress i, .btn, .opt { transition: none; } }
+@media (max-width: 520px) {
+  .opt { font-size: 16px; padding: 14px 14px; gap: 12px; border-radius: 14px; }
+  .btn { width: 100%; }
+  .opts.glyphs .glyph { font-size: 36px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <span class="brand">projector.</span>
+    <span id="meta">design quiz</span>
+  </header>
+  <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
+
+  <main class="screen slide-in" id="sStart" hidden>
+    <h1 class="hero">Сьогодні будемо чілити <span>(принаймні я)</span></h1>
+    <form class="start-form" id="startForm" novalidate>
+      <div class="field">
+        <label for="nameInput">як тебе звати?</label>
+        <input id="nameInput" name="name" autocomplete="name" maxlength="60" placeholder="Імʼя та прізвище">
+      </div>
+      <button class="btn" id="startBtn" type="submit" disabled>Почати квіз <span class="arrow">→</span></button>
+    </form>
+    <div class="err" id="startErr" role="alert"></div>
+  </main>
+
+  <main class="screen q-screen" id="sQuestion" hidden>
+    <div class="q-num" id="qNum"></div>
+    <h2 class="q-text" id="qText"></h2>
+    <div id="qMedia"></div>
+    <div class="opts" id="qOpts" role="list"></div>
+    <div class="hint" id="qHint">можна натискати 1–<span id="qMaxKey">4</span> на клавіатурі</div>
+  </main>
+
+  <main class="screen center-msg" id="sSending" hidden>
+    <h1>Рахуємо.</h1>
+    <p>Секунду, зберігаємо твої відповіді.</p>
+  </main>
+
+  <main class="screen center-msg" id="sRetry" hidden>
+    <h1>Не вдалося зберегти.</h1>
+    <p id="retryMsg">Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p>
+    <div><button class="btn" id="retryBtn" type="button">Надіслати ще раз <span class="arrow">↻</span></button></div>
+  </main>
+
+  <main class="screen" id="sDone" hidden>
+    <h1 class="done-title">Дякую! Класно почілили.</h1>
+    <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
+    <div class="hint" id="doneNote" hidden>Ти вже проходив цей квіз, це твій результат.</div>
+  </main>
+
+  <main class="screen center-msg" id="sClosed" hidden>
+    <h1>Квіз закрито.</h1>
+    <p>Прийом відповідей для цієї групи завершено. Якщо це помилка, напиши куратору.</p>
+  </main>
+  <main class="screen center-msg" id="sLoading">
+    <h1>Завантажуємо.</h1>
+    <p id="loadMsg">Ще мить.</p>
+    <div><button class="btn" id="reloadBtn" type="button" hidden>Спробувати ще раз <span class="arrow">↻</span></button></div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+const GROUP = new URLSearchParams(location.search).get('group') || 'general';
+
+const $ = (id) => document.getElementById(id);
+const screens = ['sStart', 'sQuestion', 'sSending', 'sRetry', 'sDone', 'sClosed', 'sLoading'];
+const KEYS = ['а', 'б', 'в', 'г', 'д', 'е'];
+
+let quiz = null;      // дані з сервера (без правильних відповідей)
+let state = null;     // { name, startedAt, idx, answers[], orders[][] }
+let locked = false;
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// Анонімний ідентифікатор пристрою: одна спроба з одного браузера в межах групи.
+const DEVICE = (() => {
+  let id = store.get('dq:device');
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    store.set('dq:device', id);
+  }
+  return id;
+})();
+const progressKey = () => `dq:progress:${quiz.group}:${quiz.round}`;
+
+function show(id) {
+  screens.forEach((s) => { $(s).hidden = s !== id; });
+  const el = $(id);
+  el.classList.remove('slide-in'); void el.offsetWidth; el.classList.add('slide-in');
+  $('progress').hidden = id !== 'sQuestion';
+  window.scrollTo(0, 0);
+}
+
+function balWord(n) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return 'балів';
+  if (b === 1) return 'бал';
+  if (b >= 2 && b <= 4) return 'бали';
+  return 'балів';
+}
+
+function shuffled(n) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  if (n <= 2) return a;                       // так/ні не перемішуємо
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ── старт ── */
+$('nameInput').addEventListener('input', () => {
+  $('startBtn').disabled = $('nameInput').value.trim().length < 2;
+  $('startErr').textContent = '';
+});
+$('startForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('nameInput').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) { $('startErr').textContent = 'Напиши імʼя, щоб куратор бачив твій результат.'; return; }
+  state = {
+    name,
+    startedAt: new Date().toISOString(),
+    idx: 0,
+    answers: new Array(quiz.total).fill(-1),
+    orders: quiz.questions.map((q) => shuffled(q.options.length))
+  };
+  store.set(progressKey(), state);
+  renderQuestion();
+});
+
+/* ── питання ── */
+function renderQuestion() {
+  const q = quiz.questions[state.idx];
+  const order = state.orders[state.idx];
+  locked = false;
+
+  $('meta').textContent = `${String(state.idx + 1).padStart(2, '0')} / ${quiz.total}`;
+  $('progressBar').style.width = `${(state.idx / quiz.total) * 100}%`;
+  $('qNum').textContent = `питання ${state.idx + 1}`;
+  $('qText').textContent = q.text;
+  $('qText').classList.toggle('long', q.text.length > 90);
+
+  const media = $('qMedia');
+  media.innerHTML = '';
+  if (q.kind === 'image') media.appendChild(skeletonMock());
+
+  const box = $('qOpts');
+  box.className = 'opts' + (q.kind === 'glyph' ? ' glyphs' : '');
+  box.innerHTML = '';
+  order.forEach((orig, pos) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.setAttribute('role', 'listitem');
+    const key = document.createElement('span');
+    key.className = 'key';
+    key.textContent = KEYS[pos] || pos + 1;
+    const label = document.createElement('span');
+    label.textContent = q.options[orig];
+    if (q.kind === 'glyph') {
+      label.className = 'glyph ' + ((q.styles && q.styles[orig]) || '');
+      b.append(label, key);
+    } else {
+      b.append(key, label);
+    }
+    if (state.answers[state.idx] === orig) b.classList.add('picked');
+    b.addEventListener('click', () => pick(orig, b));
+    box.appendChild(b);
+  });
+  $('qMaxKey').textContent = order.length;
+  show('sQuestion');
+}
+
+function pick(orig, btn) {
+  if (locked) return;
+  locked = true;
+  $('qOpts').classList.add('locked');
+  [...$('qOpts').children].forEach((c) => c.classList.toggle('picked', c === btn));
+  state.answers[state.idx] = orig;
+  store.set(progressKey(), state);
+  setTimeout(() => {
+    $('qOpts').classList.remove('locked');
+    if (state.idx < quiz.total - 1) {
+      state.idx++;
+      store.set(progressKey(), state);
+      renderQuestion();
+    } else {
+      $('progressBar').style.width = '100%';
+      finish();
+    }
+  }, 320);
+}
+
+document.addEventListener('keydown', (e) => {
+  if ($('sQuestion').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = parseInt(e.key, 10);
+  const opts = $('qOpts').children;
+  if (n >= 1 && n <= opts.length) opts[n - 1].click();
+});
+
+function skeletonMock() {
+  const wrap = document.createElement('div');
+  wrap.className = 'mock';
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', 'Інтерфейс картки: сірі прямокутники на місці аватара, тексту та зображення');
+  wrap.innerHTML =
+    '<div class="mock-bar"><b></b><b></b><b></b></div>' +
+    '<div class="mock-body">' +
+      '<div class="sk ava"></div>' +
+      '<div class="sk-lines"><div class="sk" style="width:70%"></div><div class="sk" style="width:45%"></div></div>' +
+      '<div class="sk wide"></div>' +
+      '<div class="sk-row"><div class="sk"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:60%"></div></div>' +
+    '</div>';
+  return wrap;
+}
+
+/* ── фініш ── */
+async function finish() {
+  show('sSending');
+  if (!state.finishedAt) { state.finishedAt = new Date().toISOString(); store.set(progressKey(), state); }
+  try {
+    const res = await dqApi('submit', {
+      device: DEVICE,
+      payload: { group: GROUP, name: state.name, answers: state.answers, startedAt: state.startedAt, finishedAt: state.finishedAt }
+    });
+    store.del(progressKey());
+    showDone(res.score, !!res.repeat);
+  } catch (err) {
+    const msg = (err && err.message) || '';
+    if (/закрито/i.test(msg)) { show('sClosed'); return; }
+    $('retryMsg').textContent = msg || 'Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.';
+    show('sRetry');
+  }
+}
+$('retryBtn').addEventListener('click', finish);
+
+function showDone(score, repeat) {
+  $('meta').textContent = 'design quiz';
+  $('doneNote').hidden = !repeat;
+  $('scoreWord').textContent = balWord(score);
+  show('sDone');
+  const el = $('scoreNum');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || score <= 0) { el.textContent = score; return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(score * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ── запуск ── */
+async function boot() {
+  show('sLoading');
+  $('loadMsg').textContent = 'Ще мить.';
+  $('reloadBtn').hidden = true;
+  try {
+    quiz = await dqApi('quiz', { group: GROUP, device: DEVICE });
+  } catch (err) {
+    $('loadMsg').textContent = (err && err.message) || 'Не вдалося завантажити квіз.';
+    $('reloadBtn').hidden = false;
+    return;
+  }
+  if (quiz.done) { store.del(progressKey()); showDone(quiz.done.score, true); return; }
+  if (!quiz.open) { show('sClosed'); return; }
+  const saved = store.get(progressKey());
+  if (saved && Array.isArray(saved.answers) && saved.answers.length === quiz.total) {
+    state = saved;
+    if (state.finishedAt) { finish(); return; }
+    renderQuestion();
+    return;
+  }
+  show('sStart');
+  $('nameInput').focus({ preventScroll: true });
+}
+$('reloadBtn').addEventListener('click', boot);
+boot();
+</script>
+</body>
+</html>
