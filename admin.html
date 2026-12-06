@@ -157,13 +157,11 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .toprow { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; align-items: stretch; }
 @media (max-width: 860px) { .toprow { grid-template-columns: minmax(0, 1fr); } }
-.share { display: grid; grid-template-columns: minmax(0, 1fr) 172px; gap: 22px; align-items: start; }
+.share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
 .share-main { min-width: 0; }
 .share .share-link { margin-top: 8px; }
 .share .rail-row { margin-top: 14px; padding-top: 14px; }
-.share .qr { margin-top: 0; padding: 10px; }
-.share .qr canvas, .share .qr img { max-width: 150px; }
-@media (max-width: 520px) { .share { grid-template-columns: minmax(0, 1fr); } .share .qr { justify-self: start; } }
+@media (max-width: 520px) { .share { grid-template-columns: minmax(0, 1fr); } }
 .col { display: grid; gap: 18px; min-width: 0; }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; min-width: 0; }
@@ -235,8 +233,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
 .share-link { display: flex; gap: 8px; }
 .share-link input { flex: 1; font: 400 12px/1.3 var(--mono); padding: 10px; }
-.qr { display: grid; place-items: center; background: #fff; border-radius: 14px; padding: 14px; margin-top: 14px; border: 1px solid var(--line); }
-.qr canvas, .qr img { width: 100% !important; max-width: 220px; height: auto !important; image-rendering: pixelated; }
 .rail-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--line); }
 .rail-row p { margin: 0; }
 .rail-row .eyebrow { display: block; margin-top: 4px; }
@@ -289,16 +285,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 
   <section id="main" hidden>
     <div class="head">
-      <div class="groupline">
-        <h1 class="title">Група.</h1>
-        <select id="groupSel" aria-label="Обрати групу"></select>
-        <button class="btn ghost" id="newGroupBtn" type="button">+ нова група</button>
-        <form class="newgroup" id="newGroupForm" hidden>
-          <input type="text" id="newGroupInput" maxlength="40" placeholder="напр. ux-осінь-2026" aria-label="Назва нової групи">
-          <button class="btn" type="submit">Створити</button>
-          <button class="btn ghost" type="button" id="newGroupCancel">Скасувати</button>
-        </form>
-      </div>
+      <h1 class="title">Дашборд.</h1>
       <div class="sync" id="sync"></div>
     </div>
 
@@ -366,7 +353,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <div class="panel share">
         <div class="share-main">
           <div class="panel-head"><h2>Надіслати.</h2></div>
-          <span class="eyebrow">посилання для студентів групи</span>
+          <span class="eyebrow">посилання для студентів</span>
           <div class="share-link">
             <input type="text" id="shareInput" readonly aria-label="Посилання на квіз">
             <button class="btn" id="copyBtn" type="button">Копіювати</button>
@@ -383,12 +370,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           </div>
           <div class="countdown" id="countdown" hidden></div>
         </div>
-        <div class="qr" id="qr" aria-label="QR-код посилання"></div>
       </div>
 
       <div class="panel danger-zone">
-        <div class="panel-head"><h2>Скинути групу.</h2></div>
-        <p>Видаляє всі результати цієї групи з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.</p>
+        <div class="panel-head"><h2>Скинути результати.</h2></div>
+        <p>Видаляє всі результати з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.</p>
         <button class="btn danger-ghost" id="resetBtn" type="button">Скинути результати</button>
         <div class="confirm" id="confirmBox" hidden>
           <p id="confirmText"></p>
@@ -404,19 +390,17 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';
-const GROUP_STORE = 'dq-admin-group';
-const URL_GROUP = new URLSearchParams(location.search).get('group');
+const GROUP = 'general'; // одна група на весь квіз
 
 let key = '';
 let overview = null;
 let data = null;
-let current = '';
+let current = GROUP;
 let peopleSort = { by: 'score', dir: 'desc' };
 let qSort = 'order';
 let pollTimer = null;
@@ -467,11 +451,7 @@ function quizBase() {
   if (overview && overview.quizUrl && /^https:\/\//.test(overview.quizUrl)) return overview.quizUrl;
   return new URL('./', location.href).href;
 }
-function shareUrl(group) {
-  const u = new URL(quizBase());
-  u.searchParams.set('group', group);
-  return u.href;
-}
+function shareUrl() { return quizBase(); }
 
 /* ── вхід ── */
 async function login(k) {
@@ -483,10 +463,6 @@ async function login(k) {
     key = k; ls.set(KEY_STORE, k);
     $('gate').hidden = true; $('main').hidden = false; $('topLinks').hidden = false;
     if (/^https:\/\//.test(overview.sheetUrl || '')) $('sheetLink').href = overview.sheetUrl; else $('sheetLink').hidden = true;
-    const remembered = ls.get(GROUP_STORE);
-    const names = overview.groups.map((g) => g.group);
-    current = URL_GROUP || (remembered && names.includes(remembered) ? remembered : (names[0] || 'general'));
-    renderGroupSelect();
     await loadGroup();
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
@@ -500,37 +476,6 @@ $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = 
 $('logoutBtn').addEventListener('click', () => {
   ls.del(KEY_STORE); key = ''; keyData = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
-});
-
-/* ── групи ── */
-function renderGroupSelect() {
-  const sel = $('groupSel');
-  sel.innerHTML = '';
-  const list = overview.groups.slice();
-  if (!list.some((g) => g.group === current)) list.unshift({ group: current, count: 0 });
-  list.forEach((g) => {
-    const o = el('option', null, `${g.group} · ${g.count}`);
-    o.value = g.group;
-    if (g.group === current) o.selected = true;
-    sel.appendChild(o);
-  });
-}
-$('groupSel').addEventListener('change', async (e) => { current = e.target.value; ls.set(GROUP_STORE, current); hideConfirm(); await loadGroup(); });
-$('newGroupBtn').addEventListener('click', () => { $('newGroupForm').hidden = false; $('newGroupBtn').hidden = true; $('newGroupInput').focus(); });
-$('newGroupCancel').addEventListener('click', () => { $('newGroupForm').hidden = true; $('newGroupBtn').hidden = false; });
-$('newGroupForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = $('newGroupInput').value.trim();
-  if (!name) return;
-  try {
-    const slug = await dqApi('adminCreateGroup', { key, title: name });
-    overview = await dqApi('adminOverview', { key });
-    current = slug; ls.set(GROUP_STORE, slug);
-    $('newGroupInput').value = ''; $('newGroupForm').hidden = true; $('newGroupBtn').hidden = false;
-    renderGroupSelect();
-    await loadGroup();
-    toast(`Групу «${slug}» створено`);
-  } catch (err) { toast((err && err.message) || 'Не вдалося створити групу'); }
 });
 
 /* ── дані групи ── */
@@ -556,8 +501,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ke
 function renderAll() {
   renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare(); renderStatus(); renderTop();
   $('tabStatsCount').textContent = data.participants.length || '';
-  const opt = [...$('groupSel').options].find((o) => o.value === current);
-  if (opt) opt.textContent = `${current} · ${data.participants.length}`;
 }
 
 function renderTiles() {
@@ -722,16 +665,9 @@ function renderQuestions() {
 }
 
 /* ── шеринг ── */
-let lastQr = '';
 function renderShare() {
-  const url = shareUrl(current);
+  const url = shareUrl();
   $('shareInput').value = url;
-  if (url !== lastQr) {
-    lastQr = url;
-    const q = $('qr'); q.innerHTML = '';
-    if (window.QRCode) new QRCode(q, { text: url, width: 440, height: 440, colorDark: '#0c0c0c', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-    else q.appendChild(el('span', 'eyebrow', 'QR-код не завантажився'));
-  }
   setSwitch(data.open, data.closesAt);
 }
 let cdTimer = null;
@@ -784,8 +720,8 @@ function hideConfirm() { $('confirmBox').hidden = true; $('resetBtn').hidden = f
 $('resetBtn').addEventListener('click', () => {
   const n = data ? data.participants.length : 0;
   $('confirmText').textContent = n
-    ? `Видалити ${n} ${plural(n, 'результат', 'результати', 'результатів')} групи «${current}»? Скасувати це не можна.`
-    : `У групі «${current}» ще немає результатів. Скинути все одно? Студенти, які вже бачили фінальний слайд, зможуть пройти заново.`;
+    ? `Видалити ${n} ${plural(n, 'результат', 'результати', 'результатів')}? Скасувати це не можна.`
+    : `Результатів ще немає. Скинути все одно? Студенти, які вже бачили фінальний слайд, зможуть пройти заново.`;
   $('confirmBox').hidden = false; $('resetBtn').hidden = true; $('confirmNo').focus();
 });
 $('confirmNo').addEventListener('click', hideConfirm);
