@@ -78,6 +78,8 @@ const QUIZ = [
 const EXTRA_SHEET = 'Додані питання';
 const CAND_SHEET = 'Нові питання';
 const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
+const FAV_SHEET = 'Обрані факти';
+const FAV_HEADERS = ['id', 'addedAt'];
 const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source'];
 
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
@@ -120,6 +122,8 @@ function doPost(e) {
       case 'adminCandidates': out = adminCandidates(b.key); break;
       case 'adminCandidateAdd': out = adminCandidateAdd(b.key, b.id, b.points); break;
       case 'adminCandidateDelete': out = adminCandidateDelete(b.key, b.id); break;
+      case 'adminFactFavs': out = adminFactFavs(b.key); break;
+      case 'adminFactFav': out = adminFactFav(b.key, b.id, b.on); break;
       case 'adminCandidateSave': out = adminCandidateSave(b.key, b.id, b.question); break;
       case 'adminCandidatesImport': out = adminCandidatesImport(b.key, b.list); break;
       default: throw new Error('Невідома дія.');
@@ -347,6 +351,29 @@ function adminCandidateAdd(key, id, points) {
     lock.releaseLock();
   }
   return { total: quiz_().length, max: maxScore_(quiz_()) };
+}
+
+/** Факти: id обраних (самі факти лежать у data/facts.json на сайті). */
+function adminFactFavs(key) {
+  auth_(key);
+  return readSheet_(FAV_SHEET, FAV_HEADERS).map(function (r) { return String(r[0]); });
+}
+
+/** Додає факт в обрані (on = true) або прибирає з них. */
+function adminFactFav(key, id, on) {
+  auth_(key);
+  id = String(id || '');
+  if (!/^fact-\d+$/.test(id)) throw new Error('Невідомий факт.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const has = readSheet_(FAV_SHEET, FAV_HEADERS).some(function (r) { return String(r[0]) === id; });
+    if (on && !has) sheetOf_(FAV_SHEET, FAV_HEADERS).appendRow([id, new Date()]);
+    if (!on && has) deleteById_(FAV_SHEET, FAV_HEADERS, id);
+  } finally {
+    lock.releaseLock();
+  }
+  return adminFactFavs(key);
 }
 
 /** Видаляє питання з «Нових» назавжди. */
