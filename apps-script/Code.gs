@@ -32,17 +32,17 @@ const GRACE_MIN = 10;
 const IMG_SKELETON = 'data:image/webp;base64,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';
 
 const QUIZ = [
-  { q: 'Чи є чорний, білий та сірий кольорами?', o: ['так', 'ні'], c: 1, p: 1 },
-  { q: 'Як називається кольорова модель, яку всі знають як CMYK?', o: ['адитивна', 'субстрактивна', 'мультиплікативна', 'дивайдерна'], c: 1, p: 1 },
+  { q: 'Чи є чорний, білий та сірий кольорами?', o: ['Так', 'Ні'], c: 1, p: 1 },
+  { q: 'Як називається кольорова модель, яку всі знають як CMYK?', o: ['Адитивна', 'Субстрактивна', 'Мультиплікативна', 'Дивайдерна'], c: 1, p: 1 },
   { q: 'Хто придумав колірне коло?', o: ['Йоханнес Іттен', 'Йохан Вольфганг Гете', 'Філіп Отто Рунге', 'Мішель Шеврель'], c: 0, p: 1 },
-  { q: 'Якої кольорової палітри не існує?', o: ['монохромна', 'компліментарна', 'тріадна', 'доповнююча'], c: 3, p: 1 },
-  { q: 'Що є найменшою одиницею композиції?', o: ['точка', 'лінія', 'обʼєкт', 'вектор'], c: 0, p: 1 },
-  { q: 'Якого виду композиції не існує?', o: ['радіальна', 'інвертна Y', 'правило третин', 'гептагональна'], c: 3, p: 1 },
+  { q: 'Якої кольорової палітри не існує?', o: ['Монохромна', 'Компліментарна', 'Тріадна', 'Доповнююча'], c: 3, p: 1 },
+  { q: 'Що є найменшою одиницею композиції?', o: ['Точка', 'Лінія', 'Обʼєкт', 'Вектор'], c: 0, p: 1 },
+  { q: 'Якого виду композиції не існує?', o: ['Радіальна', 'Інвертна Y', 'Правило третин', 'Гептагональна'], c: 3, p: 1 },
   { q: 'Скільки колонок в Bootstrap?', o: ['4', '6', '10', '12'], c: 3, p: 1 },
-  { q: 'Якого правила композиції не існує?', o: ['негативний простір', 'якірний обʼєкт', 'ритм', 'суперсиметрія'], c: 3, p: 2 },
-  { q: 'Який вид виключки найкраще підходить для діджитала?', o: ['ліва', 'права', 'центральна', 'по формату'], c: 0, p: 1 },
-  { q: 'Який вид виключки категорично заборонений в діджиталі?', o: ['ліва', 'права', 'центральна', 'по формату'], c: 3, p: 1 },
-  { q: 'Регулювання міжлітерних інтервалів для досягнення рівномірної щільності шрифта всього тексту — це', o: ['трекінг', 'кернінг', 'міжсловні пробіли', 'відбивка'], c: 0, p: 1 },
+  { q: 'Якого правила композиції не існує?', o: ['Негативний простір', 'Якірний обʼєкт', 'Ритм', 'Суперсиметрія'], c: 3, p: 2 },
+  { q: 'Який вид виключки найкраще підходить для діджитала?', o: ['Ліва', 'Права', 'Центральна', 'По формату'], c: 0, p: 1 },
+  { q: 'Який вид виключки категорично заборонений в діджиталі?', o: ['Ліва', 'Права', 'Центральна', 'По формату'], c: 3, p: 1 },
+  { q: 'Регулювання міжлітерних інтервалів для досягнення рівномірної щільності шрифта всього тексту — це', o: ['Трекінг', 'Кернінг', 'Міжсловні пробіли', 'Відбивка'], c: 0, p: 1 },
   { q: 'Флерон — це', o: ['❦', '&', '[ … ]', 'ä', 'Ø', 'Æ'], os: ['', '', '', 'b', 'bi', 'b'], kind: 'glyph', c: 0, p: 2 },
   { q: 'Яка оптимальна довжина рядка тексту?', o: ['50–75 символів', '100–120 символів', '400 px', '3 columns'], c: 0, p: 1 },
   { q: 'Який середній розмір кінчика пальця людини?', o: ['8–10 мм²', '10–14 мм²', '48 points', '16 px'], c: 0, p: 2 },
@@ -52,25 +52,25 @@ const QUIZ = [
       'Обʼєкти, що знаходяться поруч один з одним, сприймаються користувачем як одна група',
       'Коли є кілька схожих обʼєктів, найімовірніше запамʼятається той, що відрізняється від інших'
     ], c: 1, p: 1 },
-  { q: 'Тестування, яке дозволяє визначити інтерес юзера до певного функціоналу/фічі без повної імплементації цієї фічі, — це', o: ['usability testing', 'diary studies', 'fake door testing', 'cognitive walkthrough'], c: 2, p: 2 },
-  { q: 'Це —', o: ['skeleton loading', 'low fidelity browser prototype'], kind: 'image', img: IMG_SKELETON, c: 0, p: 1 },
-  { q: 'Дизайн-патерн, при якому змінюється швидкість та, іноді, напрямок скролу вебсторінки, — це', o: ['scrolljacking', 'scroll fading', 'infinite scroll', 'diagonal scroll'], c: 0, p: 3 },
-  { q: 'Якої стадії немає в Double Diamond?', o: ['develop', 'testing', 'discover', 'define'], c: 1, p: 1 },
+  { q: 'Тестування, яке дозволяє визначити інтерес юзера до певного функціоналу/фічі без повної імплементації цієї фічі, — це', o: ['Usability testing', 'Diary studies', 'Fake door testing', 'Cognitive walkthrough'], c: 2, p: 2 },
+  { q: 'Це —', o: ['Skeleton loading', 'Low fidelity browser prototype'], kind: 'image', img: IMG_SKELETON, c: 0, p: 1 },
+  { q: 'Дизайн-патерн, при якому змінюється швидкість та, іноді, напрямок скролу вебсторінки, — це', o: ['Scrolljacking', 'Scroll fading', 'Infinite scroll', 'Diagonal scroll'], c: 0, p: 3 },
+  { q: 'Якої стадії немає в Double Diamond?', o: ['Develop', 'Testing', 'Discover', 'Define'], c: 1, p: 1 },
   { q: 'Якого дизайн-процесу не існує?', o: ['IDEO Human Centered Design Model', 'Stanford D School Design Thinking Model', 'ZURB Design Thinking Model', 'IBM Design Sprint Model'], c: 3, p: 3 },
-  { q: 'Візуальна структура, яка дозволяє дизайнерам запровадити нові концепції в існуюче розуміння домену так, щоб можна було отримати новий зміст, — це', o: ['концептуальне мапування', 'перцептивне мапування', 'когнітивне мапування', 'поведінкове мапування'], c: 0, p: 3 },
-  { q: 'Чи існує таке дослідження, як «лист-визнання у коханні»?', o: ['так', 'ні'], c: 0, p: 1 },
-  { q: 'Чи існує таке дослідження, як «лист про розрив відносин»?', o: ['так', 'ні'], c: 0, p: 1 },
-  { q: 'Чи існує таке дослідження, як «лист про відновлення відносин»?', o: ['так', 'ні'], c: 1, p: 1 },
+  { q: 'Візуальна структура, яка дозволяє дизайнерам запровадити нові концепції в існуюче розуміння домену так, щоб можна було отримати новий зміст, — це', o: ['Концептуальне мапування', 'Перцептивне мапування', 'Когнітивне мапування', 'Поведінкове мапування'], c: 0, p: 3 },
+  { q: 'Чи існує таке дослідження, як «лист-визнання у коханні»?', o: ['Так', 'Ні'], c: 0, p: 1 },
+  { q: 'Чи існує таке дослідження, як «лист про розрив відносин»?', o: ['Так', 'Ні'], c: 0, p: 1 },
+  { q: 'Чи існує таке дослідження, як «лист про відновлення відносин»?', o: ['Так', 'Ні'], c: 1, p: 1 },
   { q: 'Що не вимагає залучення юзерів?', o: ['SUM', 'Error rate', 'GOMS', 'SUS'], c: 2, p: 1 },
   { q: 'Хто є автором Lean Canvas?', o: ['Олександр Остервальдер', 'Еш Моріа', 'Якоб Нільсен', 'Брюс Тогняцціні'], c: 1, p: 1 },
   { q: 'Яке правило не декларується в книжці «Запитай маму» Роба Фітцпатрика?', o: ['Запитуйте про історії з життя', 'Запитуйте про конкретні речі, які відбувались у минулому', 'Менше говоріть та більше слухайте', 'Ставте лише закриті питання'], c: 3, p: 1 },
-  { q: 'Якого виду валідації вашого інтерфейсного дизайн-рішення не існує?', o: ['юзабіліті-тестування', 'закони UX', 'принципи Брюса Тогняцціні', 'спліт-тестування', '10 правил дизайну Дітера Рамса', 'коридорне тестування'], c: 4, p: 2 },
-  { q: 'Якого виду ідеації не існує?', o: ['SCAMPER', 'суп з каміння', 'метод Сальвадора Далі', 'seven thinking hats'], c: 3, p: 3 },
+  { q: 'Якого виду валідації вашого інтерфейсного дизайн-рішення не існує?', o: ['Юзабіліті-тестування', 'Закони UX', 'Принципи Брюса Тогняцціні', 'Спліт-тестування', '10 правил дизайну Дітера Рамса', 'Коридорне тестування'], c: 4, p: 2 },
+  { q: 'Якого виду ідеації не існує?', o: ['SCAMPER', 'Суп з каміння', 'Метод Сальвадора Далі', 'Seven thinking hats'], c: 3, p: 3 },
   { q: 'Хто придумав методику «The 5 Whys»?', o: ['Сакіті Тойода', 'Алан Купер', 'Джеф Соро', 'Олександр Трегуб'], c: 0, p: 3 },
   { q: 'Хто придумав «Метод котелка»?', o: ['Джон Яблонскі', 'Дональд Норман', 'Олександр Трегуб', 'Артемій Лєбєдєв'], c: 2, p: 1 },
   { q: 'Який слоган #1 від NNGroup?', o: ['Якщо ти не перевіряєш — ти вгадуєш', 'UX — це люди', 'Ти не є користувач', 'Не ухвалюй рішення зарано'], c: 2, p: 1 },
-  { q: 'Якого етапу немає в «моделі гачка» з HOOKED Ніра Ейяля?', o: ['тригер', 'дія', 'захоплення', 'змінна винагорода', 'інвестиція'], c: 2, p: 3 },
-  { q: 'Як називається метод валідації дизайну, при якому залучаються розробники, дослідники, користувачі та проводиться сесія, на якій група учасників проходить необхідні сценарії з метою пошуку проблем?', o: ['pluralistic walkthrough', 'usability testing', 'cognitive walkthrough', 'guerilla testing'], c: 0, p: 2 },
+  { q: 'Якого етапу немає в «моделі гачка» з HOOKED Ніра Ейяля?', o: ['Тригер', 'Дія', 'Захоплення', 'Змінна винагорода', 'Інвестиція'], c: 2, p: 3 },
+  { q: 'Як називається метод валідації дизайну, при якому залучаються розробники, дослідники, користувачі та проводиться сесія, на якій група учасників проходить необхідні сценарії з метою пошуку проблем?', o: ['Pluralistic walkthrough', 'Usability testing', 'Cognitive walkthrough', 'Guerilla testing'], c: 0, p: 2 },
   { q: 'Чого немає в 5W1H?', o: ['Who?', 'What?', 'When?', 'What da Fuck?', 'Where?', 'Why?', 'How?'], c: 3, p: 1 },
   { q: 'Якого етапу немає в AARRR Framework?', o: ['Activation', 'Referral', 'Acquisition', 'Revenue', 'Attention', 'Retention'], c: 4, p: 1 }
 ];
@@ -83,7 +83,7 @@ const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'so
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
 function quiz_() {
   const extra = readSheet_(EXTRA_SHEET, EXTRA_HEADERS).map(function (r) {
-    return { q: String(r[1]), o: parseJson_(r[2], []), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]) };
+    return { q: String(r[1]), o: parseJson_(r[2], []).map(capFirst_), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]) };
   }).filter(function (q) { return q.q && q.o.length >= 2; });
   return QUIZ.concat(extra);
 }
@@ -320,7 +320,7 @@ function adminReset(key, group) {
 
 function candRows_() {
   return readSheet_(CAND_SHEET, CAND_HEADERS).map(function (r) {
-    return { id: String(r[0]), text: String(r[1]), options: parseJson_(r[2], []), correct: Number(r[3]) || 0,
+    return { id: String(r[0]), text: String(r[1]), options: parseJson_(r[2], []).map(capFirst_), correct: Number(r[3]) || 0,
       points: Number(r[4]) || 1, topic: String(r[5] || ''), source: String(r[6] || '') };
   }).filter(function (c) { return c.id && c.text; });
 }
@@ -401,6 +401,8 @@ function adminCandidatesImport(key, list) {
   });
   return added;
 }
+
+function capFirst_(t) { t = String(t).trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
 
 function validateQuestion_(c) {
   if (!c.text) throw new Error('Питання не може бути порожнім.');
