@@ -116,6 +116,11 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
   .shell .tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 3px 0 0 var(--accent); }
   .shell .tabs button[aria-selected="true"] .count { color: var(--accent-text); }
 }
+.src { display: inline-flex; align-items: center; gap: 6px; }
+.src b { color: var(--fg); font-weight: 600; }
+.src-logo { width: 16px; height: 16px; border-radius: 4px; flex: none; background: #fff; object-fit: contain; }
+.src-book { display: inline-grid; place-items: center; background: none; color: var(--muted); }
+.src-book svg { width: 15px; height: 15px; }
 /* ── факти ── */
 .fav-filter { margin: 0; }
 .fact { position: relative; }
@@ -130,7 +135,7 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .fav-label { display: inline-block; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent-grad); border-radius: 999px; padding: 4px 8px; }
 /* ── нові питання ── */
 .nq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.nq-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+.nq-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .nq-filter select { font: 500 14px/1.2 var(--body); }
 .nq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 16px; }
 .nq { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -485,9 +490,12 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <section role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden>
       <div class="nq-head">
         <h2>Фан Фактс</h2>
+        <div class="nq-filter">
+        <select id="factSource" aria-label="Фільтр за джерелом"><option value="">усі джерела</option></select>
         <div class="pfilter fav-filter" id="favFilter" role="group" aria-label="Показати факти">
           <button type="button" class="chip" data-fav="all" aria-pressed="true">усі<span class="c" id="favAllN"></span></button>
           <button type="button" class="chip" data-fav="fav" aria-pressed="false">обрані<span class="c" id="favFavN"></span></button>
+        </div>
         </div>
       </div>
       <div id="factsBox"><div class="empty"><b>Завантажуємо</b>Ще мить.</div></div>
@@ -1094,7 +1102,7 @@ function candCard(c) {
   const card = el('article', 'nq');
   const meta = el('div', 'meta');
   if (c.topic) meta.appendChild(el('span', null, c.topic));
-  if (c.source) { const s = el('span'); s.append(document.createTextNode('джерело: '), el('b', null, c.source)); meta.appendChild(s); }
+  if (c.source) meta.appendChild(sourceTag(c.source));
   meta.appendChild(el('span', null, `пропоновано: ${c.points} ${plural(c.points, 'бал', 'бали', 'балів')}`));
   card.appendChild(meta);
   card.appendChild(el('h3', null, c.text));
@@ -1208,6 +1216,32 @@ $('edSave').addEventListener('click', async () => {
 $('nqTopic').addEventListener('change', renderCands);
 $('nqSource').addEventListener('change', renderCands);
 
+/* ── джерела: логотипи ── */
+const SOURCE_SITES = {
+  'NN/g': ['nngroup.com'], 'Baymard': ['baymard.com'], 'MeasuringU': ['measuringu.com'],
+  'Design Council': ['designcouncil.org.uk'], 'Butterick': ['practicaltypography.com'],
+  'W3C WAI': ['w3.org'], 'Material / HIG': ['m3.material.io', 'developer.apple.com'],
+  'Laws of UX': ['lawsofux.com'], 'IxDF': ['interaction-design.org'], 'Smashing': ['smashingmagazine.com']
+};
+const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function sourceTag(name) {
+  const t = el('span', 'src');
+  const sites = SOURCE_SITES[name];
+  if (sites) {
+    sites.forEach((d) => {
+      const im = document.createElement('img');
+      im.className = 'src-logo'; im.alt = ''; im.width = 16; im.height = 16; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+      im.src = 'https://www.google.com/s2/favicons?sz=64&domain=' + d;
+      im.addEventListener('error', () => im.remove());
+      t.appendChild(im);
+    });
+  } else {
+    const i = el('span', 'src-logo src-book'); i.innerHTML = BOOK_ICON; t.appendChild(i);
+  }
+  t.appendChild(el('b', null, name));
+  return t;
+}
+
 /* ── факти ── */
 let facts = null, favs = null, factsLoading = false, favMode = ls.get('dq-fav-mode') === 'fav' ? 'fav' : 'all';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -1236,10 +1270,13 @@ function renderFactCounts() {
 function renderFacts() {
   renderFactCounts();
   const box = $('factsBox'); box.innerHTML = '';
-  const list = facts.filter((f) => favMode === 'all' || favs.has(f.id));
+  fillFilter($('factSource'), facts.map((f) => f.source));
+  const src = $('factSource').value;
+  const list = facts.filter((f) => (favMode === 'all' || favs.has(f.id)) && (!src || f.source === src));
   if (!list.length) {
     const d = el('div', 'empty');
-    d.append(el('b', null, 'Обраних фактів поки немає'), document.createTextNode('Познач зірочкою факти, які хочеш зберегти.'));
+    if (src) d.append(el('b', null, 'За цим фільтром нічого'), document.createTextNode('Зміни джерело або покажи всі факти.'));
+    else d.append(el('b', null, 'Обраних фактів поки немає'), document.createTextNode('Познач зірочкою факти, які хочеш зберегти.'));
     box.appendChild(d); return;
   }
   const grid = el('div', 'nq-grid');
@@ -1253,7 +1290,7 @@ function factCard(f) {
   const meta = el('div', 'meta');
   if (on) meta.appendChild(el('span', 'fav-label', 'обране'));
   meta.appendChild(el('span', null, f.topic));
-  const s = el('span'); s.append(document.createTextNode('джерело: '), el('b', null, f.source)); meta.appendChild(s);
+  meta.appendChild(sourceTag(f.source));
   card.append(meta, el('p', null, f.text));
   const star = el('button', 'star'); star.type = 'button'; star.innerHTML = STAR;
   star.setAttribute('aria-pressed', String(on));
@@ -1283,6 +1320,7 @@ function rerenderKeepFocus(id) {
   const card = document.querySelector(`#factsBox .fact[data-id="${id}"]`);
   if (card) card.querySelector('.star').focus({ preventScroll: true });
 }
+$('factSource').addEventListener('change', () => { if (facts) renderFacts(); });
 document.querySelectorAll('#favFilter .chip').forEach((b) => b.addEventListener('click', () => {
   favMode = b.dataset.fav; ls.set('dq-fav-mode', favMode);
   if (facts) renderFacts(); else renderFactCounts();
