@@ -42,6 +42,13 @@ a.btn { text-decoration: none; }
 .factslink { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 .factslink:hover { color: var(--accent-text); }
 .factslink:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; border-radius: 4px; }
+.sub { max-width: 720px; display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sub-title { margin: 16px 0 0; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; }
+.sub-text { margin: 0; color: var(--muted); font-size: 16px; max-width: 52ch; }
+.sub-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.sub-btn { background: transparent; color: var(--accent-text); border-color: var(--accent); }
+.sub-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.sub-done { margin: 0; font: 600 18px/1.4 var(--body); }
 .soon { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.5); }
 .soon-card { background: var(--bg); color: var(--fg); border-radius: 24px; padding: 28px; width: min(480px, 100%); display: grid; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
 .soon-card h2 { margin: 0; font: 800 clamp(28px, 6vw, 36px)/1.05 var(--display); letter-spacing: -0.03em; }
@@ -163,6 +170,16 @@ a.btn { text-decoration: none; }
     <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
     <div><a class="btn" href="facts.html" data-facts>Почитати Фан Фактс <span class="arrow">→</span></a></div>
+    <form class="sub" id="subForm" novalidate>
+      <p class="sub-title">Хочеш розбір квізу на пошту?</p>
+      <p class="sub-text">Надішлю питання, на якому спіткнулась більшість, з поясненням, і кілька фан-фактів. Лише листи про квіз, відписатися — одним кліком.</p>
+      <div class="sub-row">
+        <div class="field"><label for="subEmail">твоя пошта</label><input id="subEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></div>
+        <button class="btn sub-btn" id="subBtn" type="submit">Надіслати мені</button>
+      </div>
+      <div class="err" id="subErr" role="alert"></div>
+    </form>
+    <p class="sub-done" id="subDone" hidden role="status">Готово! Лист прийде на пошту за кілька днів 😈</p>
   </main>
 
   <main class="screen center-msg" id="sClosed" hidden>
@@ -213,6 +230,33 @@ const DEVICE = (() => {
   return id;
 })();
 const progressKey = () => `dq:progress:${quiz.group}:${quiz.round}`;
+
+/* підписка студента на лист після квізу */
+$('subForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('subEmail').value.trim();
+  $('subErr').textContent = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('subErr').textContent = 'Схоже, в адресі помилка. Перевір її, будь ласка.'; $('subEmail').focus(); return; }
+  $('subBtn').disabled = true;
+  try {
+    await dqApi('subscribe', { email, device: DEVICE, name: doneFullName || '', score: Number($('scoreNum').textContent) || 0 });
+    store.set('dq:sub', '1');
+    $('subForm').hidden = true; $('subDone').hidden = false; $('subDone').focus && $('subDone').setAttribute('tabindex', '-1');
+  } catch (err) { $('subErr').textContent = (err && err.message) || 'Не вдалося. Спробуй ще раз.'; }
+  finally { $('subBtn').disabled = false; }
+});
+
+/* відписка за посиланням з листа: ?unsubscribe=<token> */
+(function () {
+  const t = new URLSearchParams(location.search).get('unsubscribe');
+  if (!t) return;
+  history.replaceState(null, '', location.pathname);
+  dqApi('unsubscribe', { token: t }).catch(() => {});
+  $('soonTitle').textContent = 'Готово, відписали';
+  $('soonText').textContent = 'Більше листів про квіз не буде. Якщо передумаєш — залиш пошту після наступного квізу.';
+  $('soonOk').textContent = 'Зрозуміло';
+  setTimeout(() => openSoon(), 0);
+})();
 
 /* Фан Фактс поки закриті: замість переходу — віконце «скоро буде» */
 let soonReturn = null;
@@ -385,7 +429,10 @@ function firstName(full) {
   const w = String(full || '').replace(/\s+/g, ' ').trim().split(' ')[0] || '';
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
 }
+let doneFullName = '';
 function showDone(score, repeat, name) {
+  doneFullName = name || (state && state.name) || '';
+  if (store.get('dq:sub')) { $('subForm').hidden = true; $('subDone').hidden = true; }
   const fn = firstName(name || (state && state.name));
   $('doneName').textContent = fn ? fn + ',' : '';
   $('doneName').hidden = !fn;

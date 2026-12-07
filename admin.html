@@ -141,6 +141,10 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .facts-top > .panel { padding: 18px 20px; }
 .facts-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .news { display: grid; gap: 10px; align-content: start; }
+.subs { margin-top: 18px; display: grid; gap: 12px; }
+.subs .panel-head { margin-bottom: 4px; }
+.subs .interest-row { grid-template-columns: repeat(2, minmax(0, 160px)); }
+.subs-note { margin: 0; line-height: 1.5; }
 .interest { display: grid; gap: 12px; align-content: start; }
 .interest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .interest-row p { margin: 0; display: grid; gap: 6px; }
@@ -502,6 +506,14 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         </div>
       </div>
     </div>
+    <div class="panel subs">
+      <div class="panel-head"><h2>Підписки студентів</h2></div>
+      <div class="interest-row">
+        <p><b class="interest-num" id="subActive">—</b><span class="eyebrow">підписані</span></p>
+        <p><b class="interest-num" id="subTotal">—</b><span class="eyebrow">залишали пошту</span></p>
+      </div>
+      <p class="eyebrow subs-note">студенти лишають пошту на фінальному екрані квізу · список — в таблиці, аркуш «Підписки студентів»</p>
+    </div>
     </section>
 
     <section role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden>
@@ -665,9 +677,10 @@ async function login(k) {
     await loadGroup();
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
-    if (ls.get(TAB_STORE) === 'new') loadCands();
     if (ls.get(TAB_STORE) === 'facts') loadFacts();
-    else dqApi('adminCandidates', { key }).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
+    if (ls.get(TAB_STORE) === 'actions') loadSubs();
+    if (ls.get(TAB_STORE) === 'new') loadCands();
+    else importBatches().then(() => dqApi('adminCandidates', { key })).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
   } catch (err) {
     if (/ключ/i.test((err && err.message) || '')) ls.del(KEY_STORE);
     $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false;
@@ -954,6 +967,7 @@ function setTab(name) {
   if (name === 'quiz') loadKey();
   if (name === 'new') loadCands();
   if (name === 'facts') loadFacts();
+  if (name === 'actions') loadSubs();
   if ((name === 'stats' || name === 'top') && data) loadGroup(true);
 }
 document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
@@ -1111,11 +1125,28 @@ function renderStatus() {
 let cands = null;
 let candsLoading = false;
 const LETTERS = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'];
+/* щотижневі партії питань з репозиторію (data/question-batches) — кожна імпортується один раз */
+async function importBatches() {
+  try {
+    const list = await fetch('data/question-batches/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : []));
+    const seen = JSON.parse(ls.get('dq-batches') || '[]');
+    for (const b of list) {
+      if (seen.includes(b)) continue;
+      const items = await fetch('data/question-batches/' + encodeURIComponent(b) + '.json', { cache: 'no-cache' }).then((r) => r.json());
+      await dqApi('adminCandidatesImportBatch', { key, batch: b, list: items });
+      seen.push(b); ls.set('dq-batches', JSON.stringify(seen));
+    }
+  } catch (e) { /* не заважаємо роботі дашборда */ }
+}
+async function loadSubs() {
+  try { const r = await dqApi('adminSubscribers', { key }); $('subActive').textContent = r.active; $('subTotal').textContent = r.total; }
+  catch (e) { $('subActive').textContent = '—'; }
+}
 async function loadCands(force) {
   if (cands && !force) { renderCands(); return; }
   if (candsLoading || !key) return;
   candsLoading = true;
-  try { cands = await dqApi('adminCandidates', { key }); renderCands(); }
+  try { await importBatches(); cands = await dqApi('adminCandidates', { key }); renderCands(); }
   catch (err) {
     $('nqBox').innerHTML = '';
     const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити'), document.createTextNode((err && err.message) || 'Онови сторінку.'));

@@ -80,6 +80,8 @@ const CAND_SHEET = 'Нові питання';
 const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
 const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
+const SUB_SHEET = 'Підписки студентів';
+const SUB_HEADERS = ['token', 'email', 'name', 'device', 'score', 'subscribedAt', 'status'];
 const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
@@ -140,6 +142,12 @@ function doPost(e) {
         sheetOf_(CLICK_SHEET, CLICK_HEADERS).appendRow([device, String(b.where || '').slice(0, 20), new Date()]);
         out = true; break;
       case 'adminFactsInterest': out = adminFactsInterest(b.key); break;
+      case 'subscribe':
+        if (!device) throw new Error('Не вдалося визначити пристрій.');
+        out = subscribe_(b.email, b.name, device, b.score); break;
+      case 'unsubscribe': out = unsubscribe_(b.token); break;
+      case 'adminSubscribers': out = adminSubscribers(b.key); break;
+      case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
       case 'newsletterStatus': out = { on: newsletter_().on }; break;
       case 'adminNewsletter': auth_(b.key); out = newsletter_(); break;
       case 'adminNewsletterSet': out = adminNewsletterSet(b.key, b.on, b.email); break;
@@ -411,6 +419,57 @@ function adminNewsletterSet(key, on, email) {
     pr.setProperty('newsletterEmail', email);
   }
   return newsletter_();
+}
+
+/** Студент сам лишає пошту після квізу. Одна пошта — один рядок; повторна підписка просто оновлює дані. */
+function subscribe_(email, name, device, score) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw new Error('Схоже, в адресі помилка. Перевір її, будь ласка.');
+  name = String(name || '').trim().slice(0, 60);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheetOf_(SUB_SHEET, SUB_HEADERS);
+    const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
+    const i = rows.findIndex(function (r) { return String(r[1]).toLowerCase() === email; });
+    const token = i >= 0 ? String(rows[i][0]) : Utilities.getUuid();
+    const row = [token, email, name, device, Number(score) || 0, new Date(), 'active'];
+    if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return true;
+}
+
+/** Відписка за посиланням з листа. */
+function unsubscribe_(token) {
+  token = String(token || '');
+  const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
+  const i = rows.findIndex(function (r) { return String(r[0]) === token; });
+  if (i < 0) return false;
+  SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUB_SHEET).getRange(i + 2, 7).setValue('unsubscribed');
+  return true;
+}
+
+function adminSubscribers(key) {
+  auth_(key);
+  const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
+  return { active: rows.filter(function (r) { return r[6] === 'active'; }).length, total: rows.length };
+}
+
+/** Щотижнева партія питань із репозиторію: імпортується лише раз, навіть якщо частину питань потім видалили. */
+function adminCandidatesImportBatch(key, batch, list) {
+  auth_(key);
+  batch = String(batch || '');
+  if (!/^[\w-]{4,40}$/.test(batch)) throw new Error('Невідома партія питань.');
+  const pr = PropertiesService.getScriptProperties();
+  const done = JSON.parse(pr.getProperty('importedBatches') || '[]');
+  if (done.indexOf(batch) >= 0) return 0;
+  const n = adminCandidatesImport(key, list);
+  done.push(batch);
+  pr.setProperty('importedBatches', JSON.stringify(done));
+  return n;
 }
 
 /** Скільки разів студенти тиснули на «Фан Фактс» і скільки різних людей (пристроїв) це були. */
