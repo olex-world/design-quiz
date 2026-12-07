@@ -63,6 +63,8 @@ h2 { margin: 0; font: 800 22px/1.1 var(--display); letter-spacing: -0.02em; }
 
 input[type=text], input[type=password], select { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 input:focus, select:focus { border-color: var(--accent); outline: none; }
+/* стрілка дропдауна з таким самим відступом справа, як текст зліва */
+select { -webkit-appearance: none; appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; cursor: pointer; }
 
 .gate { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; gap: 22px; max-width: 520px; }
 .gate p { margin: 0; color: var(--muted); }
@@ -72,7 +74,7 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 22px; }
 .groupline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.groupline select { font: 600 16px/1.2 var(--body); padding: 10px 36px 10px 14px; max-width: 100%; }
+.groupline select { font: 600 16px/1.2 var(--body); padding: 10px 40px 10px 14px; max-width: 100%; }
 .newgroup { display: flex; gap: 8px; flex-wrap: wrap; }
 .newgroup input { width: 220px; }
 .sync { font: 400 12px/1.4 var(--mono); color: var(--muted); }
@@ -122,7 +124,11 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .src-book { display: inline-grid; place-items: center; background: none; color: var(--muted); }
 .src-book svg { width: 15px; height: 15px; }
 /* ── факти ── */
-.fav-filter { margin: 0; }
+.fav-filter { margin: 0; align-items: center; }
+#panel-facts .nq-filter { gap: 20px; }
+#favFilter { margin: 0; }
+#panel-facts .fav-filter .chip, #panel-new .nq-filter select { height: 40px; }
+#panel-facts .fav-filter .chip { display: inline-flex; align-items: center; }
 .news { margin-bottom: 24px; display: grid; gap: 10px; }
 .news .rail-row { margin: 0; padding: 0; border: 0; }
 .rail-row p .eyebrow { display: block; }
@@ -142,9 +148,9 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .fact .acts .btn { flex: 0 1 auto; }
 .fav-label { display: inline-block; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent-grad); border-radius: 999px; padding: 4px 8px; }
 /* ── нові питання ── */
-.nq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.nq-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .nq-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.nq-filter select { font: 500 14px/1.2 var(--body); }
+.nq-filter select { font: 500 14px/1.2 var(--body); height: 40px; padding: 0 40px 0 14px; }
 .nq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 16px; }
 .nq { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .nq .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
