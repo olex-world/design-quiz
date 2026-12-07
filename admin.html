@@ -123,6 +123,12 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .src-book svg { width: 15px; height: 15px; }
 /* ── факти ── */
 .fav-filter { margin: 0; }
+.news { margin-bottom: 24px; display: grid; gap: 10px; }
+.news .rail-row { margin: 0; padding: 0; border: 0; }
+.rail-row p .eyebrow { display: block; }
+.news-mail { font-size: 15px; overflow-wrap: anywhere; }
+.news-mail b { font-weight: 600; }
+.switch:disabled { opacity: .5; cursor: default; }
 .fact { position: relative; }
 .fact p { margin: 0; font: 500 16px/1.5 var(--body); padding-right: 40px; overflow-wrap: anywhere; }
 .fact .star { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
@@ -490,6 +496,13 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </section>
 
     <section role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden>
+      <div class="panel news" id="newsBox">
+        <div class="rail-row">
+          <p><b>Розсилка фан-фактів</b><span class="eyebrow" id="newsNote">щопонеділка 10 нових фактів на пошту</span></p>
+          <button class="switch" id="newsSwitch" role="switch" aria-checked="false" aria-label="Розсилка фан-фактів" disabled><i></i></button>
+        </div>
+        <div class="news-mail"><span class="eyebrow">пошта</span> <b id="newsEmail">—</b></div>
+      </div>
       <div class="nq-head">
         <h2>Фан Фактс</h2>
         <div class="nq-filter">
@@ -633,7 +646,7 @@ async function login(k) {
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
 $('logoutBtn').addEventListener('click', () => {
-  ls.del(KEY_STORE); key = ''; keyData = null; cands = null; facts = null; favs = null; pubs = null; clearInterval(pollTimer);
+  ls.del(KEY_STORE); key = ''; keyData = null; cands = null; facts = null; favs = null; pubs = null; news = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
 });
 
@@ -1249,7 +1262,26 @@ function sourceTag(name) {
 /* ── факти ── */
 let facts = null, favs = null, pubs = null, factsLoading = false, favMode = ['fav', 'pub', 'draft'].includes(ls.get('dq-fav-mode')) ? ls.get('dq-fav-mode') : 'all';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+let news = null;
+function renderNews() {
+  if (!news) return;
+  const sw = $('newsSwitch');
+  sw.setAttribute('aria-checked', String(news.on)); sw.disabled = false;
+  $('newsNote').textContent = news.on ? 'увімкнена · щопонеділка 10 нових фактів на пошту' : 'вимкнена · листи не надходять';
+  $('newsEmail').textContent = news.email || 'не вказана';
+}
+async function loadNews() {
+  try { news = await dqApi('adminNewsletter', { key }); renderNews(); }
+  catch (err) { $('newsNote').textContent = (err && err.message) || 'Не вдалося завантажити'; }
+}
+$('newsSwitch').addEventListener('click', async () => {
+  const sw = $('newsSwitch'); const on = sw.getAttribute('aria-checked') !== 'true';
+  sw.disabled = true;
+  try { news = await dqApi('adminNewsletterSet', { key, on }); renderNews(); toast(on ? 'Розсилку увімкнено' : 'Розсилку вимкнено'); }
+  catch (err) { sw.disabled = false; toast((err && err.message) || 'Не вдалося зберегти'); }
+});
 async function loadFacts() {
+  if (!news) loadNews();
   if (facts && favs && pubs) { renderFacts(); return; }
   if (factsLoading || !key) return;
   factsLoading = true;

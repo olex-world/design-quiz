@@ -129,6 +129,9 @@ function doPost(e) {
       case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
       case 'adminFactPublish': out = adminFactPublish(b.key, b.id, b.on); break;
       case 'facts': out = publishedFacts_(); break;
+      case 'newsletterStatus': out = { on: newsletter_().on }; break;
+      case 'adminNewsletter': auth_(b.key); out = newsletter_(); break;
+      case 'adminNewsletterSet': out = adminNewsletterSet(b.key, b.on, b.email); break;
       case 'adminCandidateSave': out = adminCandidateSave(b.key, b.id, b.question); break;
       case 'adminCandidatesImport': out = adminCandidatesImport(b.key, b.list); break;
       default: throw new Error('Невідома дія.');
@@ -379,6 +382,24 @@ function adminFactFav(key, id, on) {
     lock.releaseLock();
   }
   return adminFactFavs(key);
+}
+
+/** Розсилка фан-фактів: чи увімкнена і на яку пошту (зберігається у властивостях скрипта, не в коді). */
+function newsletter_() {
+  const pr = PropertiesService.getScriptProperties();
+  return { on: pr.getProperty('newsletterOn') !== 'false', email: pr.getProperty('newsletterEmail') || '' };
+}
+
+function adminNewsletterSet(key, on, email) {
+  auth_(key);
+  const pr = PropertiesService.getScriptProperties();
+  if (typeof on === 'boolean') pr.setProperty('newsletterOn', String(on));
+  if (email !== undefined) {
+    email = String(email || '').trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Невірна адреса пошти.');
+    pr.setProperty('newsletterEmail', email);
+  }
+  return newsletter_();
 }
 
 /** Опубліковані факти для студентів: id, найновіші першими. */
