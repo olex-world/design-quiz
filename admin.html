@@ -145,6 +145,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .subs .panel-head { margin-bottom: 4px; }
 .subs .interest-row { grid-template-columns: repeat(2, minmax(0, 160px)); }
 .subs-note { margin: 0; line-height: 1.5; }
+.subs-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .interest { display: grid; gap: 12px; align-content: start; }
 .interest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .interest-row p { margin: 0; display: grid; gap: 6px; }
@@ -513,6 +514,17 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <p><b class="interest-num" id="subTotal">—</b><span class="eyebrow">залишали пошту</span></p>
       </div>
       <p class="eyebrow subs-note">студенти лишають пошту на фінальному екрані квізу · список — в таблиці, аркуш «Підписки студентів»</p>
+      <div class="subs-send">
+        <button class="btn" type="button" id="sendBtn" disabled>Надіслати лист</button>
+        <span class="eyebrow" id="sendNote">—</span>
+      </div>
+      <div class="confirm" id="sendConfirm" hidden>
+        <p id="sendConfirmText"></p>
+        <div class="btns">
+          <button class="btn" id="sendYes" type="button">Так, надіслати</button>
+          <button class="btn tertiary" id="sendNo" type="button">Скасувати</button>
+        </div>
+      </div>
     </div>
     </section>
 
@@ -1138,10 +1150,38 @@ async function importBatches() {
     }
   } catch (e) { /* не заважаємо роботі дашборда */ }
 }
+let subsPending = 0;
 async function loadSubs() {
-  try { const r = await dqApi('adminSubscribers', { key }); $('subActive').textContent = r.active; $('subTotal').textContent = r.total; }
-  catch (e) { $('subActive').textContent = '—'; }
+  try {
+    const r = await dqApi('adminSubscribers', { key });
+    $('subActive').textContent = r.active; $('subTotal').textContent = r.total;
+    subsPending = r.pending || 0;
+    $('sendBtn').disabled = !subsPending;
+    $('sendBtn').textContent = subsPending ? `Надіслати лист (${subsPending})` : 'Надіслати лист';
+    const last = r.lastSent ? new Date(r.lastSent).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) : null;
+    $('sendNote').textContent = (subsPending ? `чекають на лист: ${subsPending}` : 'усі підписані вже отримали лист') + (last ? ` · востаннє надіслано ${last}` : '');
+  } catch (e) { $('subActive').textContent = '—'; }
 }
+$('sendBtn').addEventListener('click', () => {
+  $('sendConfirmText').textContent = `Надіслати ${subsPending} ${plural(subsPending, 'лист', 'листи', 'листів')} з твоєї пошти? Кожен студент отримає його один раз.`;
+  $('sendConfirm').hidden = false; $('sendBtn').hidden = true; $('sendNo').focus();
+});
+$('sendNo').addEventListener('click', () => { $('sendConfirm').hidden = true; $('sendBtn').hidden = false; $('sendBtn').focus(); });
+$('sendYes').addEventListener('click', async () => {
+  const b = $('sendYes'); b.disabled = true;
+  try {
+    let pool = [];
+    try {
+      const all = await fetch('data/facts.json', { cache: 'no-cache' }).then((r) => r.json());
+      const pub = new Set(await dqApi('facts'));
+      pool = all.filter((f) => pub.has(f.id)); if (pool.length < 3) pool = all;
+    } catch (e) {}
+    const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+    const r = await dqApi('adminSendStudentLetters', { key, facts: picks });
+    toast(`Надіслано ${r.sent} ${plural(r.sent, 'лист', 'листи', 'листів')}`);
+  } catch (err) { toast((err && err.message) || 'Не вдалося надіслати'); }
+  finally { b.disabled = false; $('sendConfirm').hidden = true; $('sendBtn').hidden = false; loadSubs(); }
+});
 async function loadCands(force) {
   if (cands && !force) { renderCands(); return; }
   if (candsLoading || !key) return;

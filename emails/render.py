@@ -83,14 +83,14 @@ def student(d):
                      f'<div style="font:600 16px/1.4 {FONT};color:{INK};margin:0 0 6px;">{e(h["text"])}</div>'
                      f'<div style="font:400 15px/1.5 {FONT};color:{INK};">Правильна відповідь: <b>{e(h["answer"])}</b>. {e(h.get("why",""))}</div>')
     for f in d.get('facts', []):
-        rows += card(meta('фан факт', f.get('topic'), f.get('source')) + f'<div style="font:500 16px/1.5 {FONT};color:{INK};">{e(f["text"])}</div>')
+        rows += card(meta('фан факт', f.get('topic'), f.get('source') if f.get('source') != f.get('topic') else '') + f'<div style="font:500 16px/1.5 {FONT};color:{INK};">{e(f["text"])}</div>')
     rows += f'<tr><td style="padding:12px 4px 0;">{button(d.get("cta","Пройти квіз ще раз"), d.get("ctaUrl", SITE))}</td></tr>'
     name = e(d.get('name') or '')
     unsub = SITE + 'index.html?unsubscribe=' + e(d.get('token', ''))
     return layout(f'{d.get("name") or "Привіт"}, ось що ми приготували після квізу', 'design quiz',
                   (f'{name}, привіт!' if name else 'Привіт!'),
                   'Дякую, що почілили разом на квізі 😈 Тримай коротку добірку: твій результат, питання, яке підступно заплутало майже всіх, і кілька фан-фактів, щоб було що розповісти на наступній парі.',
-                  rows, f'Ти отримав цей лист, бо залишив пошту після квізу. <a href="{unsub}" style="color:{MUTED};">Відписатися</a> — один клік, без питань.')
+                  rows, f'Лист прийшов, бо після квізу цю адресу вказали для розбору. <a href="{unsub}" style="color:{MUTED};">Відписатися</a> — один клік, без питань.')
 
 if __name__ == '__main__':
     kind, path = sys.argv[1], sys.argv[2]

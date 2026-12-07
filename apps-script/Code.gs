@@ -81,7 +81,7 @@ const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
 const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
 const SUB_SHEET = 'Підписки студентів';
-const SUB_HEADERS = ['token', 'email', 'name', 'device', 'score', 'subscribedAt', 'status'];
+const SUB_HEADERS = ['token', 'email', 'name', 'device', 'score', 'subscribedAt', 'status', 'sentAt'];
 const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
@@ -147,6 +147,7 @@ function doPost(e) {
         out = subscribe_(b.email, b.name, device, b.score); break;
       case 'unsubscribe': out = unsubscribe_(b.token); break;
       case 'adminSubscribers': out = adminSubscribers(b.key); break;
+      case 'adminSendStudentLetters': out = adminSendStudentLetters(b.key, b.facts); break;
       case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
       case 'newsletterStatus': out = { on: newsletter_().on }; break;
       case 'adminNewsletter': auth_(b.key); out = newsletter_(); break;
@@ -433,7 +434,7 @@ function subscribe_(email, name, device, score) {
     const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
     const i = rows.findIndex(function (r) { return String(r[1]).toLowerCase() === email; });
     const token = i >= 0 ? String(rows[i][0]) : Utilities.getUuid();
-    const row = [token, email, name, device, Number(score) || 0, new Date(), 'active'];
+    const row = [token, email, name, device, Number(score) || 0, new Date(), 'active', ''];
     if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);
   } finally {
@@ -455,7 +456,88 @@ function unsubscribe_(token) {
 function adminSubscribers(key) {
   auth_(key);
   const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
-  return { active: rows.filter(function (r) { return r[6] === 'active'; }).length, total: rows.length };
+  return {
+    active: rows.filter(function (r) { return r[6] === 'active'; }).length,
+    total: rows.length,
+    pending: rows.filter(function (r) { return r[6] === 'active' && !r[7]; }).length,
+    lastSent: PropertiesService.getScriptProperties().getProperty('lastStudentSend') || null
+  };
+}
+
+/** Лист студентам, які підписались і ще не отримували листа. Запускається кнопкою в дашборді.
+ *  facts — до 3 фан-фактів, які передає дашборд (із сайту). Надсилає з пошти власника таблиці. */
+function adminSendStudentLetters(key, facts) {
+  auth_(key);
+  facts = (Array.isArray(facts) ? facts : []).slice(0, 3).map(function (f) {
+    return { text: String(f.text || '').slice(0, 400), topic: String(f.topic || '').slice(0, 40), source: String(f.source || '').slice(0, 40) };
+  });
+  // питання, на якому найчастіше помилялись (серед тих, де є щонайменше 3 відповіді)
+  const Q = quiz_();
+  const st = Q.map(function () { return { ok: 0, all: 0 }; });
+  readRows_().forEach(function (r) {
+    r.answers.forEach(function (a, i) { if (!st[i]) return; st[i].all++; if (a === Q[i].c) st[i].ok++; });
+  });
+  let hard = null, worst = 2;
+  st.forEach(function (x, i) {
+    if (x.all < 3 || Q[i].kind === 'image' || Q[i].kind === 'glyph') return;
+    const rate = x.ok / x.all;
+    if (rate < worst) { worst = rate; hard = { text: Q[i].q, answer: Q[i].o[Q[i].c], why: Math.round(rate * 100) + '% відповіли правильно.' }; }
+  });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let sent = 0;
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUB_SHEET);
+    if (!sh) return { sent: 0 };
+    const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
+    rows.forEach(function (r, i) {
+      if (r[6] !== 'active' || r[7]) return;
+      if (MailApp.getRemainingDailyQuota() < 1) return;
+      const first = String(r[2] || '').trim().split(/\s+/)[0] || '';
+      const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+      MailApp.sendEmail({
+        to: String(r[1]),
+        subject: (name ? name + ', ' : '') + 'твій розбір квізу 😈',
+        htmlBody: studentLetter_({ name: name, score: Number(r[4]) || 0, token: String(r[0]), hard: hard, facts: facts }),
+        name: 'Design Quiz'
+      });
+      sh.getRange(i + 2, 8).setValue(new Date());
+      sent++;
+    });
+    PropertiesService.getScriptProperties().setProperty('lastStudentSend', new Date().toISOString());
+  } finally {
+    lock.releaseLock();
+  }
+  return { sent: sent };
+}
+
+/** Верстка листа студенту — та сама, що emails/render.py student. */
+function studentLetter_(d) {
+  const SITE = 'https://olex-world.github.io/design-quiz/';
+  const OR = '#DC5D3E', GR = 'linear-gradient(45deg,#E79263,#D22718)';
+  const F = "'Onest','Helvetica Neue',Helvetica,Arial,sans-serif", M = "'JetBrains Mono',Menlo,Consolas,monospace";
+  const INK = '#21201C', MU = '#63635E', LN = '#DAD9D6', BG = '#F1F0EF';
+  const e = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  const meta = function (parts) { return '<div style="font:500 12px/1.4 ' + M + ';color:' + MU + ';margin:0 0 8px;">' + parts.filter(Boolean).map(e).join(' &middot; ') + '</div>'; };
+  const card = function (inner) { return '<tr><td style="padding:0 0 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff;border:1px solid ' + LN + ';border-radius:16px;"><tr><td style="padding:18px 20px;">' + inner + '</td></tr></table></td></tr>'; };
+  const n = d.score, a = Math.abs(n) % 100, b = a % 10;
+  const word = (a > 10 && a < 20) ? 'балів' : b === 1 ? 'бал' : (b >= 2 && b <= 4) ? 'бали' : 'балів';
+  let rows = card(meta(['твій результат']) + '<div style="font:800 44px/1 ' + F + ';color:' + OR + ';">' + e(n) + '<span style="font:500 18px/1 ' + F + ';color:' + INK + ';"> ' + word + '</span></div>');
+  if (d.hard) rows += card(meta(['питання, на якому спіткнулась більшість']) + '<div style="font:600 16px/1.4 ' + F + ';color:' + INK + ';margin:0 0 6px;">' + e(d.hard.text) + '</div><div style="font:400 15px/1.5 ' + F + ';color:' + INK + ';">Правильна відповідь: <b>' + e(d.hard.answer) + '</b>. ' + e(d.hard.why) + '</div>');
+  (d.facts || []).forEach(function (f) { rows += card(meta(['фан факт', f.topic, f.source !== f.topic ? f.source : '']) + '<div style="font:500 16px/1.5 ' + F + ';color:' + INK + ';">' + e(f.text) + '</div>'); });
+  rows += '<tr><td style="padding:12px 4px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' + OR + '" style="border-radius:999px;background:' + OR + ';background-image:' + GR + ';"><a href="' + SITE + '" style="display:inline-block;padding:15px 28px;font:600 16px/1 ' + F + ';color:#fff;text-decoration:none;border-radius:999px;">Пройти квіз ще раз &rarr;</a></td></tr></table></td></tr>';
+  const hello = d.name ? e(d.name) + ', привіт!' : 'Привіт!';
+  const unsub = SITE + 'index.html?unsubscribe=' + encodeURIComponent(d.token);
+  return '<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:' + BG + ';"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + BG + ';"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">' +
+    '<tr><td style="padding:0 4px 16px;font:800 16px/1 ' + F + ';color:' + INK + ';">projector.</td></tr>' +
+    '<tr><td bgcolor="' + OR + '" style="background:' + OR + ';background-image:' + GR + ';border-radius:20px;padding:28px 28px 26px;"><div style="font:500 12px/1 ' + M + ';color:#FFE4D6;margin:0 0 12px;">design quiz</div><div style="font:800 32px/1.05 ' + F + ';color:#fff;">' + hello + '</div></td></tr>' +
+    '<tr><td style="padding:22px 4px 18px;font:400 16px/1.55 ' + F + ';color:' + INK + ';">Дякую, що почілили разом на квізі 😈 Тримай коротку добірку: твій результат, питання, яке підступно заплутало майже всіх, і кілька фан-фактів, щоб було що розповісти на наступній парі.</td></tr>' +
+    rows +
+    '<tr><td style="padding:20px 4px 0;font:400 12px/1.6 ' + F + ';color:' + MU + ';">Лист прийшов, бо після квізу цю адресу вказали для розбору. <a href="' + unsub + '" style="color:' + MU + ';">Відписатися</a> — один клік, без питань.</td></tr>' +
+    '</table></td></tr></table></body></html>';
 }
 
 /** Щотижнева партія питань із репозиторію: імпортується лише раз, навіть якщо частину питань потім видалили. */
