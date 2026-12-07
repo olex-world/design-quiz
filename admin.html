@@ -533,7 +533,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <div class="panel-head"><h2>Розсилка фан-фактів</h2>
           <button class="switch" id="newsSwitch" role="switch" aria-checked="false" aria-label="Розсилка фан-фактів" disabled><i></i></button>
         </div>
-        <span class="eyebrow" id="newsNote">щопонеділка 10 нових фактів на пошту</span>
+        <span class="eyebrow" id="newsNote">щопонеділка 20 нових фактів на пошту</span>
         <div class="news-mail"><span class="eyebrow">пошта</span> <b id="newsEmail">—</b></div>
       </div>
       <div class="panel interest" aria-live="polite">
@@ -1328,7 +1328,7 @@ function renderNews() {
   if (!news) return;
   const sw = $('newsSwitch');
   sw.setAttribute('aria-checked', String(news.on)); sw.disabled = false;
-  $('newsNote').textContent = news.on ? 'увімкнена · щопонеділка 10 нових фактів на пошту' : 'вимкнена · листи не надходять';
+  $('newsNote').textContent = news.on ? 'увімкнена · щопонеділка 20 нових фактів на пошту' : 'вимкнена · листи не надходять';
   $('newsEmail').textContent = news.email || 'не вказана';
 }
 async function loadInterest() {
