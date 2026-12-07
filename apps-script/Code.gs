@@ -770,3 +770,8 @@ function setup() {
   sheet_().getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   Logger.log('Готово. Максимум балів: ' + maxScore_(quiz_()) + ', питань: ' + quiz_().length);
 }
+
+/** Запусти один раз у редакторі (Run), щоб дати скрипту дозвіл надсилати листи студентам. */
+function authorizeMail() {
+  return MailApp.getRemainingDailyQuota();
+}
