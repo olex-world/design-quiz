@@ -129,7 +129,13 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 #favFilter { margin: 0; }
 #panel-facts .fav-filter .chip, #panel-new .nq-filter select { height: 40px; }
 #panel-facts .fav-filter .chip { display: inline-flex; align-items: center; }
-.news { margin-bottom: 24px; display: grid; gap: 10px; }
+.facts-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+@media (max-width: 1100px) { .facts-top { grid-template-columns: minmax(0, 1fr); } }
+.news { display: grid; gap: 10px; align-content: start; }
+.interest { display: grid; gap: 12px; align-content: start; }
+.interest-row { display: flex; gap: 28px; flex-wrap: wrap; }
+.interest-row p { margin: 0; display: grid; gap: 6px; }
+.interest-num { font: 800 36px/1 var(--display); letter-spacing: -0.03em; color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .news .rail-row { margin: 0; padding: 0; border: 0; }
 .rail-row p .eyebrow { display: block; }
 .news-mail { font-size: 15px; overflow-wrap: anywhere; }
@@ -502,12 +508,21 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </section>
 
     <section role="tabpanel" id="panel-facts" aria-labelledby="tab-facts" hidden>
+      <div class="facts-top">
       <div class="panel news" id="newsBox">
         <div class="rail-row">
           <p><b>Розсилка фан-фактів</b><span class="eyebrow" id="newsNote">щопонеділка 10 нових фактів на пошту</span></p>
           <button class="switch" id="newsSwitch" role="switch" aria-checked="false" aria-label="Розсилка фан-фактів" disabled><i></i></button>
         </div>
         <div class="news-mail"><span class="eyebrow">пошта</span> <b id="newsEmail">—</b></div>
+      </div>
+      <div class="panel interest" aria-live="polite">
+        <span class="eyebrow">інтерес студентів</span>
+        <div class="interest-row">
+          <p><b class="interest-num" id="intClicks">—</b><span class="eyebrow">кліків на «Фан Фактс»</span></p>
+          <p><b class="interest-num" id="intPeople">—</b><span class="eyebrow">різних студентів</span></p>
+        </div>
+      </div>
       </div>
       <div class="nq-head">
         <h2>Фан Фактс</h2>
@@ -1276,6 +1291,12 @@ function renderNews() {
   $('newsNote').textContent = news.on ? 'увімкнена · щопонеділка 10 нових фактів на пошту' : 'вимкнена · листи не надходять';
   $('newsEmail').textContent = news.email || 'не вказана';
 }
+async function loadInterest() {
+  try {
+    const r = await dqApi('adminFactsInterest', { key });
+    $('intClicks').textContent = r.clicks; $('intPeople').textContent = r.people;
+  } catch (err) { $('intClicks').textContent = '—'; }
+}
 async function loadNews() {
   try { news = await dqApi('adminNewsletter', { key }); renderNews(); }
   catch (err) { $('newsNote').textContent = (err && err.message) || 'Не вдалося завантажити'; }
@@ -1288,6 +1309,7 @@ $('newsSwitch').addEventListener('click', async () => {
 });
 async function loadFacts() {
   if (!news) loadNews();
+  loadInterest();
   if (facts && favs && pubs) { renderFacts(); return; }
   if (factsLoading || !key) return;
   factsLoading = true;

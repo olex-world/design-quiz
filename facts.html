@@ -99,6 +99,7 @@ function empty(title, text, retry) {
   box.appendChild(d);
 }
 async function load() {
+  if (!window.DQ_FACTS_OPEN) { empty('Ого, тобі цікаво 😈', 'Дякую за цікавість! Фан Фактс уже майже готові: збираю для тебе найсмачніше про дизайн, психологію та продукти. Зовсім скоро тут буде що почитати між квізами.'); return; }
   empty('Завантажуємо', 'Ще мить.');
   try {
     const [all, ids] = await Promise.all([

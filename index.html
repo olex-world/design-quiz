@@ -42,6 +42,10 @@ a.btn { text-decoration: none; }
 .factslink { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 .factslink:hover { color: var(--accent-text); }
 .factslink:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; border-radius: 4px; }
+.soon { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.5); }
+.soon-card { background: var(--bg); color: var(--fg); border-radius: 24px; padding: 28px; width: min(480px, 100%); display: grid; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.soon-card h2 { margin: 0; font: 800 clamp(28px, 6vw, 36px)/1.05 var(--display); letter-spacing: -0.03em; }
+.soon-card p { margin: 0 0 8px; color: var(--muted); font-size: 17px; line-height: 1.5; }
 .brand { color: var(--fg); font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
 .screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 40px; gap: 32px; }
 
@@ -120,7 +124,7 @@ a.btn { text-decoration: none; }
 <div class="app">
   <header class="topbar">
     <span class="brand">projector.</span>
-    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><a class="factslink" id="factsLink" href="facts.html" hidden>фан фактс</a><span id="meta">design quiz</span></span>
+    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><a class="factslink" id="factsLink" href="facts.html" data-facts hidden>фан фактс</a><span id="meta">design quiz</span></span>
   </header>
   <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
 
@@ -158,7 +162,7 @@ a.btn { text-decoration: none; }
   <main class="screen" id="sDone" hidden>
     <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
-    <div><a class="btn" href="facts.html">Почитати Фан Фактс <span class="arrow">→</span></a></div>
+    <div><a class="btn" href="facts.html" data-facts>Почитати Фан Фактс <span class="arrow">→</span></a></div>
   </main>
 
   <main class="screen center-msg" id="sClosed" hidden>
@@ -172,6 +176,13 @@ a.btn { text-decoration: none; }
   </main>
 </div>
 
+<div class="soon" id="soonModal" hidden role="dialog" aria-modal="true" aria-labelledby="soonTitle" aria-describedby="soonText">
+  <div class="soon-card">
+    <h2 id="soonTitle">Ого, тобі цікаво 😈</h2>
+    <p id="soonText">Дякую за цікавість! Фан Фактс уже майже готові: збираю для тебе найсмачніше про дизайн, психологію та продукти. Зовсім скоро тут буде що почитати між квізами.</p>
+    <button class="btn" type="button" id="soonOk">Чекатиму</button>
+  </div>
+</div>
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="install.js"></script>
@@ -202,6 +213,19 @@ const DEVICE = (() => {
   return id;
 })();
 const progressKey = () => `dq:progress:${quiz.group}:${quiz.round}`;
+
+/* Фан Фактс поки закриті: замість переходу — віконце «скоро буде» */
+let soonReturn = null;
+function openSoon() { soonReturn = document.activeElement; $('soonModal').hidden = false; $('soonOk').focus(); }
+function closeSoon() { $('soonModal').hidden = true; if (soonReturn && soonReturn.focus) soonReturn.focus(); }
+document.querySelectorAll('[data-facts]').forEach((a) => a.addEventListener('click', (e) => {
+  dqApi('factsClick', { device: DEVICE, where: a.id === 'factsLink' ? 'topbar' : 'done' }).catch(() => {});
+  if (window.DQ_FACTS_OPEN) return;
+  e.preventDefault(); openSoon();
+}));
+$('soonOk').addEventListener('click', closeSoon);
+$('soonModal').addEventListener('click', (e) => { if (e.target === $('soonModal')) closeSoon(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('soonModal').hidden) closeSoon(); });
 
 function show(id) {
   screens.forEach((s) => { $(s).hidden = s !== id; });

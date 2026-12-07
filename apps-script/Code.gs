@@ -80,6 +80,8 @@ const CAND_SHEET = 'Нові питання';
 const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
 const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
+const CLICK_SHEET = 'Інтерес до фан фактс';
+const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
 const PUB_HEADERS = ['id', 'publishedAt'];
 const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source'];
@@ -133,6 +135,11 @@ function doPost(e) {
       case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
       case 'adminFactPublish': out = adminFactPublish(b.key, b.id, b.on); break;
       case 'facts': out = publishedFacts_(); break;
+      case 'factsClick':
+        if (!device) throw new Error('Не вдалося визначити пристрій.');
+        sheetOf_(CLICK_SHEET, CLICK_HEADERS).appendRow([device, String(b.where || '').slice(0, 20), new Date()]);
+        out = true; break;
+      case 'adminFactsInterest': out = adminFactsInterest(b.key); break;
       case 'newsletterStatus': out = { on: newsletter_().on }; break;
       case 'adminNewsletter': auth_(b.key); out = newsletter_(); break;
       case 'adminNewsletterSet': out = adminNewsletterSet(b.key, b.on, b.email); break;
@@ -404,6 +411,15 @@ function adminNewsletterSet(key, on, email) {
     pr.setProperty('newsletterEmail', email);
   }
   return newsletter_();
+}
+
+/** Скільки разів студенти тиснули на «Фан Фактс» і скільки різних людей (пристроїв) це були. */
+function adminFactsInterest(key) {
+  auth_(key);
+  const rows = readSheet_(CLICK_SHEET, CLICK_HEADERS);
+  const people = {};
+  rows.forEach(function (r) { people[String(r[0])] = true; });
+  return { clicks: rows.length, people: Object.keys(people).length };
 }
 
 /** Опубліковані факти для студентів: id, найновіші першими. */
