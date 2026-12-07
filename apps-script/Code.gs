@@ -95,7 +95,11 @@ function maxScore_(Q) { return Q.reduce(function (s, q) { return s + q.p; }, 0);
 
 /* ───────────── HTTP ───────────── */
 
-function doGet() {
+function doGet(e) {
+  // Публічна перевірка для щотижневої розсилки: лише «увімкнена чи ні», без пошти.
+  if (e && e.parameter && e.parameter.action === 'newsletterStatus') {
+    return json_({ ok: true, data: { on: newsletter_().on } });
+  }
   return json_({ ok: true, data: 'Design Quiz API працює. Сайт квізу — окремо.' });
 }
 
