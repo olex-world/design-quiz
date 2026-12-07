@@ -129,11 +129,11 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 #favFilter { margin: 0; }
 #panel-facts .fav-filter .chip, #panel-new .nq-filter select { height: 40px; }
 #panel-facts .fav-filter .chip { display: inline-flex; align-items: center; }
-.facts-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+.facts-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
 @media (max-width: 1100px) { .facts-top { grid-template-columns: minmax(0, 1fr); } }
 .news { display: grid; gap: 10px; align-content: start; }
 .interest { display: grid; gap: 12px; align-content: start; }
-.interest-row { display: flex; gap: 28px; flex-wrap: wrap; }
+.interest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .interest-row p { margin: 0; display: grid; gap: 6px; }
 .interest-num { font: 800 36px/1 var(--display); letter-spacing: -0.03em; color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .news .rail-row { margin: 0; padding: 0; border: 0; }
@@ -517,10 +517,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <div class="news-mail"><span class="eyebrow">пошта</span> <b id="newsEmail">—</b></div>
       </div>
       <div class="panel interest" aria-live="polite">
-        <span class="eyebrow">інтерес студентів</span>
+        <span class="eyebrow">інтерес до «фан фактс»</span>
         <div class="interest-row">
-          <p><b class="interest-num" id="intClicks">—</b><span class="eyebrow">кліків на «Фан Фактс»</span></p>
-          <p><b class="interest-num" id="intPeople">—</b><span class="eyebrow">різних студентів</span></p>
+          <p><b class="interest-num" id="intClicks">—</b><span class="eyebrow">кліків</span></p>
+          <p><b class="interest-num" id="intPeople">—</b><span class="eyebrow">студентів</span></p>
+          <p><b class="interest-num" id="intAvg">—</b><span class="eyebrow">кліків на студента</span></p>
         </div>
       </div>
       </div>
@@ -1295,6 +1296,7 @@ async function loadInterest() {
   try {
     const r = await dqApi('adminFactsInterest', { key });
     $('intClicks').textContent = r.clicks; $('intPeople').textContent = r.people;
+    $('intAvg').textContent = r.people ? (Math.round(r.clicks / r.people * 10) / 10).toLocaleString('uk-UA') : '—';
   } catch (err) { $('intClicks').textContent = '—'; }
 }
 async function loadNews() {
