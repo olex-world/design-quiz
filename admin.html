@@ -132,6 +132,8 @@ input:focus, select:focus { border-color: var(--accent); outline: none; }
 .fact .star[aria-pressed="true"] { color: var(--accent); }
 .fact .star[aria-pressed="true"] svg path { fill: url(#starGrad); stroke: url(#starGrad); }
 .fact.is-fav { border-color: var(--accent-line); }
+.pub-label { display: inline-block; font: 600 11px/1 var(--mono); color: var(--green-11); border: 1px solid var(--green-7); border-radius: 999px; padding: 3px 7px; }
+.fact .acts .btn { flex: 0 1 auto; }
 .fav-label { display: inline-block; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent-grad); border-radius: 999px; padding: 4px 8px; }
 /* ── нові питання ── */
 .nq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -495,6 +497,8 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <div class="pfilter fav-filter" id="favFilter" role="group" aria-label="Показати факти">
           <button type="button" class="chip" data-fav="all" aria-pressed="true">усі<span class="c" id="favAllN"></span></button>
           <button type="button" class="chip" data-fav="fav" aria-pressed="false">обрані<span class="c" id="favFavN"></span></button>
+          <button type="button" class="chip" data-fav="pub" aria-pressed="false">опубліковані<span class="c" id="favPubN"></span></button>
+          <button type="button" class="chip" data-fav="draft" aria-pressed="false">драфт<span class="c" id="favDraftN"></span></button>
         </div>
         </div>
       </div>
@@ -629,7 +633,7 @@ async function login(k) {
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
 $('logoutBtn').addEventListener('click', () => {
-  ls.del(KEY_STORE); key = ''; keyData = null; cands = null; facts = null; favs = null; clearInterval(pollTimer);
+  ls.del(KEY_STORE); key = ''; keyData = null; cands = null; facts = null; favs = null; pubs = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
 });
 
@@ -1243,18 +1247,19 @@ function sourceTag(name) {
 }
 
 /* ── факти ── */
-let facts = null, favs = null, factsLoading = false, favMode = ls.get('dq-fav-mode') === 'fav' ? 'fav' : 'all';
+let facts = null, favs = null, pubs = null, factsLoading = false, favMode = ['fav', 'pub', 'draft'].includes(ls.get('dq-fav-mode')) ? ls.get('dq-fav-mode') : 'all';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 async function loadFacts() {
-  if (facts && favs) { renderFacts(); return; }
+  if (facts && favs && pubs) { renderFacts(); return; }
   if (factsLoading || !key) return;
   factsLoading = true;
   try {
-    const [f, v] = await Promise.all([
+    const [f, v, pb] = await Promise.all([
       fetch('data/facts.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('Не вдалося завантажити факти.'); return r.json(); }),
-      dqApi('adminFactFavs', { key })
+      dqApi('adminFactFavs', { key }),
+      dqApi('adminFactPublished', { key })
     ]);
-    facts = f; favs = new Set(v); renderFacts();
+    facts = f; favs = new Set(v); pubs = new Set(pb); renderFacts();
   } catch (err) {
     const box = $('factsBox'); box.innerHTML = '';
     const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
@@ -1265,6 +1270,8 @@ function renderFactCounts() {
   $('tabFactsCount').textContent = facts ? facts.length : '';
   $('favAllN').textContent = facts ? facts.length : '';
   $('favFavN').textContent = favs ? favs.size : '';
+  $('favPubN').textContent = pubs ? pubs.size : '';
+  $('favDraftN').textContent = facts && pubs ? facts.filter((f) => !pubs.has(f.id)).length : '';
   document.querySelectorAll('#favFilter .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fav === favMode)));
 }
 function renderFacts() {
@@ -1272,11 +1279,14 @@ function renderFacts() {
   const box = $('factsBox'); box.innerHTML = '';
   fillFilter($('factSource'), facts.map((f) => f.source));
   const src = $('factSource').value;
-  const list = facts.filter((f) => (favMode === 'all' || favs.has(f.id)) && (!src || f.source === src));
+  const modeOk = (f) => favMode === 'all' || (favMode === 'fav' && favs.has(f.id)) || (favMode === 'pub' && pubs.has(f.id)) || (favMode === 'draft' && !pubs.has(f.id));
+  const list = facts.filter((f) => modeOk(f) && (!src || f.source === src));
   if (!list.length) {
     const d = el('div', 'empty');
     if (src) d.append(el('b', null, 'За цим фільтром нічого'), document.createTextNode('Зміни джерело або покажи всі факти.'));
-    else d.append(el('b', null, 'Обраних фактів поки немає'), document.createTextNode('Познач зірочкою факти, які хочеш зберегти.'));
+    else if (favMode === 'fav') d.append(el('b', null, 'Обраних фактів поки немає'), document.createTextNode('Познач зірочкою факти, які хочеш зберегти.'));
+    else if (favMode === 'pub') d.append(el('b', null, 'Опублікованих фактів поки немає'), document.createTextNode('Натисни «Опублікувати» на картці, і факт з’явиться у студентів.'));
+    else d.append(el('b', null, 'Драфтів немає'), document.createTextNode('Усі факти вже опубліковані.'));
     box.appendChild(d); return;
   }
   const grid = el('div', 'nq-grid');
@@ -1288,6 +1298,8 @@ function factCard(f) {
   const card = el('article', 'nq fact' + (on ? ' is-fav' : ''));
   card.dataset.id = f.id;
   const meta = el('div', 'meta');
+  const pub = pubs.has(f.id);
+  if (pub) meta.appendChild(el('span', 'pub-label', 'опубліковано'));
   if (on) meta.appendChild(el('span', 'fav-label', 'обране'));
   meta.appendChild(el('span', null, f.topic));
   meta.appendChild(sourceTag(f.source));
@@ -1298,6 +1310,10 @@ function factCard(f) {
   star.title = star.getAttribute('aria-label');
   star.addEventListener('click', () => toggleFav(f.id));
   card.appendChild(star);
+  const acts = el('div', 'acts');
+  const pb = el('button', pub ? 'btn tertiary' : 'btn secondary', pub ? 'Зняти з публікації' : 'Опублікувати'); pb.type = 'button';
+  pb.addEventListener('click', () => togglePub(f.id, pb));
+  acts.appendChild(pb); card.appendChild(acts);
   return card;
 }
 async function toggleFav(id) {
@@ -1312,6 +1328,15 @@ async function toggleFav(id) {
     rerenderKeepFocus(id);
     toast((err && err.message) || 'Не вдалося зберегти');
   }
+}
+async function togglePub(id, btn) {
+  const on = !pubs.has(id);
+  btn.disabled = true;
+  try {
+    pubs = new Set(await dqApi('adminFactPublish', { key, id, on }));
+    const y = window.scrollY; renderFacts(); window.scrollTo(0, y);
+    toast(on ? 'Опубліковано для студентів' : 'Знято з публікації');
+  } catch (err) { btn.disabled = false; toast((err && err.message) || 'Не вдалося зберегти'); }
 }
 function rerenderKeepFocus(id) {
   const y = window.scrollY;

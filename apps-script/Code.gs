@@ -80,6 +80,8 @@ const CAND_SHEET = 'Нові питання';
 const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
 const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
+const PUB_SHEET = 'Опубліковані факти';
+const PUB_HEADERS = ['id', 'publishedAt'];
 const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source'];
 
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
@@ -124,6 +126,9 @@ function doPost(e) {
       case 'adminCandidateDelete': out = adminCandidateDelete(b.key, b.id); break;
       case 'adminFactFavs': out = adminFactFavs(b.key); break;
       case 'adminFactFav': out = adminFactFav(b.key, b.id, b.on); break;
+      case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
+      case 'adminFactPublish': out = adminFactPublish(b.key, b.id, b.on); break;
+      case 'facts': out = publishedFacts_(); break;
       case 'adminCandidateSave': out = adminCandidateSave(b.key, b.id, b.question); break;
       case 'adminCandidatesImport': out = adminCandidatesImport(b.key, b.list); break;
       default: throw new Error('Невідома дія.');
@@ -374,6 +379,31 @@ function adminFactFav(key, id, on) {
     lock.releaseLock();
   }
   return adminFactFavs(key);
+}
+
+/** Опубліковані факти для студентів: id, найновіші першими. */
+function publishedFacts_() {
+  return readSheet_(PUB_SHEET, PUB_HEADERS)
+    .map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime() || 0 }; })
+    .sort(function (a, b) { return b.at - a.at; })
+    .map(function (r) { return r.id; });
+}
+
+/** Публікує факт на сторінці «Фан Фактс» для студентів (on = true) або знімає з неї. */
+function adminFactPublish(key, id, on) {
+  auth_(key);
+  id = String(id || '');
+  if (!/^fact-\d+$/.test(id)) throw new Error('Невідомий факт.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const has = readSheet_(PUB_SHEET, PUB_HEADERS).some(function (r) { return String(r[0]) === id; });
+    if (on && !has) sheetOf_(PUB_SHEET, PUB_HEADERS).appendRow([id, new Date()]);
+    if (!on && has) deleteById_(PUB_SHEET, PUB_HEADERS, id);
+  } finally {
+    lock.releaseLock();
+  }
+  return publishedFacts_();
 }
 
 /** Видаляє питання з «Нових» назавжди. */
