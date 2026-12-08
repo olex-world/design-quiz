@@ -170,7 +170,7 @@ a.btn { text-decoration: none; }
     <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
     <div><a class="btn" href="facts.html" data-facts>Почитати Фан Фактс <span class="arrow">→</span></a></div>
-    <form class="sub" id="subForm" novalidate>
+    <form class="sub" id="subForm" novalidate hidden>
       <p class="sub-title">Хочеш розбір квізу на пошту?</p>
       <p class="sub-text">Надішлю питання, на якому спіткнулась більшість, з поясненням, і кілька фан-фактів. Лише листи про квіз, відписатися — одним кліком.</p>
       <div class="sub-row">
@@ -234,6 +234,7 @@ const progressKey = () => `dq:progress:${quiz.group}:${quiz.round}`;
 /* підписка студента на лист після квізу */
 $('subForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!window.DQ_SUBSCRIBE_OPEN) return;
   const email = $('subEmail').value.trim();
   $('subErr').textContent = '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('subErr').textContent = 'Схоже, в адресі помилка. Перевір її, будь ласка.'; $('subEmail').focus(); return; }
@@ -433,7 +434,8 @@ function firstName(full) {
 let doneFullName = '';
 function showDone(score, repeat, name) {
   doneFullName = name || (state && state.name) || '';
-  if (store.get('dq:sub')) { $('subForm').hidden = true; $('subDone').hidden = true; }
+  $('subForm').hidden = !window.DQ_SUBSCRIBE_OPEN || !!store.get('dq:sub');
+  $('subDone').hidden = true;
   const fn = firstName(name || (state && state.name));
   $('doneName').textContent = fn ? fn + ',' : '';
   $('doneName').hidden = !fn;

@@ -3,3 +3,6 @@ window.DQ_API = 'https://script.google.com/macros/s/AKfycbwnI_Q8YI5m_IMyXILKFiVL
 
 // Сторінка «Фан Фактс» для студентів. false — поки закрита: замість фактів показуємо «скоро буде».
 window.DQ_FACTS_OPEN = false;
+
+// Блок «Хочеш розбір квізу на пошту?» на фінальному екрані. false — тимчасово вимкнено (код лишається).
+window.DQ_SUBSCRIBE_OPEN = false;
