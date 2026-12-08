@@ -39,9 +39,9 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 .install:hover { background: var(--accent-soft); color: var(--accent-text); }
 .install:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 1px; }
 a.btn { text-decoration: none; }
-.factslink { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
-.factslink:hover { color: var(--accent-text); }
-.factslink:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; border-radius: 4px; }
+.factslink { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent-text); background: transparent; font: 600 15px/1 var(--body); text-transform: none; text-decoration: none; }
+.factslink:hover { background: var(--accent-soft); }
+.factslink:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; }
 .sub { max-width: 720px; display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .sub-title { margin: 16px 0 0; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; }
 .sub-text { margin: 0; color: var(--muted); font-size: 16px; max-width: 52ch; }
@@ -131,7 +131,7 @@ a.btn { text-decoration: none; }
 <div class="app">
   <header class="topbar">
     <span class="brand">projector.</span>
-    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><a class="factslink" id="factsLink" href="facts.html" data-facts hidden>фан фактс</a><span id="meta">design quiz</span></span>
+    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><a class="factslink" id="factsLink" href="facts.html" data-facts hidden>Фан Фактс</a><span id="meta">design quiz</span></span>
   </header>
   <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
 
@@ -277,6 +277,7 @@ function show(id) {
   el.classList.remove('slide-in'); void el.offsetWidth; el.classList.add('slide-in');
   $('progress').hidden = id !== 'sQuestion';
   $('factsLink').hidden = !['sStart', 'sDone', 'sClosed'].includes(id);
+  $('meta').hidden = id !== 'sQuestion';
   window.scrollTo(0, 0);
 }
 
