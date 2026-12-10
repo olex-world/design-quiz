@@ -64,7 +64,7 @@ def questions(d):
             opts += (f'<tr><td style="padding:3px 0;font:{"600" if ok else "400"} 14px/1.45 {FONT};color:{INK if ok else MUTED};">'
                      f'<span style="display:inline-block;width:18px;color:{ORANGE if ok else MUTED};">{"&#10003;" if ok else "&middot;"}</span>{e(o)}</td></tr>')
         pts = q.get('points', 1)
-        rows += card(meta(f'{i:02d}', q.get('topic'), q.get('source'), f'{pts} {"бал" if pts == 1 else "бали"}') +
+        rows += card(meta(f'{i:02d}', {'switcher':'Switcher','junior':'Junior','middle':'Middle','senior':'Senior'}.get(q.get('level',''), ''), q.get('topic'), q.get('source'), f'{pts} {"бал" if pts == 1 else "бали"}') +
                      f'<div style="font:600 16px/1.4 {FONT};color:{INK};margin:0 0 8px;">{e(q["text"])}</div>'
                      f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{opts}</table>')
     rows += f'<tr><td style="padding:12px 4px 0;">{button("Розібрати нові питання", SITE + "admin.html")}</td></tr>'
