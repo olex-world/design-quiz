@@ -77,7 +77,7 @@ const QUIZ = [
 
 const EXTRA_SHEET = 'Додані питання';
 const CAND_SHEET = 'Нові питання';
-const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt'];
+const EXTRA_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'addedAt', 'level', 'source'];
 const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
 const SUB_SHEET = 'Підписки студентів';
@@ -98,7 +98,7 @@ function levelOf_(v, points) {
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
 function quiz_() {
   const extra = readSheet_(EXTRA_SHEET, EXTRA_HEADERS).map(function (r) {
-    return { q: String(r[1]), o: parseJson_(r[2], []).map(capFirst_), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]) };
+    return { q: String(r[1]), o: parseJson_(r[2], []).map(capFirst_), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]), level: String(r[6] || ''), source: String(r[7] || '') };
   }).filter(function (q) { return q.q && q.o.length >= 2; });
   return QUIZ.concat(extra);
 }
@@ -268,13 +268,54 @@ function adminOverview(key) {
 }
 
 /** Ключ відповідей для вкладки «Квіз» дашборду. */
+/** Лише для дашборда: рівень дизайнера й довірене джерело для кожного з питань QUIZ (за порядком). Студентам не віддається. */
+const QUIZ_META = [
+  ["switcher", ""],
+  ["switcher", ""],
+  ["junior", "Книжки"],
+  ["switcher", ""],
+  ["switcher", ""],
+  ["junior", ""],
+  ["switcher", ""],
+  ["junior", ""],
+  ["switcher", "Butterick"],
+  ["junior", "Butterick"],
+  ["junior", "Butterick"],
+  ["middle", "Книжки"],
+  ["junior", "Книжки"],
+  ["middle", ""],
+  ["junior", "Laws of UX"],
+  ["middle", ""],
+  ["switcher", "NN/g"],
+  ["middle", "NN/g"],
+  ["junior", "Design Council"],
+  ["senior", ""],
+  ["senior", ""],
+  ["middle", ""],
+  ["middle", ""],
+  ["middle", ""],
+  ["senior", "IxDF"],
+  ["junior", ""],
+  ["junior", "Книжки"],
+  ["middle", ""],
+  ["senior", ""],
+  ["middle", ""],
+  ["junior", ""],
+  ["junior", "NN/g"],
+  ["senior", ""],
+  ["senior", "IxDF"],
+  ["switcher", ""],
+  ["middle", ""]
+];
+
 function adminQuiz(key) {
   auth_(key);
   const Q = quiz_();
   return {
     max: maxScore_(Q),
     questions: Q.map(function (q, i) {
-      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', img: q.img || null, correct: q.c, points: q.p, added: !!q.extraId };
+      const m = q.extraId ? [q.level || '', q.source || ''] : (QUIZ_META[i] || ['', '']);
+      return { i: i, text: q.q, options: q.o, styles: q.os || null, kind: q.kind || 'text', img: q.img || null, correct: q.c, points: q.p, added: !!q.extraId, level: m[0], source: m[1] };
     })
   };
 }
@@ -381,7 +422,7 @@ function adminCandidateAdd(key, id, points) {
     const c = candRows_().filter(function (x) { return x.id === String(id); })[0];
     if (!c) throw new Error('Питання не знайдено. Онови сторінку.');
     validateQuestion_(c);
-    sheetOf_(EXTRA_SHEET, EXTRA_HEADERS).appendRow([c.id, c.text, JSON.stringify(c.options), c.correct, p, new Date()]);
+    sheetOf_(EXTRA_SHEET, EXTRA_HEADERS).appendRow([c.id, c.text, JSON.stringify(c.options), c.correct, p, new Date(), c.level || '', c.source || '']);
     deleteById_(CAND_SHEET, CAND_HEADERS, c.id);
   } finally {
     lock.releaseLock();
