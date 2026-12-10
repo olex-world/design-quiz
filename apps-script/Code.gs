@@ -86,7 +86,14 @@ const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
 const PUB_HEADERS = ['id', 'publishedAt'];
-const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source'];
+const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source', 'level'];
+// Рівень дизайнера, якому відповідає питання
+const LEVELS = ['switcher', 'junior', 'middle', 'senior'];
+function levelOf_(v, points) {
+  v = String(v || '').toLowerCase();
+  if (LEVELS.indexOf(v) >= 0) return v;
+  return ({ 1: 'junior', 2: 'middle', 3: 'senior' })[Number(points)] || 'junior';
+}
 
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
 function quiz_() {
@@ -132,6 +139,7 @@ function doPost(e) {
       case 'adminCandidates': out = adminCandidates(b.key); break;
       case 'adminCandidateAdd': out = adminCandidateAdd(b.key, b.id, b.points); break;
       case 'adminCandidateDelete': out = adminCandidateDelete(b.key, b.id); break;
+      case 'adminCandidateLevels': out = adminCandidateLevels(b.key, b.levels); break;
       case 'adminFactFavs': out = adminFactFavs(b.key); break;
       case 'adminFactFav': out = adminFactFav(b.key, b.id, b.on); break;
       case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
@@ -353,7 +361,7 @@ function adminReset(key, group) {
 function candRows_() {
   return readSheet_(CAND_SHEET, CAND_HEADERS).map(function (r) {
     return { id: String(r[0]), text: String(r[1]), options: parseJson_(r[2], []).map(capFirst_), correct: Number(r[3]) || 0,
-      points: Number(r[4]) || 1, topic: String(r[5] || ''), source: String(r[6] || '') };
+      points: Number(r[4]) || 1, topic: String(r[5] || ''), source: String(r[6] || ''), level: levelOf_(r[7], r[4]) };
   }).filter(function (c) { return c.id && c.text; });
 }
 
@@ -608,7 +616,8 @@ function adminCandidateSave(key, id, q) {
   const c = {
     text: String(q.text || '').replace(/\s+/g, ' ').trim().slice(0, 400),
     options: (Array.isArray(q.options) ? q.options : []).map(function (o) { return String(o || '').replace(/\s+/g, ' ').trim().slice(0, 200); }).filter(String),
-    correct: Number(q.correct)
+    correct: Number(q.correct),
+    level: q.level
   };
   validateQuestion_(c);
   const sh = sheetOf_(CAND_SHEET, CAND_HEADERS);
@@ -618,10 +627,33 @@ function adminCandidateSave(key, id, q) {
   for (let i = 0; i < ids.length; i++) {
     if (String(ids[i][0]) === String(id)) {
       sh.getRange(i + 2, 2, 1, 3).setValues([[c.text, JSON.stringify(c.options), c.correct]]);
+      if (c.level !== undefined) { ensureLevelHeader_(sh); sh.getRange(i + 2, 8).setValue(levelOf_(c.level)); }
       return candRows_().filter(function (x) { return x.id === String(id); })[0];
     }
   }
   throw new Error('Питання не знайдено. Онови сторінку.');
+}
+
+function ensureLevelHeader_(sh) {
+  if (String(sh.getRange(1, 8).getValue()) !== 'level') sh.getRange(1, 8).setValue('level').setFontWeight('bold');
+}
+
+/** Рівні для кількох питань одразу: map = { id: 'switcher'|'junior'|'middle'|'senior' }. */
+function adminCandidateLevels(key, map) {
+  auth_(key);
+  map = map || {};
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CAND_SHEET);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  ensureLevelHeader_(sh);
+  const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+  const cur = sh.getRange(2, 8, ids.length, 1).getValues();
+  let n = 0;
+  ids.forEach(function (r, i) {
+    const lv = map[String(r[0])];
+    if (lv && LEVELS.indexOf(lv) >= 0) { cur[i][0] = lv; n++; }
+  });
+  sh.getRange(2, 8, ids.length, 1).setValues(cur);
+  return n;
 }
 
 /** Додає пачку кандидатів (для початкового наповнення з банку питань). Повтори за id пропускає. */
@@ -635,7 +667,7 @@ function adminCandidatesImport(key, list) {
   (Array.isArray(list) ? list : []).forEach(function (c) {
     if (!c || !c.id || have[c.id]) return;
     validateQuestion_(c);
-    sh.appendRow([String(c.id), c.text, JSON.stringify(c.options), Number(c.correct), Number(c.points) || 1, c.topic || '', c.source || '']);
+    sh.appendRow([String(c.id), c.text, JSON.stringify(c.options), Number(c.correct), Number(c.points) || 1, c.topic || '', c.source || '', levelOf_(c.level, c.points)]);
     have[c.id] = true; added++;
   });
   return added;

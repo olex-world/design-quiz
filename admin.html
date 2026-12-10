@@ -175,6 +175,13 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .nq { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .nq .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
 .nq .meta b { color: var(--fg); font-weight: 600; }
+.lvl { display: inline-flex; align-items: center; font: 600 11px/1 var(--mono); border-radius: 999px; padding: 4px 8px; border: 1px solid var(--line); color: var(--fg); }
+.lvl::before { content: ""; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: currentColor; }
+.lvl-switcher { color: var(--green-11); border-color: var(--green-7); }
+.lvl-junior { color: var(--accent-text); border-color: var(--accent-line); }
+.lvl-middle { color: var(--fg); border-color: var(--muted); }
+.lvl-senior { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.ed-level { font: 500 16px/1.2 var(--body); height: 44px; padding: 0 40px 0 14px; max-width: 220px; }
 .nq h3 { overflow-wrap: anywhere; }
 .nq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .nq li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.35; color: var(--muted); padding: 6px 10px; border-radius: 10px; overflow-wrap: anywhere; }
@@ -534,6 +541,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <div class="nq-filter">
           <select id="nqTopic" aria-label="Фільтр за темою"><option value="">усі теми</option></select>
           <select id="nqSource" aria-label="Фільтр за джерелом"><option value="">усі джерела</option></select>
+          <select id="nqLevel" aria-label="Фільтр за рівнем"><option value="">усі рівні</option><option value="switcher">Switcher</option><option value="junior">Junior</option><option value="middle">Middle</option><option value="senior">Senior</option></select>
         </div>
       </div>
       <div id="nqBox"><div class="empty"><b>Завантажуємо</b>Ще мить.</div></div>
@@ -599,6 +607,8 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <div class="modal" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="modal-card">
     <h2 id="editTitle">Редагувати питання</h2>
+    <label class="ed-label" for="edLevel">рівень дизайнера</label>
+    <select id="edLevel" class="ed-level"><option value="switcher">Switcher</option><option value="junior">Junior</option><option value="middle">Middle</option><option value="senior">Senior</option></select>
     <label class="ed-label" for="edQ">питання</label>
     <textarea class="ed-q" id="edQ" maxlength="400"></textarea>
     <span class="ed-label">варіанти · познач правильний</span>
@@ -1199,13 +1209,14 @@ function fillFilter(sel, values) {
   [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b, 'uk')).forEach((v) => { const o = el('option', null, v); o.value = v; sel.appendChild(o); });
   sel.value = [...sel.options].some((o) => o.value === cur) ? cur : '';
 }
+const LEVEL_NAMES = { switcher: 'Switcher', junior: 'Junior', middle: 'Middle', senior: 'Senior' };
 function renderCands() {
   const box = $('nqBox');
   $('tabNewCount').textContent = cands.length || '';
   fillFilter($('nqTopic'), cands.map((c) => c.topic));
   fillFilter($('nqSource'), cands.map((c) => c.source));
-  const t = $('nqTopic').value, so = $('nqSource').value;
-  const list = cands.filter((c) => (!t || c.topic === t) && (!so || c.source === so));
+  const t = $('nqTopic').value, so = $('nqSource').value, lv = $('nqLevel').value;
+  const list = cands.filter((c) => (!t || c.topic === t) && (!so || c.source === so) && (!lv || c.level === lv));
   box.innerHTML = '';
   if (!list.length) {
     const d = el('div', 'empty');
@@ -1222,6 +1233,7 @@ function candCard(c) {
   if (c.topic) meta.appendChild(el('span', null, c.topic));
   if (c.source) meta.appendChild(sourceTag(c.source));
   meta.appendChild(el('span', null, `пропоновано: ${c.points} ${plural(c.points, 'бал', 'бали', 'балів')}`));
+  meta.prepend(el('span', 'lvl lvl-' + (c.level || 'junior'), LEVEL_NAMES[c.level] || 'Junior'));
   card.appendChild(meta);
   card.appendChild(el('h3', null, c.text));
   const ul = el('ul');
@@ -1307,6 +1319,7 @@ function edRow(text, checked) {
 function openEdit(c) {
   editTarget = c; $('edErr').textContent = '';
   $('edQ').value = c.text;
+  $('edLevel').value = c.level || 'junior';
   const box = $('edOpts'); box.innerHTML = '';
   c.options.forEach((o, j) => box.appendChild(edRow(o, j === c.correct)));
   openModal('editModal', $('edQ'));
@@ -1326,13 +1339,14 @@ $('edSave').addEventListener('click', async () => {
   if (correct < 0) { $('edErr').textContent = 'Познач одну правильну відповідь.'; return; }
   const b = $('edSave'); b.disabled = true;
   try {
-    const saved = await dqApi('adminCandidateSave', { key, id: editTarget.id, question: { text, options, correct } });
+    const saved = await dqApi('adminCandidateSave', { key, id: editTarget.id, question: { text, options, correct, level: $('edLevel').value } });
     cands = cands.map((x) => (x.id === saved.id ? saved : x)); renderCands(); closeModal('editModal'); toast('Зміни збережено');
   } catch (err) { $('edErr').textContent = (err && err.message) || 'Не вдалося зберегти'; }
   finally { b.disabled = false; }
 });
 $('nqTopic').addEventListener('change', renderCands);
 $('nqSource').addEventListener('change', renderCands);
+$('nqLevel').addEventListener('change', renderCands);
 
 /* ── джерела: логотипи ── */
 const SOURCE_SITES = {
