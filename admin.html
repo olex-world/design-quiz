@@ -94,7 +94,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .sync { font: 400 12px/1.4 var(--mono); color: var(--muted); }
 .sync .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
 
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--topbar-h, 56px); z-index: 25; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
 .tabs button {
   border: 0; background: none; cursor: pointer; white-space: nowrap; min-height: 44px;
   font: 700 17px/1 var(--display); letter-spacing: -0.01em; color: var(--muted);
@@ -126,7 +126,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 /* ── сайдбар ── */
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
-  .shell .tabs { flex-direction: column; gap: 2px; border-bottom: 0; margin: 0; position: sticky; top: 84px; overflow: visible; }
+  .shell .tabs { flex-direction: column; gap: 2px; border-bottom: 0; margin: 0; position: sticky; top: calc(var(--topbar-h, 56px) + 20px); overflow: visible; box-shadow: none; clip-path: none; background: transparent; z-index: auto; }
   .shell .tabs button { text-align: left; border-bottom: 0; margin: 0; padding: 12px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; }
   .shell .tabs button:hover { background: var(--soft); }
   .shell .tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 3px 0 0 var(--accent); }
@@ -652,7 +652,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <script src="install.js"></script>
 <script>
 document.getElementById('footYear').textContent = new Date().getFullYear();
-{ const tb = document.querySelector('.topbar'); const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+{ const tb = document.querySelector('.topbar'); const setH = () => document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); setH(); addEventListener('resize', setH); const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';
 const GROUP = 'general'; // одна група на весь квіз
