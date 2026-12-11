@@ -1,7 +1,7 @@
 // Service worker: потрібен браузеру, щоб сайт можна було встановити як застосунок.
 // Файли сайту беремо з мережі, а копію в кеші тримаємо лише на випадок, якщо інтернет зник.
 // Запити до Google (відповіді, результати) не кешуються ніколи.
-const CACHE = 'dq-v56';
+const CACHE = 'dq-v57';
 const SHELL = ['./', './index.html', './admin.html', './facts.html', './config.js', './api.js', './theme.js', './tokens.css', './install.js', './favicon.svg'];
 
 self.addEventListener('install', (e) => {
