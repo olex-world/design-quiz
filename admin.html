@@ -345,11 +345,11 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 .qbar { display: grid; gap: 6px; }
 .qbar .bar { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: var(--soft); }
 .qbar .bar i { display: block; height: 100%; }
-.qbar .bar .ok { background: var(--accent-grad) border-box; }
-.qbar .bar .no { background: var(--sand-7); }
+.qbar .bar .ok { background: linear-gradient(to top right, #70C696, #008C3F); }
+.qbar .bar .no { background: linear-gradient(to top right, #F0877D, #C8202E); }
 .qbar .nums { display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
-.qbar .nums .g { color: var(--accent-text); }
-.qbar .nums .r { color: var(--muted); }
+.qbar .nums .g { color: var(--green-11); }
+.qbar .nums .r { color: var(--red-11); }
 @media (max-width: 600px) { .qrow { grid-template-columns: 26px minmax(0, 1fr); } .qrow .qbar { grid-column: 2; } }
 
 .share-link { display: flex; gap: 8px; }
