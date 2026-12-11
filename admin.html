@@ -238,8 +238,9 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .pod.p1 { --medal: #d4a72c; }
 .pod.p2 { --medal: #a7adb4; }
 .pod.p3 { --medal: #b8763e; }
-.crown { display: block; width: 44px; height: 30px; margin-bottom: -14px; position: relative; z-index: 1; color: var(--medal); filter: drop-shadow(0 2px 0 var(--panel)); }
-@media (max-width: 520px) { .crown { width: 34px; height: 24px; margin-bottom: -10px; } }
+.ava-wrap { position: relative; display: inline-block; }
+.crown { position: absolute; width: 46px; height: 36px; right: -16px; top: -20px; transform: rotate(45deg); transform-origin: 50% 80%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+@media (max-width: 520px) { .crown { width: 34px; height: 27px; right: -12px; top: -15px; } }
 .podium-base { max-width: 720px; margin: 0 auto 6px; border-top: 2px solid var(--fg); }
 .tie-note { text-align: center; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 10px; }
 .rank-list { display: grid; }
@@ -1113,13 +1114,23 @@ function renderTop() {
     const pos = i + 1;
     const pod = el('div', 'pod p' + pos + (p ? '' : ' empty'));
     if (p) {
+      const aw = el('span', 'ava-wrap');
+      aw.appendChild(avatar(p));
       if (pos === 1) {
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        c.setAttribute('class', 'crown'); c.setAttribute('viewBox', '0 0 44 30'); c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<path d="M4 9 L13 17 L22 4 L31 17 L40 9 L37 26 H7 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="4" cy="8" r="3" fill="currentColor"/><circle cx="22" cy="3.5" r="3" fill="currentColor"/><circle cx="40" cy="8" r="3" fill="currentColor"/>';
-        pod.appendChild(c);
+        c.setAttribute('class', 'crown'); c.setAttribute('viewBox', '0 0 46 36'); c.setAttribute('aria-hidden', 'true');
+        c.innerHTML = '<defs><linearGradient id="crL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset="1" stop-color="#F2B92C"/></linearGradient><linearGradient id="crR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4C343"/><stop offset="1" stop-color="#C98A12"/></linearGradient><linearGradient id="crB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7A61F"/><stop offset="1" stop-color="#A86A08"/></linearGradient></defs>'
+          + '<path d="M5 11 L14 20 L23 5 L23 27 L7 27 Z" fill="url(#crL)"/>'
+          + '<path d="M23 5 L32 20 L41 11 L39 27 L23 27 Z" fill="url(#crR)"/>'
+          + '<rect x="6" y="26" width="34" height="7" rx="2.5" fill="url(#crB)"/>'
+          + '<rect x="8" y="27.3" width="30" height="1.6" rx=".8" fill="#FFE9A8" opacity=".7"/>'
+          + '<circle cx="5" cy="10" r="3.4" fill="#FFD966"/><circle cx="23" cy="4.4" r="3.6" fill="#FFE48A"/><circle cx="41" cy="10" r="3.4" fill="#E9A92A"/>'
+          + '<circle cx="4" cy="9" r="1.1" fill="#fff" opacity=".8"/><circle cx="22" cy="3.3" r="1.2" fill="#fff" opacity=".85"/>'
+          + '<circle cx="23" cy="29.5" r="2.4" fill="#D22718"/><circle cx="22.3" cy="28.8" r=".8" fill="#fff" opacity=".7"/>'
+          + '<circle cx="13" cy="29.5" r="1.6" fill="#1567B2"/><circle cx="33" cy="29.5" r="1.6" fill="#00703A"/>';
+        aw.appendChild(c);
       }
-      pod.appendChild(avatar(p));
+      pod.appendChild(aw);
       pod.appendChild(el('div', 'who', p.name));
       const pts = el('div', 'pts-big'); pts.append(document.createTextNode(p.score), el('small', null, plural(p.score, 'бал', 'бали', 'балів')));
       pod.appendChild(pts);
