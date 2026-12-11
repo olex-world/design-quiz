@@ -406,7 +406,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <div class="top-title">Дашборд</div>
     <nav class="toplinks" id="topLinks" hidden>
       <button class="install" type="button" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button>
-      <a id="sheetLink" href="#" target="_blank" rel="noopener">таблиця ↗</a>
       <button class="linkbtn" id="logoutBtn" type="button">вийти</button>
     </nav>
   </header>
@@ -723,7 +722,7 @@ async function login(k) {
     overview = await dqApi('adminOverview', { key: k });
     key = k; ls.set(KEY_STORE, k);
     $('gate').hidden = true; $('main').hidden = false; $('topLinks').hidden = false;
-    if (/^https:\/\//.test(overview.sheetUrl || '')) $('sheetLink').href = overview.sheetUrl; else $('sheetLink').hidden = true;
+
     await loadGroup();
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
