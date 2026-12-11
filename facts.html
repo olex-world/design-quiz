@@ -64,7 +64,7 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
   <main>
     <h1 class="hero">Фан Фактс</h1>
     <p class="lead">Цікаві факти про дизайн, психологію та продукти — з перевірених джерел.</p>
-    <div id="box" aria-live="polite"><div class="empty"><b>Завантажуємо</b><span>Ще мить.</span></div></div>
+    <div id="box" aria-live="polite"><div class="empty"><b>Завантажуємо</b><span>Зʼєднуємось — це може зайняти кілька секунд</span></div></div>
   </main>
 </div>
 <script src="config.js"></script>
@@ -100,7 +100,7 @@ function empty(title, text, retry) {
 }
 async function load() {
   if (!window.DQ_FACTS_OPEN) { empty('Ого, тобі цікаво 😈', 'Дякую за цікавість! Фан Фактс уже майже готові: збираю для тебе найсмачніше про дизайн, психологію та продукти. Зовсім скоро тут буде що почитати між квізами.'); return; }
-  empty('Завантажуємо', 'Ще мить.');
+  empty('Завантажуємо', 'Зʼєднуємось — це може зайняти кілька секунд');
   try {
     const [all, ids] = await Promise.all([
       fetch('data/facts.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(); return r.json(); }),

@@ -187,8 +187,8 @@ a.btn { text-decoration: none; }
     <p>Прийом відповідей для цієї групи завершено. Якщо це помилка, напиши куратору.</p>
   </main>
   <main class="screen center-msg" id="sLoading">
-    <h1>Завантажуємо.</h1>
-    <p id="loadMsg">Ще мить.</p>
+    <h1>Завантажуємо</h1>
+    <p id="loadMsg">Зʼєднуємось — це може зайняти кілька секунд</p>
     <div><button class="btn" id="reloadBtn" type="button" hidden>Спробувати ще раз <span class="arrow">↻</span></button></div>
   </main>
 </div>
@@ -457,7 +457,7 @@ function showDone(score, repeat, name) {
 /* ── запуск ── */
 async function boot() {
   show('sLoading');
-  $('loadMsg').textContent = 'Ще мить.';
+  $('loadMsg').textContent = 'Зʼєднуємось — це може зайняти кілька секунд';
   $('reloadBtn').hidden = true;
   try {
     quiz = await dqApi('quiz', { group: GROUP, device: DEVICE });
