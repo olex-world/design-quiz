@@ -267,12 +267,23 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .pans .skip .mk { background: var(--sand-7); }
 .pans .qn { font: 500 12px/20px var(--mono); color: var(--muted); }
 .pans .qt { color: var(--fg); }
-.pans .sub { display: block; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 2px; }
+.pans .sub { display: block; font: 400 12px/1.45 var(--mono); color: var(--muted); margin-top: 3px; }
+.pans .sub > span { display: block; }
+.pans .qt { overflow-wrap: anywhere; }
 .pans .sub b { font-weight: 600; }
 .pans .no .sub .pick { color: var(--red-11); }
 .pans .sub .right { color: var(--green-11); }
 .pans-sum { font: 500 12px/1.4 var(--mono); color: var(--muted); margin: 0 0 10px; }
 .pans-sum .g { color: var(--green-11); } .pans-sum .r { color: var(--red-11); }
+@media (max-width: 640px) {
+  .ptable th:nth-child(5), .ptable th:nth-child(6), .ptable tr.prow td:nth-child(5), .ptable tr.prow td:nth-child(6) { display: none; }
+  .ptable td.name { min-width: 0; overflow-wrap: anywhere; }
+  .ptable .scorecell { min-width: 0; gap: 0; }
+  .ptable .scorebar { display: none; }
+  .ptable .scorecell b { width: auto; }
+  .ptable tr.pdetail > td { padding: 4px 4px 14px 8px; }
+  .pans li { grid-template-columns: 22px 24px minmax(0, 1fr); gap: 6px; }
+}
 .ava-wrap { position: relative; display: inline-block; }
 .crown { position: absolute; width: 46px; height: 36px; left: 31px; top: -35px; transform: rotate(15deg); transform-origin: 50% 91.7%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
@@ -881,9 +892,11 @@ function peopleDetail(x, span) {
     const body = el('span', 'qt', q.text || `Питання ${i + 1}`);
     if (st !== 1) {
       const sub = el('span', 'sub');
-      if (st === 0) { sub.append(document.createTextNode('обрано: '), el('b', 'pick', pick)); sub.append(document.createTextNode(' · ')); }
-      else sub.append(document.createTextNode('без відповіді · '));
-      sub.append(document.createTextNode('правильно: '), el('b', 'right', q.answer || '—'));
+      const l1 = el('span'); const l2 = el('span');
+      if (st === 0) l1.append(document.createTextNode('обрано: '), el('b', 'pick', pick));
+      else l1.append(document.createTextNode('без відповіді'));
+      l2.append(document.createTextNode('правильно: '), el('b', 'right', q.answer || '—'));
+      sub.append(l1, l2);
       body.appendChild(sub);
     }
     li.appendChild(body); ul.appendChild(li);
