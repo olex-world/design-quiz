@@ -929,7 +929,7 @@ function renderPeople() {
     const chev = el('td', 'chev'); const cb = el('button', null, '›'); cb.type = 'button';
     cb.setAttribute('aria-expanded', String(isOpen)); cb.setAttribute('aria-label', `${isOpen ? 'Згорнути' : 'Розгорнути'} відповіді: ${x.name}`);
     chev.appendChild(cb); tr.appendChild(chev);
-    const toggle = () => { if (openPeople.has(x.id)) openPeople.delete(x.id); else openPeople.add(x.id); renderPeople(); };
+    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); };
     tr.addEventListener('click', toggle);
     tr.appendChild(el('td', 'rank', i + 1));
     tr.appendChild(el('td', 'name', x.name));
