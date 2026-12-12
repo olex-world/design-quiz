@@ -284,6 +284,8 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
   .ptable tr.pdetail > td { padding: 4px 4px 14px 8px; }
   .pans li { grid-template-columns: 22px 24px minmax(0, 1fr); gap: 6px; }
 }
+#peopleBox .tablebox { overflow: visible; }
+.ptable tr.open > td { position: sticky; top: calc(var(--stick-top, 56px) - 1px); z-index: 5; background: var(--panel); box-shadow: 0 -8px 0 var(--panel), 0 1px 0 var(--line); }
 .ava-wrap { position: relative; display: inline-block; }
 .crown { position: absolute; width: 46px; height: 36px; left: 31px; top: -35px; transform: rotate(15deg); transform-origin: 50% 91.7%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
@@ -684,7 +686,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <script src="install.js"></script>
 <script>
 document.getElementById('footYear').textContent = new Date().getFullYear();
-{ const tb = document.querySelector('.topbar'); const setH = () => document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); setH(); addEventListener('resize', setH); const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+{ const tb = document.querySelector('.topbar'); const setH = () => { const tabs = document.querySelector('.tabs'); const side = matchMedia('(min-width: 900px)').matches; document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick-top', (tb.offsetHeight + (!side && tabs ? tabs.offsetHeight : 0)) + 'px'); }; setH(); addEventListener('resize', setH); const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';
 const GROUP = 'general'; // одна група на весь квіз
@@ -874,6 +876,15 @@ function renderStrip() {
 }
 
 const openPeople = new Set();
+function scrollToPerson(id) {
+  const row = [...document.querySelectorAll('#peopleBox tr.prow')].find((t) => t.dataset.id === id);
+  if (!row) return;
+  const tb = document.querySelector('.topbar'); const tabs = document.querySelector('.tabs');
+  const top = tb.offsetHeight + (!matchMedia('(min-width: 900px)').matches && tabs ? tabs.offsetHeight : 0);
+  document.documentElement.style.setProperty('--stick-top', top + 'px');
+  const y = row.getBoundingClientRect().top + window.scrollY - top - 4;
+  window.scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 function peopleDetail(x, span) {
   const tr = el('tr', 'pdetail'); const td = el('td'); td.colSpan = span;
   const ans = Array.isArray(x.ans) ? x.ans : [];
@@ -936,13 +947,13 @@ function renderPeople() {
   thead.appendChild(hr);
   const tbody = el('tbody');
   p.forEach((x, i) => {
-    const tr = el('tr', 'prow');
+    const tr = el('tr', 'prow'); tr.dataset.id = x.id;
     const isOpen = openPeople.has(x.id);
     if (isOpen) tr.classList.add('open');
     const chev = el('td', 'chev'); const cb = el('button', null, '›'); cb.type = 'button';
     cb.setAttribute('aria-expanded', String(isOpen)); cb.setAttribute('aria-label', `${isOpen ? 'Згорнути' : 'Розгорнути'} відповіді: ${x.name}`);
     chev.appendChild(cb); tr.appendChild(chev);
-    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); };
+    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); if (!was) scrollToPerson(x.id); };
     tr.addEventListener('click', toggle);
     tr.appendChild(el('td', 'rank', i + 1));
     tr.appendChild(el('td', 'name', x.name));
