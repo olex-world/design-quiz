@@ -252,6 +252,27 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .site-foot .love .heart { color: var(--accent); }
 .site-foot .copy { margin: 0; font: 400 11px/1.3 var(--mono); color: var(--muted); }
 @media (max-width: 520px) { .site-foot { gap: 12px; } .site-foot .hero { width: 60px; margin-top: -33px; } .site-foot .dn-logo { height: 10px; } }
+.ptable tr.prow { cursor: pointer; }
+.ptable tr.prow:hover td { background: var(--soft); }
+.ptable .chev { width: 28px; color: var(--muted); }
+.ptable .chev button { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; transition: transform .2s, background .2s; }
+.ptable .chev button:focus-visible { outline: 2.5px solid var(--accent-line); }
+.ptable tr.open .chev button { transform: rotate(90deg); color: var(--fg); }
+.ptable tr.pdetail > td { padding: 4px 12px 16px 40px; background: transparent; }
+.pans { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pans li { display: grid; grid-template-columns: 22px 28px minmax(0, 1fr); gap: 8px; align-items: start; font: 400 14px/1.4 var(--body); }
+.pans .mk { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--mono); color: #fff; margin-top: 1px; }
+.pans .ok .mk { background: linear-gradient(to top right, #70C696, #008C3F); }
+.pans .no .mk { background: linear-gradient(to top right, #F0877D, #C8202E); }
+.pans .skip .mk { background: var(--sand-7); }
+.pans .qn { font: 500 12px/20px var(--mono); color: var(--muted); }
+.pans .qt { color: var(--fg); }
+.pans .sub { display: block; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 2px; }
+.pans .sub b { font-weight: 600; }
+.pans .no .sub .pick { color: var(--red-11); }
+.pans .sub .right { color: var(--green-11); }
+.pans-sum { font: 500 12px/1.4 var(--mono); color: var(--muted); margin: 0 0 10px; }
+.pans-sum .g { color: var(--green-11); } .pans-sum .r { color: var(--red-11); }
 .ava-wrap { position: relative; display: inline-block; }
 .crown { position: absolute; width: 46px; height: 36px; left: 31px; top: -35px; transform: rotate(15deg); transform-origin: 50% 91.7%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
@@ -841,6 +862,35 @@ function renderStrip() {
   box.append(strip, legend);
 }
 
+const openPeople = new Set();
+function peopleDetail(x, span) {
+  const tr = el('tr', 'pdetail'); const td = el('td'); td.colSpan = span;
+  const ans = Array.isArray(x.ans) ? x.ans : [];
+  if (!ans.length) { td.appendChild(el('p', 'pans-sum', 'Детальних відповідей немає — онови Apps Script.')); tr.appendChild(td); return tr; }
+  const ok = ans.filter((a) => a[0] === 1).length; const no = ans.filter((a) => a[0] === 0).length; const skip = ans.length - ok - no;
+  const sum = el('p', 'pans-sum');
+  sum.append(el('span', 'g', `✓ ${ok} правильних`), document.createTextNode(' · '), el('span', 'r', `✗ ${no} неправильних`));
+  if (skip) sum.append(document.createTextNode(` · ${skip} без відповіді`));
+  td.appendChild(sum);
+  const ul = el('ul', 'pans');
+  ans.forEach(([st, pick], i) => {
+    const q = (data.questions || [])[i] || {};
+    const li = el('li', st === 1 ? 'ok' : st === 0 ? 'no' : 'skip');
+    li.appendChild(el('span', 'mk', st === 1 ? '✓' : st === 0 ? '✗' : '–'));
+    li.appendChild(el('span', 'qn', String(i + 1).padStart(2, '0')));
+    const body = el('span', 'qt', q.text || `Питання ${i + 1}`);
+    if (st !== 1) {
+      const sub = el('span', 'sub');
+      if (st === 0) { sub.append(document.createTextNode('обрано: '), el('b', 'pick', pick)); sub.append(document.createTextNode(' · ')); }
+      else sub.append(document.createTextNode('без відповіді · '));
+      sub.append(document.createTextNode('правильно: '), el('b', 'right', q.answer || '—'));
+      body.appendChild(sub);
+    }
+    li.appendChild(body); ul.appendChild(li);
+  });
+  td.appendChild(ul); tr.appendChild(td);
+  return tr;
+}
 function renderPeople() {
   const box = $('peopleBox');
   const p = data.participants.slice();
@@ -854,8 +904,8 @@ function renderPeople() {
     if (by === 'when') return k * (new Date(a.finishedAt) - new Date(b.finishedAt));
     return k * (a.score - b.score) || a.durationSec - b.durationSec;
   });
-  const cols = [['', null], ['учасник', 'name'], ['бали', 'score'], ['час', 'time'], ['завершив', 'when']];
-  const table = el('table');
+  const cols = [['', null], ['', null], ['учасник', 'name'], ['бали', 'score'], ['час', 'time'], ['завершив', 'when']];
+  const table = el('table', 'ptable');
   const thead = el('thead'); const hr = el('tr');
   cols.forEach(([label, sortKey]) => {
     const th = el('th');
@@ -873,7 +923,14 @@ function renderPeople() {
   thead.appendChild(hr);
   const tbody = el('tbody');
   p.forEach((x, i) => {
-    const tr = el('tr');
+    const tr = el('tr', 'prow');
+    const isOpen = openPeople.has(x.id);
+    if (isOpen) tr.classList.add('open');
+    const chev = el('td', 'chev'); const cb = el('button', null, '›'); cb.type = 'button';
+    cb.setAttribute('aria-expanded', String(isOpen)); cb.setAttribute('aria-label', `${isOpen ? 'Згорнути' : 'Розгорнути'} відповіді: ${x.name}`);
+    chev.appendChild(cb); tr.appendChild(chev);
+    const toggle = () => { if (openPeople.has(x.id)) openPeople.delete(x.id); else openPeople.add(x.id); renderPeople(); };
+    tr.addEventListener('click', toggle);
     tr.appendChild(el('td', 'rank', i + 1));
     tr.appendChild(el('td', 'name', x.name));
     const sc = el('td'); const cell = el('div', 'scorecell');
@@ -883,6 +940,7 @@ function renderPeople() {
     tr.appendChild(el('td', 'time', fmtDur(x.durationSec)));
     tr.appendChild(el('td', 'mono', fmtWhen(x.finishedAt)));
     tbody.appendChild(tr);
+    if (isOpen) tbody.appendChild(peopleDetail(x, cols.length));
   });
   table.append(thead, tbody);
   const wrap = el('div', 'tablebox'); wrap.appendChild(table);

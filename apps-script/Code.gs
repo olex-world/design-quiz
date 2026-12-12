@@ -343,7 +343,15 @@ function adminGroup(key, group) {
     closesAt: isOpen_(meta, 0) && meta.closesAt ? meta.closesAt : null,
     max: maxScore_(Q),
     participants: rows.map(function (r) {
-      return { id: r.id, name: r.name, score: r.score, durationSec: r.durationSec, finishedAt: r.finishedAt };
+      return {
+        id: r.id, name: r.name, score: r.score, durationSec: r.durationSec, finishedAt: r.finishedAt,
+        // відповіді по питаннях: [1 — правильно / 0 — ні / -1 — без відповіді, текст обраного варіанту]
+        ans: Q.map(function (q, i) {
+          const a = r.answers[i];
+          if (!Number.isInteger(a) || a < 0 || a >= q.o.length) return [-1, ''];
+          return [a === q.c ? 1 : 0, String(q.o[a]).slice(0, 120)];
+        })
+      };
     }),
     questions: stats
   };
