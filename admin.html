@@ -556,13 +556,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         <div class="panel-head"><h2>Скинути результати</h2></div>
         <p>Видаляє всі результати з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.</p>
         <button class="btn danger-ghost" id="resetBtn" type="button">Скинути результати</button>
-        <div class="confirm" id="confirmBox" hidden>
-          <p id="confirmText"></p>
-          <div class="btns">
-            <button class="btn danger" id="confirmYes" type="button">Так, видалити</button>
-            <button class="btn tertiary" id="confirmNo" type="button">Скасувати</button>
-          </div>
-        </div>
       </div>
     </div>
     <div class="panel subs">
@@ -575,13 +568,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <div class="subs-send">
         <button class="btn" type="button" id="sendBtn" disabled>Надіслати лист</button>
         <span class="eyebrow" id="sendNote">—</span>
-      </div>
-      <div class="confirm" id="sendConfirm" hidden>
-        <p id="sendConfirmText"></p>
-        <div class="btns">
-          <button class="btn" id="sendYes" type="button">Так, надіслати</button>
-          <button class="btn tertiary" id="sendNo" type="button">Скасувати</button>
-        </div>
       </div>
     </div>
     </section>
@@ -1079,24 +1065,19 @@ $('openSwitch').addEventListener('click', async () => {
 });
 
 /* ── скидання ── */
-function hideConfirm() { $('confirmBox').hidden = true; $('resetBtn').hidden = false; }
 $('resetBtn').addEventListener('click', () => {
   const n = data ? data.participants.length : 0;
-  $('confirmText').textContent = n
-    ? `Видалити ${n} ${plural(n, 'результат', 'результати', 'результатів')}? Скасувати це не можна.`
-    : `Результатів ще немає. Скинути все одно? Студенти, які вже бачили фінальний слайд, зможуть пройти заново.`;
-  $('confirmBox').hidden = false; $('resetBtn').hidden = true; $('confirmNo').focus();
-});
-$('confirmNo').addEventListener('click', hideConfirm);
-$('confirmYes').addEventListener('click', async () => {
-  $('confirmYes').disabled = true;
-  try {
-    const removed = await dqApi('adminReset', { key, group: current });
-    hideConfirm();
-    await loadGroup();
-    toast(`Видалено: ${removed}`);
-  } catch (err) { toast((err && err.message) || 'Не вдалося скинути'); }
-  finally { $('confirmYes').disabled = false; }
+  openDel({
+    title: 'Скинути результати?', label: 'Скинути',
+    note: n
+      ? `Буде видалено ${n} ${plural(n, 'результат', 'результати', 'результатів')}. Студенти зможуть пройти квіз заново. Відновити результати не вийде.`
+      : 'Результатів ще немає. Студенти, які вже бачили фінальний екран, зможуть пройти квіз заново.',
+    run: async () => {
+      const removed = await dqApi('adminReset', { key, group: current });
+      await loadGroup();
+      toast(`Видалено: ${removed}`);
+    }
+  });
 });
 
 
@@ -1320,26 +1301,23 @@ async function loadSubs() {
     $('sendNote').textContent = (subsPending ? `чекають на лист: ${subsPending}` : 'усі підписані вже отримали лист') + (last ? ` · востаннє надіслано ${last}` : '');
   } catch (e) { $('subActive').textContent = '—'; }
 }
-$('sendBtn').addEventListener('click', () => {
-  $('sendConfirmText').textContent = `Надіслати ${subsPending} ${plural(subsPending, 'лист', 'листи', 'листів')} з твоєї пошти? Кожен студент отримає його один раз.`;
-  $('sendConfirm').hidden = false; $('sendBtn').hidden = true; $('sendNo').focus();
-});
-$('sendNo').addEventListener('click', () => { $('sendConfirm').hidden = true; $('sendBtn').hidden = false; $('sendBtn').focus(); });
-$('sendYes').addEventListener('click', async () => {
-  const b = $('sendYes'); b.disabled = true;
-  try {
-    let pool = [];
+$('sendBtn').addEventListener('click', () => openDel({
+  title: 'Надіслати листи?', label: 'Надіслати', danger: false,
+  note: `${subsPending} ${plural(subsPending, 'лист піде', 'листи підуть', 'листів піде')} з твоєї пошти. Кожен студент отримає лист один раз.`,
+  run: async () => {
     try {
-      const all = await fetch('data/facts.json', { cache: 'no-cache' }).then((r) => r.json());
-      const pub = new Set(await dqApi('facts'));
-      pool = all.filter((f) => pub.has(f.id)); if (pool.length < 3) pool = all;
-    } catch (e) {}
-    const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-    const r = await dqApi('adminSendStudentLetters', { key, facts: picks });
-    toast(`Надіслано ${r.sent} ${plural(r.sent, 'лист', 'листи', 'листів')}`);
-  } catch (err) { toast((err && err.message) || 'Не вдалося надіслати'); }
-  finally { b.disabled = false; $('sendConfirm').hidden = true; $('sendBtn').hidden = false; loadSubs(); }
-});
+      let pool = [];
+      try {
+        const all = await fetch('data/facts.json', { cache: 'no-cache' }).then((r) => r.json());
+        const pub = new Set(await dqApi('facts'));
+        pool = all.filter((f) => pub.has(f.id)); if (pool.length < 3) pool = all;
+      } catch (e) {}
+      const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+      const r = await dqApi('adminSendStudentLetters', { key, facts: picks });
+      toast(`Надіслано ${r.sent} ${plural(r.sent, 'лист', 'листи', 'листів')}`);
+    } finally { loadSubs(); }
+  }
+}));
 async function loadCands(force) {
   if (cands && !force) { renderCands(); return; }
   if (candsLoading || !key) return;
@@ -1429,8 +1407,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 let delAction = null;
-function openDel({ title, what, note, run }) {
-  delAction = run; $('delTitle').textContent = title; $('delWhat').textContent = `«${what}»`; $('delNote').textContent = note; $('delErr').textContent = '';
+function openDel({ title, what, note, run, label = 'Видалити', danger = true }) {
+  delAction = run; $('delTitle').textContent = title; $('delNote').textContent = note; $('delErr').textContent = '';
+  $('delWhat').hidden = !what; $('delWhat').textContent = what ? `«${what}»` : '';
+  $('delConfirm').textContent = label; $('delConfirm').className = danger ? 'btn danger' : 'btn';
   openModal('delModal', $('delModal').querySelector('[data-close]'));
 }
 $('delConfirm').addEventListener('click', async () => {
