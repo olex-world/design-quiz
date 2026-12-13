@@ -903,7 +903,7 @@ function peopleDetail(x, span) {
     const body = el('span', 'qt', q.text || `Питання ${i + 1}`);
     if (st === 1) {
       const sub = el('span', 'sub'); const l = el('span');
-      l.append(document.createTextNode('відповідь: '), el('b', 'right', pick || q.answer || '—'));
+      l.append(document.createTextNode('обрано: '), el('b', 'right', pick || q.answer || '—'));
       sub.appendChild(l); body.appendChild(sub);
     } else {
       const sub = el('span', 'sub');
