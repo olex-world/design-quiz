@@ -33,8 +33,12 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--
 button, input, select { font: inherit; color: inherit; }
 
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px); transition: box-shadow .2s; }
-.topbar.scrolled { box-shadow: 0 0 0 100vmax var(--bg), 0 1px 0 100vmax var(--line); }
+.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax -1px); transition: background-color .25s ease, box-shadow .25s ease; }
+:root { --hdr-bg: var(--bg); --hdr-bg-scrolled: var(--sand-3); }
+@media (prefers-color-scheme: dark) { :root { --hdr-bg-scrolled: var(--sand-2); } }
+:root.night { --hdr-bg-scrolled: var(--sand-2); }
+:root.is-scrolled { --hdr-bg: var(--hdr-bg-scrolled); }
+.topbar.scrolled { box-shadow: 0 0 0 100vmax var(--hdr-bg), 0 1px 0 100vmax var(--line); }
 .topbar .toplinks { justify-self: end; }
 .top-title { font: 800 16px/1 var(--display); letter-spacing: -0.01em; color: var(--fg); margin: 0; }
 .brand { font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
@@ -94,7 +98,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .sync { font: 400 12px/1.4 var(--mono); color: var(--muted); }
 .sync .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: 1px; }
 
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--topbar-h, 56px); z-index: 25; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--topbar-h, 56px); z-index: 25; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax); transition: background-color .25s ease, box-shadow .25s ease; }
 .tabs button {
   border: 0; background: none; cursor: pointer; white-space: nowrap; min-height: 44px;
   font: 700 17px/1 var(--display); letter-spacing: -0.01em; color: var(--muted);
@@ -681,7 +685,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <script src="install.js"></script>
 <script>
 document.getElementById('footYear').textContent = new Date().getFullYear();
-{ const tb = document.querySelector('.topbar'); const setH = () => { const tabs = document.querySelector('.tabs'); const side = matchMedia('(min-width: 900px)').matches; document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick-top', (tb.offsetHeight + (!side && tabs ? tabs.offsetHeight : 0)) + 'px'); }; setH(); addEventListener('resize', setH); const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+{ const tb = document.querySelector('.topbar'); const setH = () => { const tabs = document.querySelector('.tabs'); const side = matchMedia('(min-width: 900px)').matches; document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick-top', (tb.offsetHeight + (!side && tabs ? tabs.offsetHeight : 0)) + 'px'); }; setH(); addEventListener('resize', setH); const onScroll = () => { const on = window.scrollY > 4; tb.classList.toggle('scrolled', on); document.documentElement.classList.toggle('is-scrolled', on); }; addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';
 const GROUP = 'general'; // одна група на весь квіз
