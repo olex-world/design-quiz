@@ -35,3 +35,15 @@
   --green-1: #0e1512; --green-2: #121b17; --green-3: #132d21; --green-4: #113b29; --green-5: #174933; --green-6: #20573e; --green-7: #28684a; --green-8: #2f7c57; --green-9: #30a46c; --green-10: #33b074; --green-11: #3dd68c; --green-12: #b1f1cb;
   --red-1: #191111; --red-2: #201314; --red-3: #3b1219; --red-4: #500f1c; --red-5: #611623; --red-6: #72232d; --red-7: #8c333a; --red-8: #b54548; --red-9: #e5484d; --red-10: #ec5d5e; --red-11: #ff9592; --red-12: #ffd1d9;
 }
+
+/* ── Спільний попап для всіх сторінок (квіз, Фан Фактс, дашборд) ── */
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.45); }
+.modal[hidden] { display: none !important; }
+.modal-card { background: var(--sand-1); color: var(--fg); border-radius: 20px; padding: 24px; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; display: grid; gap: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-card h2 { margin: 0; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; color: var(--fg); }
+.modal-card .sub { margin: 0; color: var(--muted); font: 400 15px/1.5 var(--body); }
+.modal-card .btns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.modal-card .btn { font: 600 14px/1 var(--body); padding: 11px 18px; border-width: 1.5px; gap: 8px; }
+@media (prefers-color-scheme: dark) { .modal-card { background: var(--sand-2); } }
+:root.night .modal-card { background: var(--sand-2); }
+.modal-card .ed-err:empty { display: none; }
