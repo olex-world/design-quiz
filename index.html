@@ -30,7 +30,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
 
 .app {
   min-height: 100%; display: flex; flex-direction: column; max-width: 980px; margin: 0 auto;
-  padding-block: max(20px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) 0;
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; min-height: 24px; }
@@ -129,13 +129,23 @@ a.btn { text-decoration: none; }
 .brand { display: inline-flex; align-items: center; }
 .brand-logo { height: 14px; width: auto; color: var(--fg); display: block; }
 .site-foot { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; align-items: flex-end; gap: 10px; }
-.site-foot .hero { width: 47px; height: auto; margin-top: -26px; flex: none; display: block; }
+.site-foot .hero { height: auto; flex: none; display: block; }
 .site-foot .meta { display: grid; gap: 3px; min-width: 0; padding-bottom: 1px; text-align: left; }
-.site-foot .dn-logo { height: 8px; width: auto; color: var(--fg); display: block; }
+.site-foot .dn-logo {  width: auto; color: var(--fg); display: block; }
 .site-foot .love { margin: 0; font: 500 11px/1.25 var(--body); color: var(--fg); text-transform: none; }
 .site-foot .love .heart { color: var(--accent); }
 .site-foot .copy { margin: 0; font: 400 10px/1.25 var(--mono); color: var(--muted); text-transform: none; }
-@media (max-width: 520px) { .site-foot { gap: 8px; } .site-foot .hero { width: 40px; margin-top: -22px; } .site-foot .dn-logo { height: 7px; } }
+@media (max-width: 520px) { .site-foot { gap: 8px; } }
+
+*:has(+ .site-foot) { margin-bottom: 40px; }
+.site-foot { --fh: 47px; --fo: 26px; --fl: 8px; position: sticky; bottom: 0; z-index: 20; margin-top: auto; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); background: var(--bg); transition: padding .25s ease; }
+.site-foot .hero { width: var(--fh); margin-top: calc(var(--fo) * -1); transition: width .25s ease, margin .25s ease; }
+.site-foot .dn-logo { height: var(--fl); transition: height .25s ease; }
+.site-foot .love { transition: opacity .2s ease; }
+.site-foot.compact { --fh: 23.5px; --fo: 13.0px; --fl: 6.0px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)); }
+.site-foot.compact .love { display: none; }
+@media (max-width: 520px) { .site-foot { --fh: 40px; --fo: 22px; --fl: 7px; } .site-foot.compact { --fh: 20.0px; --fo: 11.0px; --fl: 5.5px; } }
+@media (prefers-reduced-motion: reduce) { .site-foot, .site-foot * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -501,5 +511,19 @@ $('reloadBtn').addEventListener('click', boot);
 boot();
 </script>
 <script>document.querySelectorAll("[data-year]").forEach((e) => { e.textContent = new Date().getFullYear(); });</script>
+<script>
+(() => {
+  const f = document.querySelector('.site-foot'); if (!f) return;
+  let raf = 0;
+  const upd = () => { raf = 0;
+    const doc = document.documentElement; const max = doc.scrollHeight - innerHeight;
+    const compact = max > 8 && scrollY > 8;
+    f.classList.toggle('compact', compact);
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  new ResizeObserver(req).observe(document.body); upd();
+})();
+</script>
 </body>
 </html>
