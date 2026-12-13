@@ -645,6 +645,19 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="starGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E79263"/><stop offset="1" stop-color="#D22718"/></linearGradient></defs></svg>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<div class="modal" id="delModal" hidden role="dialog" aria-modal="true" aria-labelledby="delTitle">
+  <div class="modal-card">
+    <h2 id="delTitle">Видалити?</h2>
+    <p class="sub" id="delWhat"></p>
+    <p class="sub" id="delNote"></p>
+    <div class="ed-err" id="delErr" role="alert"></div>
+    <div class="btns">
+      <button class="btn tertiary" type="button" data-close>Скасувати</button>
+      <button class="btn danger" type="button" id="delConfirm">Видалити</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="addTitle">
   <div class="modal-card">
     <h2 id="addTitle">Додати в квіз</h2>
@@ -1385,23 +1398,16 @@ function candCard(c) {
   const del = el('button', 'btn tertiary', 'Видалити'); del.type = 'button';
   acts.append(add, edit, del);
   card.appendChild(acts);
-  const conf = el('div', 'confirm'); conf.hidden = true;
-  conf.appendChild(el('p', null, 'Видалити питання назавжди? Відновити його не вийде.'));
-  const cb = el('div', 'btns');
-  const yes = el('button', 'btn danger', 'Так, видалити'); yes.type = 'button';
-  const no = el('button', 'btn tertiary', 'Скасувати'); no.type = 'button';
-  cb.append(yes, no); conf.appendChild(cb); card.appendChild(conf);
   add.addEventListener('click', () => openAdd(c));
   edit.addEventListener('click', () => openEdit(c));
-  del.addEventListener('click', () => { acts.hidden = true; conf.hidden = false; no.focus(); });
-  no.addEventListener('click', () => { conf.hidden = true; acts.hidden = false; del.focus(); });
-  yes.addEventListener('click', async () => {
-    yes.disabled = true;
-    try {
+  del.addEventListener('click', () => openDel({
+    title: 'Видалити питання?', what: c.text,
+    note: 'Питання зникне з «Нових питань» назавжди. Відновити його не вийде.',
+    run: async () => {
       await dqApi('adminCandidateDelete', { key, id: c.id });
       cands = cands.filter((x) => x.id !== c.id); renderCands(); toast('Питання видалено');
-    } catch (err) { yes.disabled = false; toast((err && err.message) || 'Не вдалося видалити'); }
-  });
+    }
+  }));
   return card;
 }
 
@@ -1420,6 +1426,19 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const open = [...document.querySelectorAll('.modal')].find((m) => !m.hidden);
   if (open) closeModal(open.id);
+});
+
+let delAction = null;
+function openDel({ title, what, note, run }) {
+  delAction = run; $('delTitle').textContent = title; $('delWhat').textContent = `«${what}»`; $('delNote').textContent = note; $('delErr').textContent = '';
+  openModal('delModal', $('delModal').querySelector('[data-close]'));
+}
+$('delConfirm').addEventListener('click', async () => {
+  if (!delAction) return;
+  const b = $('delConfirm'); b.disabled = true; $('delErr').textContent = '';
+  try { await delAction(); $('delModal').hidden = true; delAction = null; }
+  catch (err) { $('delErr').textContent = (err && err.message) || 'Не вдалося видалити.'; }
+  finally { b.disabled = false; }
 });
 
 let addTarget = null, addPoints = 1;
@@ -1544,12 +1563,14 @@ async function loadFacts() {
   if (factsLoading || !key) return;
   factsLoading = true;
   try {
-    const [f, v, pb] = await Promise.all([
+    const [f, v, pb, dl] = await Promise.all([
       fetch('data/facts.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('Не вдалося завантажити факти.'); return r.json(); }),
       dqApi('adminFactFavs', { key }),
-      dqApi('adminFactPublished', { key })
+      dqApi('adminFactPublished', { key }),
+      dqApi('adminFactDeleted', { key }).catch(() => [])
     ]);
-    facts = f; favs = new Set(v); pubs = new Set(pb); renderFacts();
+    const gone = new Set(dl || []);
+    facts = f.filter((x) => !gone.has(x.id)); favs = new Set(v); pubs = new Set(pb); renderFacts();
   } catch (err) {
     const box = $('factsBox'); box.innerHTML = '';
     const d = el('div', 'empty'); d.append(el('b', null, 'Не вдалося завантажити'), document.createTextNode((err && err.message) || 'Онови сторінку.'));
@@ -1603,9 +1624,21 @@ function factCard(f) {
   const acts = el('div', 'acts');
   const pb = el('button', pub ? 'btn tertiary' : 'btn secondary', pub ? 'Зняти з публікації' : 'Опублікувати'); pb.type = 'button';
   pb.addEventListener('click', () => togglePub(f.id, pb));
-  acts.appendChild(pb); card.appendChild(acts);
+  const del = el('button', 'btn tertiary', 'Видалити'); del.type = 'button';
+  del.addEventListener('click', () => openDel({
+    title: 'Видалити факт?', what: f.text,
+    note: 'Факт зникне з дашборда, а якщо він опублікований — і зі сторінки «Фан Фактс» у студентів. Відновити його не вийде.',
+    run: async () => {
+      await dqApi('adminFactDelete', { key, id: f.id });
+      facts = facts.filter((x) => x.id !== f.id); favs.delete(f.id); pubs.delete(f.id);
+      const y = window.scrollY; renderFacts(); window.scrollTo(0, y);
+      toast('Факт видалено');
+    }
+  }));
+  acts.append(pb, del); card.appendChild(acts);
   return card;
 }
+
 async function toggleFav(id) {
   const on = !favs.has(id);
   on ? favs.add(id) : favs.delete(id);

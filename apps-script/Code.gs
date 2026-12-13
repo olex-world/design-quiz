@@ -86,6 +86,8 @@ const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
 const PUB_HEADERS = ['id', 'publishedAt'];
+const DEL_SHEET = 'Видалені факти';
+const DEL_HEADERS = ['id', 'deletedAt'];
 const CAND_HEADERS = ['id', 'text', 'options', 'correct', 'points', 'topic', 'source', 'level'];
 // Рівень дизайнера, якому відповідає питання
 const LEVELS = ['switcher', 'junior', 'middle', 'senior'];
@@ -144,6 +146,8 @@ function doPost(e) {
       case 'adminFactFav': out = adminFactFav(b.key, b.id, b.on); break;
       case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
       case 'adminFactPublish': out = adminFactPublish(b.key, b.id, b.on); break;
+      case 'adminFactDeleted': auth_(b.key); out = deletedFacts_(); break;
+      case 'adminFactDelete': out = adminFactDelete(b.key, b.id); break;
       case 'facts': out = publishedFacts_(); break;
       case 'factsClick':
         if (!device) throw new Error('Не вдалося визначити пристрій.');
@@ -620,9 +624,33 @@ function adminFactsInterest(key) {
   return { clicks: rows.length, people: Object.keys(people).length };
 }
 
+/** id видалених фактів — вони більше ніде не показуються. */
+function deletedFacts_() {
+  return readSheet_(DEL_SHEET, DEL_HEADERS).map(function (r) { return String(r[0]); });
+}
+
+/** Видаляє факт: ховає його в дашборді, знімає з обраного й з публікації. */
+function adminFactDelete(key, id) {
+  auth_(key);
+  id = String(id || '');
+  if (!/^fact-\d+$/.test(id)) throw new Error('Невідомий факт.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (deletedFacts_().indexOf(id) < 0) sheetOf_(DEL_SHEET, DEL_HEADERS).appendRow([id, new Date()]);
+    if (readSheet_(FAV_SHEET, FAV_HEADERS).some(function (r) { return String(r[0]) === id; })) deleteById_(FAV_SHEET, FAV_HEADERS, id);
+    if (readSheet_(PUB_SHEET, PUB_HEADERS).some(function (r) { return String(r[0]) === id; })) deleteById_(PUB_SHEET, PUB_HEADERS, id);
+  } finally {
+    lock.releaseLock();
+  }
+  return deletedFacts_();
+}
+
 /** Опубліковані факти для студентів: id, найновіші першими. */
 function publishedFacts_() {
+  const del = deletedFacts_();
   return readSheet_(PUB_SHEET, PUB_HEADERS)
+    .filter(function (r) { return del.indexOf(String(r[0])) < 0; })
     .map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime() || 0 }; })
     .sort(function (a, b) { return b.at - a.at; })
     .map(function (r) { return r.id; });
