@@ -33,12 +33,12 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--
 button, input, select { font: inherit; color: inherit; }
 
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax -1px); transition: background-color .25s ease, box-shadow .25s ease; }
+.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax 0); transition: background-color .25s ease, box-shadow .25s ease; }
 :root { --hdr-bg: var(--bg); --hdr-bg-scrolled: var(--sand-3); }
 @media (prefers-color-scheme: dark) { :root { --hdr-bg-scrolled: var(--sand-2); } }
 :root.night { --hdr-bg-scrolled: var(--sand-2); }
 :root.is-scrolled { --hdr-bg: var(--hdr-bg-scrolled); }
-.topbar.scrolled { box-shadow: 0 0 0 100vmax var(--hdr-bg), 0 1px 0 100vmax var(--line); }
+.topbar::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: 0; height: 1px; background: var(--line); pointer-events: none; }
 .topbar .toplinks { justify-self: end; }
 .top-title { font: 800 16px/1 var(--display); letter-spacing: -0.01em; color: var(--fg); margin: 0; }
 .brand { font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
