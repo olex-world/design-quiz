@@ -18,3 +18,18 @@ window.dqApi = async function (action, data) {
   if (!body.ok) throw new Error(body.error || 'Помилка сервера.');
   return body.data;
 };
+
+// Лічильник трафіку сторінок студента: один візит на сторінку за сесію браузера, анонімно.
+window.dqVisit = function (page) {
+  try {
+    const flag = 'dq:visit:' + page;
+    if (sessionStorage.getItem(flag)) return;
+    let id = JSON.parse(localStorage.getItem('dq:device') || 'null');
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+      localStorage.setItem('dq:device', JSON.stringify(id));
+    }
+    sessionStorage.setItem(flag, '1');
+    window.dqApi('visit', { device: id, page: page }).catch(() => { try { sessionStorage.removeItem(flag); } catch (e) {} });
+  } catch (e) {}
+};

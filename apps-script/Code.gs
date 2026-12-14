@@ -82,6 +82,8 @@ const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
 const SUB_SHEET = 'Підписки студентів';
 const SUB_HEADERS = ['token', 'email', 'name', 'device', 'score', 'subscribedAt', 'status', 'sentAt'];
+const VISIT_SHEET = 'Відвідування';
+const VISIT_HEADERS = ['device', 'page', 'at'];
 const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
@@ -154,6 +156,13 @@ function doPost(e) {
         sheetOf_(CLICK_SHEET, CLICK_HEADERS).appendRow([device, String(b.where || '').slice(0, 20), new Date()]);
         out = true; break;
       case 'adminFactsInterest': out = adminFactsInterest(b.key); break;
+      case 'visit':
+        if (!device) throw new Error('Не вдалося визначити пристрій.');
+        sheetOf_(VISIT_SHEET, VISIT_HEADERS).appendRow([device, String(b.page || '').slice(0, 20), new Date()]);
+        out = true; break;
+      case 'adminTraffic': out = adminTraffic(b.key, b.range); break;
+      case 'adminTrafficReset': out = adminTrafficReset(b.key); break;
+      case 'adminActivity': out = adminActivity(b.key); break;
       case 'subscribe':
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = subscribe_(b.email, b.name, device, b.score); break;
@@ -622,6 +631,51 @@ function adminFactsInterest(key) {
   const people = {};
   rows.forEach(function (r) { people[String(r[0])] = true; });
   return { clicks: rows.length, people: Object.keys(people).length };
+}
+
+/** Трафік сторінок студента за період: візити й унікальні пристрої. */
+function adminTraffic(key, range) {
+  auth_(key);
+  const DAYS = { day: 1, week: 7, month: 30, half: 182, year: 365 };
+  const days = DAYS[range] || 1;
+  const resetAt = Number(PropertiesService.getScriptProperties().getProperty('trafficResetAt') || 0);
+  const from = Math.max(Date.now() - days * 24 * 60 * 60 * 1000, resetAt);
+  const all = readSheet_(VISIT_SHEET, VISIT_HEADERS);
+  const count = function (rows) {
+    const people = {};
+    rows.forEach(function (r) { people[String(r[0])] = true; });
+    return { visits: rows.length, visitors: Object.keys(people).length };
+  };
+  const cur = count(all.filter(function (r) {
+    const t = r[2] instanceof Date ? r[2].getTime() : Date.parse(r[2]);
+    return t >= from;
+  }));
+  // «За весь час» не скидається ніколи: рахуємо всі рядки аркуша.
+  const total = count(all);
+  return { range: range, visits: cur.visits, visitors: cur.visitors, totalVisits: total.visits, totalVisitors: total.visitors, resetAt: resetAt ? new Date(resetAt).toISOString() : null };
+}
+
+/** Активність за днями (за Києвом): { 'yyyy-MM-dd': [індекси пристроїв] } — для DAU/WAU/MAU і когорт. */
+function adminActivity(key) {
+  auth_(key);
+  const idx = {}; let n = 0; const days = {};
+  readSheet_(VISIT_SHEET, VISIT_HEADERS).forEach(function (r) {
+    const d = r[2] instanceof Date ? r[2] : new Date(r[2]);
+    if (isNaN(d)) return;
+    const dev = String(r[0]); if (!(dev in idx)) idx[dev] = n++;
+    const k = Utilities.formatDate(d, 'Europe/Kyiv', 'yyyy-MM-dd');
+    (days[k] = days[k] || {})[idx[dev]] = 1;
+  });
+  const out = {};
+  Object.keys(days).forEach(function (k) { out[k] = Object.keys(days[k]).map(Number); });
+  return { devices: n, days: out };
+}
+
+/** Скидає лічильник трафіку групи до нуля. Самі записи не видаляються — «за весь час» лишається. */
+function adminTrafficReset(key) {
+  auth_(key);
+  PropertiesService.getScriptProperties().setProperty('trafficResetAt', String(Date.now()));
+  return true;
 }
 
 /** id видалених фактів — вони більше ніде не показуються. */

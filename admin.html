@@ -286,6 +286,35 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 }
 #peopleBox .tablebox { overflow: visible; }
 .ptable tr.open > td { position: sticky; top: calc(var(--stick-top, 56px) - 1px); z-index: 5; background: var(--panel); box-shadow: 0 -8px 0 var(--panel), 0 1px 0 var(--line); }
+.traffic-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.traffic-ctl select { font: 500 14px/1.2 var(--body); height: 40px; padding: 0 40px 0 14px; }
+.traffic-ctl .btn { height: 40px; }
+.traffic-note { margin: 0; }
+.traffic-total { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
+.traffic-total h3 { margin: 0; }
+.activity { --s1: #257de0; --s2: #f47230; --s3: #6a4ce2; --heat: 37, 125, 224; }
+@media (prefers-color-scheme: dark) { .activity { --s1: #338ced; --s2: #e76624; --s3: #9887ef; --heat: 51, 140, 237; } }
+:root.night .activity { --s1: #338ced; --s2: #e76624; --s3: #9887ef; --heat: 51, 140, 237; }
+.act-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.act-legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px/1.2 var(--body); color: var(--fg); }
+.act-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.act-legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.act-chart { position: relative; }
+.act-chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+.act-chart .grid line { stroke: var(--line); stroke-width: 1; }
+.act-chart .axis text { fill: var(--muted); font: 400 11px/1 var(--mono); }
+.act-chart .lbl { font: 600 12px/1 var(--body); fill: var(--fg); }
+.act-tip { position: absolute; top: 0; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font: 400 12px/1.5 var(--body); color: var(--fg); box-shadow: 0 8px 24px rgba(0,0,0,.15); white-space: nowrap; transform: translateX(-50%); }
+.act-tip b { font-weight: 600; } .act-tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.act-coh { margin-top: 22px; display: grid; gap: 10px; }
+.act-coh h3 { margin: 0; }
+.act-note { margin: 0; font: 400 13px/1.45 var(--body); color: var(--muted); }
+.coh-wrap { overflow-x: auto; }
+.coh { border-collapse: separate; border-spacing: 2px; font: 500 12px/1 var(--mono); min-width: 100%; }
+.coh th { color: var(--muted); font-weight: 500; padding: 6px 8px; text-align: center; white-space: nowrap; }
+.coh th:first-child, .coh td:first-child { text-align: left; }
+.coh td { padding: 8px 6px; text-align: center; border-radius: 6px; color: var(--fg); white-space: nowrap; }
+.coh td.na { color: var(--muted); }
 .ava-wrap { position: relative; display: inline-block; }
 .crown { position: absolute; width: 46px; height: 36px; left: 31px; top: -35px; transform: rotate(15deg); transform-origin: 50% 91.7%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
@@ -493,6 +522,45 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           <div class="tile"><span class="eyebrow">пройшли квіз</span><span class="val" id="tCount">0</span><span class="sub" id="tCountSub">учасників</span></div>
           <div class="tile"><span class="eyebrow">середній час</span><span class="val" id="tTime">—</span><span class="sub" id="tTimeSub">хв:сек</span></div>
           <div class="tile"><span class="eyebrow">медіана балів</span><span class="val" id="tMedian">—</span><span class="sub" id="tMedianSub"></span></div>
+        </div>
+        <div class="panel interest traffic" aria-live="polite">
+          <div class="panel-head">
+            <h2>Трафік</h2>
+            <div class="traffic-ctl">
+              <select id="trafficRange" aria-label="Період трафіку">
+                <option value="day">за день</option>
+                <option value="week">за тиждень</option>
+                <option value="month">за місяць</option>
+                <option value="half">за пів року</option>
+                <option value="year">за рік</option>
+              </select>
+              <button class="btn danger-ghost" id="trafficReset" type="button">Скинути</button>
+            </div>
+          </div>
+          <div class="interest-row">
+            <p><b class="interest-num" id="trVisits">—</b><span class="eyebrow">візитів</span></p>
+            <p><b class="interest-num" id="trPeople">—</b><span class="eyebrow">відвідувачів</span></p>
+            <p><b class="interest-num" id="trAvg">—</b><span class="eyebrow">візитів на відвідувача</span></p>
+          </div>
+          <p class="eyebrow traffic-note" id="trNote"></p>
+          <div class="traffic-total">
+            <h3>За весь час</h3>
+            <div class="interest-row">
+              <p><b class="interest-num" id="trAllVisits">—</b><span class="eyebrow">візитів</span></p>
+              <p><b class="interest-num" id="trAllPeople">—</b><span class="eyebrow">відвідувачів</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="panel activity" id="activityPanel">
+          <div class="panel-head">
+            <h2>Активність і когорти</h2>
+            <div class="seg" role="group" aria-label="Розріз когорт">
+              <button type="button" data-gran="day" aria-pressed="false">день</button>
+              <button type="button" data-gran="week" aria-pressed="true">тиждень</button>
+              <button type="button" data-gran="month" aria-pressed="false">місяць</button>
+            </div>
+          </div>
+          <div id="activityBox"><p class="eyebrow">Завантажуємо…</p></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h2>Бали учасників</h2><span class="eyebrow" id="stripNote"></span></div>
@@ -781,6 +849,7 @@ async function loadGroup(silent) {
   busy = true;
   try {
     data = await dqApi('adminGroup', { key, group: current });
+    if (!silent) { loadTraffic(); loadActivity(); }
     renderAll();
     $('sync').innerHTML = '';
     $('sync').append(el('span', 'dot'), document.createTextNode(`оновлено о ${new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · автооновлення кожні 20 с`));
@@ -974,9 +1043,9 @@ function renderPeople() {
   box.innerHTML = ''; box.appendChild(wrap);
 }
 
-document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+document.querySelectorAll('.seg button[data-sort]').forEach((b) => b.addEventListener('click', () => {
   qSort = b.dataset.sort;
-  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('.seg button[data-sort]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   renderQuestions();
 }));
 
@@ -1519,6 +1588,132 @@ function renderNews() {
   $('newsNote').textContent = news.on ? 'увімкнена · щопонеділка 20 нових фактів на пошту' : 'вимкнена · листи не надходять';
   $('newsEmail').textContent = news.email || 'не вказана';
 }
+
+/* ── активність: DAU / WAU / MAU і когорти ── */
+let activity = null, actGran = 'week';
+const dayKey = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' });
+const addDays = (k, n) => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const shortDate = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+function periodKey(k, g) {
+  if (g === 'day') return k;
+  if (g === 'month') return k.slice(0, 7);
+  const d = new Date(k + 'T12:00:00Z'); const wd = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - wd); return d.toISOString().slice(0, 10);
+}
+const periodLabel = (p, g) => g === 'month' ? new Date(p + '-15T12:00:00Z').toLocaleDateString('uk-UA', { month: 'short', year: 'numeric' }) : (g === 'week' ? 'тиж. з ' + shortDate(p) : shortDate(p));
+async function loadActivity() {
+  try { activity = await dqApi('adminActivity', { key }); renderActivity(); }
+  catch (err) { $('activityBox').replaceChildren(el('p', 'eyebrow', (err && err.message) || 'Не вдалося завантажити')); }
+}
+function renderActivity() {
+  const box = $('activityBox'); box.replaceChildren();
+  const days = activity && activity.days ? activity.days : {};
+  const keys = Object.keys(days).sort();
+  if (!keys.length) { box.appendChild(el('p', 'eyebrow', 'Даних ще немає: лічильник відвідувань щойно запустився. Перші цифри зʼявляться, щойно студенти відкриють квіз.')); return; }
+  // ряд останніх 90 днів
+  const today = dayKey(new Date()); const N = 90; const series = [];
+  const sets = {}; keys.forEach((k) => { sets[k] = new Set(days[k]); });
+  for (let i = N - 1; i >= 0; i--) {
+    const k = addDays(today, -i);
+    const win = (w) => { const u = new Set(); for (let j = 0; j < w; j++) { const s = sets[addDays(k, -j)]; if (s) s.forEach((v) => u.add(v)); } return u.size; };
+    series.push({ k, dau: sets[k] ? sets[k].size : 0, wau: win(7), mau: win(30) });
+  }
+  const last = series[series.length - 1];
+  const top = el('div', 'act-top');
+  const lg = el('div', 'act-legend');
+  [['DAU', '--s1'], ['WAU', '--s2'], ['MAU', '--s3']].forEach(([n, v]) => { const sp = el('span'); const i = el('i'); i.style.background = `var(${v})`; sp.append(i, document.createTextNode(n)); lg.appendChild(sp); });
+  const stick = last.mau ? Math.round(last.dau / last.mau * 100) : 0;
+  top.append(lg, el('span', 'act-note', `сьогодні: DAU ${last.dau} · WAU ${last.wau} · MAU ${last.mau} · липкість DAU/MAU ${stick}%`));
+  box.appendChild(top);
+  // графік
+  const wrap = el('div', 'act-chart'); box.appendChild(wrap);
+  const W = Math.max(280, Math.round(wrap.clientWidth || 640)), H = 220, L = 30, R = 44, T = 10, B = 24;
+  const max = Math.max(1, ...series.map((p) => p.mau));
+  const nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const x = (i) => L + i * (W - L - R) / (N - 1); const y = (v) => T + (H - T - B) * (1 - v / nice);
+  const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Активні відвідувачі за 90 днів. Сьогодні DAU ${last.dau}, WAU ${last.wau}, MAU ${last.mau}.`);
+  let g = `<g class="grid">`; for (let t = 0; t <= 4; t++) { const v = nice * t / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`; } g += '</g><g class="axis">';
+  for (let t = 0; t <= 4; t++) { const v = nice * t / 4; g += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; }
+  (W < 480 ? [0, 45, 89] : [0, 30, 60, 89]).forEach((i) => { g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 89 ? 'end' : 'middle'}">${shortDate(series[i].k)}</text>`; });
+  g += '</g>';
+  const path = (f) => series.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[f]).toFixed(1)}`).join(' ');
+  [['mau', '--s3'], ['wau', '--s2'], ['dau', '--s1']].forEach(([f, v]) => { g += `<path d="${path(f)}" fill="none" stroke="var(${v})" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`; });
+  // підписи на кінцях ліній, рознесені, щоб не накладались
+  const ends = [['MAU', last.mau], ['WAU', last.wau], ['DAU', last.dau]].map(([n, v]) => ({ n, v, yy: y(v) }));
+  ends.sort((a, b) => a.yy - b.yy); for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+  ends.forEach((e) => { g += `<text class="lbl" x="${W - R + 6}" y="${e.yy + 4}">${e.n}</text>`; });
+  g += `<line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/>`;
+  svg.innerHTML = g; wrap.appendChild(svg);
+  const tip = el('div', 'act-tip'); tip.hidden = true; wrap.appendChild(tip);
+  const cross = svg.querySelector('.cross');
+  const show = (clientX) => {
+    const r = svg.getBoundingClientRect(); const px = (clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(N - 1, Math.round((px - L) / (W - L - R) * (N - 1)))); const p = series[i];
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', '0.5');
+    tip.innerHTML = `<b>${shortDate(p.k)}</b><br><i style="background:var(--s1)"></i>DAU ${p.dau}<br><i style="background:var(--s2)"></i>WAU ${p.wau}<br><i style="background:var(--s3)"></i>MAU ${p.mau}`;
+    tip.hidden = false; const left = x(i) / W * r.width; tip.style.left = Math.max(60, Math.min(r.width - 60, left)) + 'px';
+  };
+  svg.addEventListener('pointermove', (e) => show(e.clientX));
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('opacity', '0'); });
+  // когорти
+  const coh = el('div', 'act-coh');
+  const gName = { day: 'днями', week: 'тижнями', month: 'місяцями' }[actGran];
+  coh.appendChild(el('h3', null, `Утримання когорт за ${gName}`));
+  coh.appendChild(el('p', 'act-note', 'Когорта —  відвідувачі, які вперше прийшли в цей період; клітинка — яка частка з них повернулась через N періодів.'));
+  const first = {}; const active = {};
+  keys.forEach((k) => { const pk = periodKey(k, actGran); days[k].forEach((d) => { if (!(d in first) || pk < first[d]) first[d] = pk; (active[pk] = active[pk] || new Set()).add(d); }); });
+  const periods = Object.keys(active).sort(); const narrow = matchMedia('(max-width: 640px)').matches; const COLS = narrow ? 4 : 8;
+  const cohorts = [...new Set(Object.values(first))].sort().slice(-(narrow ? 6 : 8));
+  const tbl = el('table', 'coh'); const hr = el('tr'); hr.appendChild(el('th', null, 'когорта')); if (!narrow) hr.appendChild(el('th', null, 'людей'));
+  for (let c = 0; c < COLS; c++) hr.appendChild(el('th', null, c === 0 ? '0' : `+${c}`));
+  const thead = el('thead'); thead.appendChild(hr); tbl.appendChild(thead); const tb = el('tbody');
+  cohorts.forEach((cp) => {
+    const members = Object.keys(first).filter((d) => first[d] === cp); if (!members.length) return;
+    const tr = el('tr'); tr.appendChild(el('td', null, narrow ? `${actGran === 'month' ? periodLabel(cp, actGran) : shortDate(cp)} · ${members.length}` : periodLabel(cp, actGran))); if (!narrow) tr.appendChild(el('td', null, String(members.length)));
+    const pi = periods.indexOf(cp);
+    for (let c = 0; c < COLS; c++) {
+      const tp = periods[pi + c];
+      // наступні періоди рахуємо за календарем, а не лише за тими, де були візити
+      let target = cp; for (let j = 0; j < c; j++) target = actGran === 'day' ? addDays(target, 1) : actGran === 'week' ? addDays(target, 7) : (() => { const [yy, mm] = target.split('-').map(Number); return mm === 12 ? `${yy + 1}-01` : `${yy}-${String(mm + 1).padStart(2, '0')}`; })();
+      const nowP = periodKey(today, actGran);
+      const td = el('td');
+      if (target > nowP) { td.className = 'na'; td.textContent = '·'; }
+      else {
+        const set = active[target] || new Set(); const back = members.filter((d) => set.has(Number(d))).length;
+        const pct = Math.round(back / members.length * 100); td.textContent = pct + '%';
+        td.style.background = `rgba(var(--heat), ${0.08 + 0.62 * pct / 100})`;
+        td.title = `${back} з ${members.length}`;
+      }
+      tr.appendChild(td); void tp;
+    }
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); const cw = el('div', 'coh-wrap'); cw.appendChild(tbl); coh.appendChild(cw); box.appendChild(coh);
+}
+let actW = 0; addEventListener('resize', () => { const w = $('activityBox').clientWidth; if (activity && Math.abs(w - actW) > 40) { actW = w; renderActivity(); } });
+document.querySelectorAll('[data-gran]').forEach((b) => b.addEventListener('click', () => {
+  actGran = b.dataset.gran; document.querySelectorAll('[data-gran]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (activity) renderActivity();
+}));
+
+async function loadTraffic() {
+  const range = $('trafficRange').value;
+  const set = (id, v) => { $(id).textContent = v; };
+  try {
+    const r = await dqApi('adminTraffic', { key, range });
+    if (r.range !== $('trafficRange').value) return;
+    set('trVisits', r.visits.toLocaleString('uk-UA')); set('trPeople', r.visitors.toLocaleString('uk-UA'));
+    set('trAvg', r.visitors ? (Math.round(r.visits / r.visitors * 10) / 10).toLocaleString('uk-UA') : '—');
+    set('trAllVisits', r.totalVisits.toLocaleString('uk-UA')); set('trAllPeople', r.totalVisitors.toLocaleString('uk-UA'));
+    set('trNote', r.resetAt ? `рахуємо від скидання ${fmtWhen(r.resetAt)}` : 'ще не скидали');
+  } catch (err) { ['trVisits', 'trPeople', 'trAvg', 'trAllVisits', 'trAllPeople'].forEach((id) => set(id, '—')); set('trNote', (err && err.message) || 'Не вдалося завантажити'); }
+}
+$('trafficRange').addEventListener('change', () => { $('trVisits').textContent = '…'; loadTraffic(); });
+$('trafficReset').addEventListener('click', () => openDel({
+  title: 'Скинути трафік?', label: 'Скинути',
+  note: 'Лічильник трафіку для поточної групи почнеться з нуля. «За весь час» не зміниться.',
+  run: async () => { await dqApi('adminTrafficReset', { key }); await loadTraffic(); toast('Трафік скинуто'); }
+}));
 async function loadInterest() {
   try {
     const r = await dqApi('adminFactsInterest', { key });
