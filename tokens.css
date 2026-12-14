@@ -2,7 +2,7 @@
    MAIN COLOR — градієнт --accent-grad: #E79263 (лівий нижній кут) → #D22718 (правий верхній).
    Ним заливаються всі акцентні поверхні (кнопки, перемикачі, чипи, смуги); --accent — суцільний
    тон із середини градієнта для тексту, рамок і фокусу. Тональні відтінки — Radix orange, нейтральні — sand, стани — green / red. Світла й темна теми:
-   темна вмикається темною темою пристрою або класом .night (див. theme.js). */
+   темна вмикається темною темою пристрою або класом .night, світла примусово — класом .day (див. theme.js). */
 :root {
   color-scheme: light;
   --orange-1: #fefcfb; --orange-2: #fff7ed; --orange-3: #ffefd6; --orange-4: #ffdfb5; --orange-5: #ffd19a; --orange-6: #ffc182; --orange-7: #f5ae73; --orange-8: #ec9455; --orange-9: #f76b15; --orange-10: #ef5f00; --orange-11: #cc4e00; --orange-12: #582d1d;
@@ -36,6 +36,24 @@
   --red-1: #191111; --red-2: #201314; --red-3: #3b1219; --red-4: #500f1c; --red-5: #611623; --red-6: #72232d; --red-7: #8c333a; --red-8: #b54548; --red-9: #e5484d; --red-10: #ec5d5e; --red-11: #ff9592; --red-12: #ffd1d9;
 }
 
+/* ручний вибір світлої теми на пристрої з темною темою (перемикач на сторінках студента) */
+@media (prefers-color-scheme: dark) {
+  :root.day {
+    color-scheme: light;
+    --orange-1: #fefcfb; --orange-2: #fff7ed; --orange-3: #ffefd6; --orange-4: #ffdfb5; --orange-5: #ffd19a; --orange-6: #ffc182; --orange-7: #f5ae73; --orange-8: #ec9455; --orange-9: #f76b15; --orange-10: #ef5f00; --orange-11: #cc4e00; --orange-12: #582d1d;
+    --sand-1: #fdfdfc; --sand-2: #f9f9f8; --sand-3: #f1f0ef; --sand-4: #e9e8e6; --sand-5: #e2e1de; --sand-6: #dad9d6; --sand-7: #cfceca; --sand-8: #bcbbb5; --sand-9: #8d8d86; --sand-10: #82827c; --sand-11: #63635e; --sand-12: #21201c;
+    --green-1: #fbfefc; --green-2: #f4fbf6; --green-3: #e6f6eb; --green-4: #d6f1df; --green-5: #c4e8d1; --green-6: #adddc0; --green-7: #8eceaa; --green-8: #5bb98b; --green-9: #30a46c; --green-10: #2b9a66; --green-11: #218358; --green-12: #193b2d;
+    --red-1: #fffcfc; --red-2: #fff7f7; --red-3: #feebec; --red-4: #ffdbdc; --red-5: #ffcdce; --red-6: #fdbdbe; --red-7: #f4a9aa; --red-8: #eb8e90; --red-9: #e5484d; --red-10: #dc3e42; --red-11: #ce2c31; --red-12: #641723;
+    /* семантичні токени */
+    --accent: #DC5D3E; --accent-hover: #C9452C;
+    --accent-grad: linear-gradient(to top right, #E79263, #D22718);
+    --accent-grad-hover: linear-gradient(to top right, #DD7F4D, #BC1F12); --accent-text: var(--orange-11);
+    --accent-soft: var(--orange-3); --accent-line: var(--orange-7); --on-accent: #fff;
+    /* кнопки: primary — градієнт, secondary — контур, tertiary — білий фон 20% */
+    --tertiary-bg: rgba(255, 255, 255, .2); --tertiary-bg-hover: rgba(255, 255, 255, .28); --tertiary-line: var(--sand-6);
+  }
+}
+
 /* ── Спільний попап для всіх сторінок (квіз, Фан Фактс, дашборд) ── */
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.45); }
 .modal[hidden] { display: none !important; }
@@ -44,6 +62,6 @@
 .modal-card .sub { margin: 0; color: var(--muted); font: 400 15px/1.5 var(--body); }
 .modal-card .btns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .modal-card .btn { font: 600 14px/1 var(--body); padding: 11px 18px; border-width: 1.5px; gap: 8px; }
-@media (prefers-color-scheme: dark) { .modal-card { background: var(--sand-2); } }
+@media (prefers-color-scheme: dark) { :root:not(.day) .modal-card { background: var(--sand-2); } }
 :root.night .modal-card { background: var(--sand-2); }
 .modal-card .ed-err:empty { display: none; }

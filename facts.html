@@ -74,6 +74,16 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 .site-foot.compact .love { display: none; }
 @media (max-width: 520px) { .site-foot { --fh: 40px; --fo: 22px; --fl: 7px; } .site-foot.compact { --fh: 20.0px; --fo: 11.0px; --fl: 5.5px; } }
 @media (prefers-reduced-motion: reduce) { .site-foot, .site-foot * { transition: none !important; } }
+
+.theme-toggle { margin-left: auto; align-self: flex-end; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; border: 1px solid var(--line); background: var(--sand-3); color: var(--fg); transition: background-color .2s ease, transform .2s ease; }
+.theme-toggle:hover { background: var(--sand-4); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
+.theme-toggle svg { grid-area: 1 / 1; }
+.theme-toggle .i-sun { display: none; }
+.theme-toggle.is-dark .i-sun { display: block; }
+.theme-toggle.is-dark .i-moon { display: none; }
+@media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
 </style>
 </head>
 <body>
@@ -94,6 +104,7 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
       <p class="love">Зроблено з любовʼю до дизайну <span class="heart" aria-hidden="true">♥</span></p>
       <p class="copy">© <span data-year>2026</span> Євген Олексюк. Усі права захищено</p>
     </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему"><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg></button>
   </footer>
 </div>
 <script src="config.js"></script>
@@ -171,5 +182,14 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 })();
 </script>
 <script>window.dqVisit && window.dqVisit('facts');</script>
+<script>
+(() => {
+  const b = document.getElementById('themeToggle'); if (!b || !window.dqTheme) return;
+  const sync = () => { const dark = dqTheme.current() === 'dark'; b.classList.toggle('is-dark', dark); b.setAttribute('aria-label', dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'); b.title = b.getAttribute('aria-label'); };
+  b.addEventListener('click', () => { dqTheme.set(dqTheme.current() === 'dark' ? 'light' : 'dark'); sync(); });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  sync();
+})();
+</script>
 </body>
 </html>

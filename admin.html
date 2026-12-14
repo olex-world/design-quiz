@@ -25,7 +25,7 @@
   --body: "Onest", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root { --bg: var(--sand-1); --panel: var(--sand-2); } }
+@media (prefers-color-scheme: dark) { :root:not(.day) { --bg: var(--sand-1); --panel: var(--sand-2); } }
 :root.night { --bg: var(--sand-1); --panel: var(--sand-2); }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
@@ -35,7 +35,7 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax 0); transition: background-color .25s ease, box-shadow .25s ease; }
 :root { --hdr-bg: var(--bg); --hdr-bg-scrolled: var(--sand-3); }
-@media (prefers-color-scheme: dark) { :root { --hdr-bg-scrolled: var(--sand-2); } }
+@media (prefers-color-scheme: dark) { :root:not(.day) { --hdr-bg-scrolled: var(--sand-2); } }
 :root.night { --hdr-bg-scrolled: var(--sand-2); }
 :root.is-scrolled { --hdr-bg: var(--hdr-bg-scrolled); }
 .topbar::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: 0; height: 1px; background: var(--line); pointer-events: none; }
@@ -293,7 +293,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .traffic-total { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
 .traffic-total h3 { margin: 0; }
 .activity { --s1: #257de0; --s2: #f47230; --s3: #6a4ce2; --heat: 37, 125, 224; }
-@media (prefers-color-scheme: dark) { .activity { --s1: #338ced; --s2: #e76624; --s3: #9887ef; --heat: 51, 140, 237; } }
+@media (prefers-color-scheme: dark) { :root:not(.day) .activity { --s1: #338ced; --s2: #e76624; --s3: #9887ef; --heat: 51, 140, 237; } }
 :root.night .activity { --s1: #338ced; --s2: #e76624; --s3: #9887ef; --heat: 51, 140, 237; }
 .act-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
 .act-legend { display: flex; gap: 16px; flex-wrap: wrap; font: 500 13px/1.2 var(--body); color: var(--fg); }
@@ -315,6 +315,15 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .coh th:first-child, .coh td:first-child { text-align: left; }
 .coh td { padding: 8px 6px; text-align: center; border-radius: 6px; color: var(--fg); white-space: nowrap; }
 .coh td.na { color: var(--muted); }
+.theme-toggle { margin-left: auto; align-self: flex-end; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; border: 1px solid var(--line); background: var(--sand-3); color: var(--fg); transition: background-color .2s ease, transform .2s ease; }
+.theme-toggle:hover { background: var(--sand-4); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
+.theme-toggle svg { grid-area: 1 / 1; }
+.theme-toggle .i-sun { display: none; }
+.theme-toggle.is-dark .i-sun { display: block; }
+.theme-toggle.is-dark .i-moon { display: none; }
+@media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
 .ava-wrap { position: relative; display: inline-block; }
 .crown { position: absolute; width: 46px; height: 36px; left: 31px; top: -35px; transform: rotate(15deg); transform-origin: 50% 91.7%; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
@@ -704,6 +713,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <p class="love">Зроблено з любовʼю до дизайну <span class="heart" aria-hidden="true">♥</span></p>
       <p class="copy">© <span id="footYear">2026</span> Євген Олексюк. Усі права захищено</p>
     </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему"><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg></button>
   </footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="starGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E79263"/><stop offset="1" stop-color="#D22718"/></linearGradient></defs></svg>
@@ -763,6 +773,13 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 <script src="install.js"></script>
 <script>
 document.getElementById('footYear').textContent = new Date().getFullYear();
+(() => {
+  const b = document.getElementById('themeToggle'); if (!b || !window.dqTheme) return;
+  const sync = () => { const dark = dqTheme.current() === 'dark'; b.classList.toggle('is-dark', dark); b.setAttribute('aria-label', dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'); b.title = b.getAttribute('aria-label'); };
+  b.addEventListener('click', () => { dqTheme.set(dqTheme.current() === 'dark' ? 'light' : 'dark'); sync(); });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  sync();
+})();
 { const tb = document.querySelector('.topbar'); const setH = () => { const tabs = document.querySelector('.tabs'); const side = matchMedia('(min-width: 900px)').matches; document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick-top', (tb.offsetHeight + (!side && tabs ? tabs.offsetHeight : 0)) + 'px'); }; setH(); addEventListener('resize', setH); const onScroll = () => { const on = window.scrollY > 4; tb.classList.toggle('scrolled', on); document.documentElement.classList.toggle('is-scrolled', on); }; addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
 const $ = (id) => document.getElementById(id);
 const KEY_STORE = 'dq-admin-key';
