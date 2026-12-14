@@ -306,7 +306,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .act-chart .lbl { font: 600 12px/1 var(--body); fill: var(--fg); }
 .act-tip { position: absolute; top: 0; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font: 400 12px/1.5 var(--body); color: var(--fg); box-shadow: 0 8px 24px rgba(0,0,0,.15); white-space: nowrap; transform: translateX(-50%); }
 .act-tip b { font-weight: 600; } .act-tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-.act-coh { margin-top: 22px; display: grid; gap: 10px; }
+.act-coh { display: grid; gap: 10px; }
 .act-coh h3 { margin: 0; }
 .act-note { margin: 0; font: 400 13px/1.45 var(--body); color: var(--muted); }
 .coh-wrap { overflow-x: auto; }
@@ -497,6 +497,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <nav class="tabs" role="tablist" aria-label="Розділи дашборду" id="tabsNav">
       <button type="button" role="tab" id="tab-quiz" data-tab="quiz" aria-selected="false" aria-controls="panel-quiz">Квіз<span class="count" id="tabQuizCount"></span></button>
       <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-selected="true" aria-controls="panel-stats">Статистика<span class="count" id="tabStatsCount"></span></button>
+      <button type="button" role="tab" id="tab-analytics" data-tab="analytics" aria-selected="false" aria-controls="panel-analytics">Аналітика</button>
       <button type="button" role="tab" id="tab-top" data-tab="top" aria-selected="false" aria-controls="panel-top">Топ</button>
       <button type="button" role="tab" id="tab-actions" data-tab="actions" aria-selected="false" aria-controls="panel-actions">Дії</button>
       <button type="button" role="tab" id="tab-new" data-tab="new" aria-selected="false" aria-controls="panel-new">Нові питання<span class="count" id="tabNewCount"></span></button>
@@ -523,6 +524,29 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           <div class="tile"><span class="eyebrow">середній час</span><span class="val" id="tTime">—</span><span class="sub" id="tTimeSub">хв:сек</span></div>
           <div class="tile"><span class="eyebrow">медіана балів</span><span class="val" id="tMedian">—</span><span class="sub" id="tMedianSub"></span></div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Бали учасників</h2><span class="eyebrow" id="stripNote"></span></div>
+          <div id="stripBox"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Учасники</h2><span class="eyebrow" id="peopleNote"></span></div>
+          <div id="peopleBox"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Відповіді групи</h2>
+            <div class="seg" role="group" aria-label="Сортування питань">
+              <button type="button" data-sort="order" aria-pressed="true">за порядком</button>
+              <button type="button" data-sort="hard" aria-pressed="false">найскладніші</button>
+            </div>
+          </div>
+          <div id="qBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden>
+      <div class="col">
         <div class="panel interest traffic" aria-live="polite">
           <div class="panel-head">
             <h2>Трафік</h2>
@@ -552,33 +576,27 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
           </div>
         </div>
         <div class="panel activity" id="activityPanel">
+          <div class="panel-head"><h2>Активність</h2><span class="eyebrow">за 90 днів</span></div>
+          <div id="activityBox"><p class="act-note">Завантажуємо…</p></div>
+        </div>
+        <div class="panel activity" id="cohortPanel">
           <div class="panel-head">
-            <h2>Активність і когорти</h2>
+            <h2>Когорти</h2>
             <div class="seg" role="group" aria-label="Розріз когорт">
               <button type="button" data-gran="day" aria-pressed="false">день</button>
               <button type="button" data-gran="week" aria-pressed="true">тиждень</button>
               <button type="button" data-gran="month" aria-pressed="false">місяць</button>
             </div>
           </div>
-          <div id="activityBox"><p class="eyebrow">Завантажуємо…</p></div>
+          <div id="cohortBox"></div>
         </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Бали учасників</h2><span class="eyebrow" id="stripNote"></span></div>
-          <div id="stripBox"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Учасники</h2><span class="eyebrow" id="peopleNote"></span></div>
-          <div id="peopleBox"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Відповіді групи</h2>
-            <div class="seg" role="group" aria-label="Сортування питань">
-              <button type="button" data-sort="order" aria-pressed="true">за порядком</button>
-              <button type="button" data-sort="hard" aria-pressed="false">найскладніші</button>
-            </div>
+        <div class="panel interest" aria-live="polite">
+          <div class="panel-head"><h2>Інтерес до Фан Фактс</h2></div>
+          <div class="interest-row">
+            <p><b class="interest-num" id="intClicks">—</b><span class="eyebrow">кліків</span></p>
+            <p><b class="interest-num" id="intPeople">—</b><span class="eyebrow">студентів</span></p>
+            <p><b class="interest-num" id="intAvg">—</b><span class="eyebrow">кліків на студента</span></p>
           </div>
-          <div id="qBox"></div>
         </div>
       </div>
     </section>
@@ -660,14 +678,6 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
         </div>
         <span class="eyebrow" id="newsNote">щопонеділка 20 нових фактів на пошту</span>
         <div class="news-mail"><span class="eyebrow">пошта</span> <b id="newsEmail">—</b></div>
-      </div>
-      <div class="panel interest" aria-live="polite">
-        <div class="panel-head"><h2>Інтерес студентів</h2></div>
-        <div class="interest-row">
-          <p><b class="interest-num" id="intClicks">—</b><span class="eyebrow">кліків</span></p>
-          <p><b class="interest-num" id="intPeople">—</b><span class="eyebrow">студентів</span></p>
-          <p><b class="interest-num" id="intAvg">—</b><span class="eyebrow">кліків на студента</span></p>
-        </div>
       </div>
       </div>
       <div class="nq-head">
@@ -828,6 +838,7 @@ async function login(k) {
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
     if (ls.get(TAB_STORE) === 'facts') loadFacts();
+    if (ls.get(TAB_STORE) === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); }
     if (ls.get(TAB_STORE) === 'actions') loadSubs();
     if (ls.get(TAB_STORE) === 'new') loadCands();
     else importBatches().then(() => dqApi('adminCandidates', { key })).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
@@ -849,7 +860,6 @@ async function loadGroup(silent) {
   busy = true;
   try {
     data = await dqApi('adminGroup', { key, group: current });
-    if (!silent) { loadTraffic(); loadActivity(); }
     renderAll();
     $('sync').innerHTML = '';
     $('sync').append(el('span', 'dot'), document.createTextNode(`оновлено о ${new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · автооновлення кожні 20 с`));
@@ -1153,8 +1163,27 @@ $('resetBtn').addEventListener('click', () => {
 /* ── вкладки ── */
 const TAB_STORE = 'dq-admin-tab';
 let keyData = null;
+/* свайп між вкладками на телефоні: вліво — наступна, вправо — попередня */
+(() => {
+  let sx = 0, sy = 0, st = 0, ok = false;
+  const main = $('main');
+  const blocked = (t) => t.closest('input, textarea, select, button, a, .tabs, .coh-wrap, .act-chart, .modal, .tablebox');
+  main.addEventListener('touchstart', (e) => {
+    if (matchMedia('(min-width: 900px)').matches || e.touches.length !== 1 || blocked(e.target)) { ok = false; return; }
+    ok = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  main.addEventListener('touchend', (e) => {
+    if (!ok) return; ok = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 700) return;
+    const names = [...document.querySelectorAll('.tabs [role=tab]')].map((b) => b.dataset.tab);
+    const cur = names.indexOf(ls.get(TAB_STORE) || 'stats');
+    const next = names[cur + (dx < 0 ? 1 : -1)];
+    if (next) { setTab(next); window.scrollTo({ top: 0 }); }
+  }, { passive: true });
+})();
 function setTab(name) {
-  if (!['quiz', 'stats', 'top', 'actions', 'new', 'facts'].includes(name)) name = 'stats';
+  if (!['quiz', 'stats', 'analytics', 'top', 'actions', 'new', 'facts'].includes(name)) name = 'stats';
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
     const on = b.dataset.tab === name;
     b.setAttribute('aria-selected', String(on));
@@ -1162,9 +1191,11 @@ function setTab(name) {
     $('panel-' + b.dataset.tab).hidden = !on;
   });
   ls.set(TAB_STORE, name);
+  const act = document.querySelector(`.tabs [data-tab="${name}"]`); if (act && act.scrollIntoView && !matchMedia('(min-width: 900px)').matches) act.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (name === 'quiz') loadKey();
   if (name === 'new') loadCands();
   if (name === 'facts') loadFacts();
+  if (name === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); }
   if (name === 'actions') loadSubs();
   if ((name === 'stats' || name === 'top') && data) loadGroup(true);
 }
@@ -1602,13 +1633,13 @@ function periodKey(k, g) {
 const periodLabel = (p, g) => g === 'month' ? new Date(p + '-15T12:00:00Z').toLocaleDateString('uk-UA', { month: 'short', year: 'numeric' }) : (g === 'week' ? 'тиж. з ' + shortDate(p) : shortDate(p));
 async function loadActivity() {
   try { activity = await dqApi('adminActivity', { key }); renderActivity(); }
-  catch (err) { $('activityBox').replaceChildren(el('p', 'eyebrow', (err && err.message) || 'Не вдалося завантажити')); }
+  catch (err) { const m = (err && err.message) || 'Не вдалося завантажити'; $('activityBox').replaceChildren(el('p', 'act-note', m)); $('cohortBox').replaceChildren(el('p', 'act-note', m)); }
 }
 function renderActivity() {
   const box = $('activityBox'); box.replaceChildren();
   const days = activity && activity.days ? activity.days : {};
   const keys = Object.keys(days).sort();
-  if (!keys.length) { box.appendChild(el('p', 'eyebrow', 'Даних ще немає: лічильник відвідувань щойно запустився. Перші цифри зʼявляться, щойно студенти відкриють квіз.')); return; }
+  if (!keys.length) { $('cohortBox').replaceChildren(el('p', 'act-note', 'Когорти зʼявляться разом із першими відвідуваннями.')); box.appendChild(el('p', 'act-note', 'Даних ще немає: лічильник відвідувань щойно запустився. Перші цифри зʼявляться, щойно студенти відкриють квіз.')); return; }
   // ряд останніх 90 днів
   const today = dayKey(new Date()); const N = 90; const series = [];
   const sets = {}; keys.forEach((k) => { sets[k] = new Set(days[k]); });
@@ -1657,9 +1688,10 @@ function renderActivity() {
   svg.addEventListener('pointermove', (e) => show(e.clientX));
   svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('opacity', '0'); });
   // когорти
+  const cbox = $('cohortBox'); cbox.replaceChildren();
   const coh = el('div', 'act-coh');
   const gName = { day: 'днями', week: 'тижнями', month: 'місяцями' }[actGran];
-  coh.appendChild(el('h3', null, `Утримання когорт за ${gName}`));
+  coh.appendChild(el('h3', null, `Утримання за ${gName}`));
   coh.appendChild(el('p', 'act-note', 'Когорта —  відвідувачі, які вперше прийшли в цей період; клітинка — яка частка з них повернулась через N періодів.'));
   const first = {}; const active = {};
   keys.forEach((k) => { const pk = periodKey(k, actGran); days[k].forEach((d) => { if (!(d in first) || pk < first[d]) first[d] = pk; (active[pk] = active[pk] || new Set()).add(d); }); });
@@ -1689,7 +1721,7 @@ function renderActivity() {
     }
     tb.appendChild(tr);
   });
-  tbl.appendChild(tb); const cw = el('div', 'coh-wrap'); cw.appendChild(tbl); coh.appendChild(cw); box.appendChild(coh);
+  tbl.appendChild(tb); const cw = el('div', 'coh-wrap'); cw.appendChild(tbl); coh.appendChild(cw); cbox.appendChild(coh);
 }
 let actW = 0; addEventListener('resize', () => { const w = $('activityBox').clientWidth; if (activity && Math.abs(w - actW) > 40) { actW = w; renderActivity(); } });
 document.querySelectorAll('[data-gran]').forEach((b) => b.addEventListener('click', () => {
@@ -1733,7 +1765,6 @@ $('newsSwitch').addEventListener('click', async () => {
 });
 async function loadFacts() {
   if (!news) loadNews();
-  loadInterest();
   if (facts && favs && pubs) { renderFacts(); return; }
   if (factsLoading || !key) return;
   factsLoading = true;
