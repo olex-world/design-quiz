@@ -25,8 +25,9 @@ const UI_EXACT = {
   'Design Nerd — до квізу': 'Design Nerd — back to the quiz',
 
   // ── квіз ──
-  'Сьогодні будемо чілити': 'Today we’re chilling',
-  '(принаймні я 🤣)': '(at least I am 🤣)',
+  'Сьогодні': 'Today',
+  'будемо чілити': 'we’re chilling',
+  '(принаймні я 🤣)': '(at least me 🤣)',
   'як до тебе звертатись?': 'what should we call you?',
   'Імʼя': 'Name',
   'Почати квіз': 'Start the quiz',
