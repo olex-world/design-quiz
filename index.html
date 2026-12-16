@@ -184,7 +184,6 @@ a.btn { text-decoration: none; }
     <h2 class="q-text" id="qText"></h2>
     <div id="qMedia"></div>
     <div class="opts" id="qOpts" role="list"></div>
-    <div class="hint" id="qHint">можна натискати 1–<span id="qMaxKey">4</span> на клавіатурі</div>
   </main>
 
   <main class="screen center-msg" id="sSending" hidden>
@@ -406,7 +405,7 @@ function renderQuestion() {
     b.addEventListener('click', () => pick(orig, b));
     box.appendChild(b);
   });
-  $('qMaxKey').textContent = order.length;
+
   show('sQuestion');
 }
 
