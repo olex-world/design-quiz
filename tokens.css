@@ -65,3 +65,15 @@
 @media (prefers-color-scheme: dark) { :root:not(.day) .modal-card { background: var(--sand-2); } }
 :root.night .modal-card { background: var(--sand-2); }
 .modal-card .ed-err:empty { display: none; }
+
+/* перемикач мови у футері: круглий, як перемикач теми; між ними — половина ширини кнопки */
+.foot-ctrls { margin-left: auto; display: flex; align-items: center; gap: 20px; flex: none; }
+.foot-ctrls .theme-toggle { margin-left: 0; }
+.lang-toggle .flag-ua, .lang-toggle .flag-gb { grid-area: 1 / 1; position: relative; display: block; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; }
+.lang-toggle .flag-ua::after, .lang-toggle .flag-gb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+.lang-toggle .flag { display: block; width: 100%; height: 100%; }
+.lang-toggle .flag-gb, .lang-toggle.is-en .flag-ua { display: none; }
+.lang-toggle.is-en .flag-gb { display: block; }
+@media (max-width: 520px) { .foot-ctrls { gap: 18px; } .lang-toggle .flag-ua, .lang-toggle .flag-gb { width: 20px; height: 20px; } }
+@media (prefers-color-scheme: dark) { :root:not(.day) .lang-toggle .flag-ua::after, :root:not(.day) .lang-toggle .flag-gb::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); } }
+:root.night .lang-toggle .flag-ua::after, :root.night .lang-toggle .flag-gb::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }

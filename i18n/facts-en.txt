@@ -1,0 +1,120 @@
+001 Jakob Nielsen and Don Norman founded Nielsen Norman Group in 1998, and to this day the company sells no software at all, only research, consulting and training.
+002 Don Norman joined Apple in the early 1990s and called his role User Experience Architect. According to him, that is when the term “user experience” appeared.
+003 Nielsen's 1997 study found that 79% of people scan a web page, and only 16% read the text word by word.
+004 NN/g described the F-shaped reading pattern in 2006 after eye-tracking more than 200 participants: the eyes run along two horizontal stripes, then slide down the left edge.
+005 By NN/g's estimate, during an average visit people read at most 28% of the words on a page, and more realistically about 20%.
+006 Nielsen published his famous point about 5 participants in 2000: five people find about 85% of the problems, so three small tests beat one big one.
+007 The first version of the heuristics appeared in 1990 in a paper by Nielsen and Rolf Molich, and Nielsen derived the 10 heuristics we know in 1994 by analysing 249 usability problems.
+008 The 0.1 s, 1 s and 10 s response-time limits were proposed not by Nielsen but by psychologist Robert Miller back in 1968. Nielsen only showed that they still hold.
+009 The term “banner blindness” appeared in 1998: Jan Benway and David Lane noticed that people skip even information they need if it looks like a banner.
+010 Nielsen formulated Jakob's Law in 2000: people spend most of their time on other sites, so they want yours to work the same way as the ones they already know.
+011 Nielsen advises writing for the web at least twice as short as for print: people read from screens more slowly and less willingly.
+012 Baymard averages about 50 studies of abandoned carts, and the average stays around 70%: out of every 10 carts, only three get paid for.
+013 The most common reason for abandoning a purchase, according to Baymard, is unexpected extra costs: shipping, taxes, fees. Almost half of shoppers complain about it.
+014 Roughly one shopper in four, according to Baymard's surveys, has abandoned an order just because the site required creating an account.
+015 Baymard estimates that large online stores could raise conversion by about 35% through better checkout design alone.
+016 The average checkout in Baymard's studies has more than 20 fields, although most stores would need only half as many.
+017 Baymard advises against hiding product descriptions in horizontal tabs: many people miss the content in inactive tabs and decide the information isn't there.
+018 Baymard advises showing the full order cost already in the cart: a price surprise at the last step is the most expensive checkout mistake.
+019 John Brooke created the System Usability Scale in 1986 at Digital Equipment Corporation and himself called it a “quick and dirty” scale.
+020 The average SUS score is 68. Jeff Sauro derived it by analysing about 500 studies, so 68 means “average”, not 68% success.
+021 The SUS questionnaire alternates positive and negative statements so that people don't answer on autopilot by giving the same score everywhere.
+022 NPS was invented by Fred Reichheld and introduced in his 2003 Harvard Business Review article “The One Number You Need to Grow”.
+023 The Single Ease Question is just one question after a task on a 7-point scale, but according to MeasuringU it correlates with task time and success.
+024 Jeff Sauro and James Lewis wrote “Quantifying the User Experience”, a practical guide to statistics for UX research.
+025 The Design Council was founded in 1944 as the Council of Industrial Design to help British industry recover after the war.
+026 The Design Council developed the Double Diamond in 2004, and in its 2007 study “Eleven Lessons” tested the model against the processes of 11 companies, including LEGO, Starbucks and Sony.
+027 In 2019 the Design Council turned the Double Diamond into the Framework for Innovation, adding principles, methods and culture around the two diamonds.
+028 The four phases of the Double Diamond, Discover, Define, Develop and Deliver, deliberately start with the same letter to make them easy to remember.
+029 Matthew Butterick is both a lawyer and a typographer. He put his book “Practical Typography” online for free and asks readers to pay voluntarily.
+030 Butterick believes Times New Roman is not a choice of font but the absence of one: people get it by default, not on purpose.
+031 Butterick designs typefaces himself, including Equity, Concourse, Valkyrie and Triplicate, and sells them to keep his book free.
+032 The habit of putting two spaces after a full stop is left over from typewriters with monospaced type. Butterick recommends one.
+033 To typeset his web book, Butterick built his own programming language, Pollen, on top of Racket.
+034 Butterick advises starting your styling with the body text rather than the headings: there is more of it in a document than anything else, and it sets the overall impression.
+035 Bringhurst is a Canadian poet and translator, and Hermann Zapf wished to see his “The Elements of Typographic Style” become the “typographer's bible”.
+036 Bringhurst builds his book around the idea that typography exists to serve the text, not to decorate it.
+037 Helvetica was created in 1957 by Max Miedinger and Eduard Hoffmann. At first the typeface was called Neue Haas Grotesk.
+038 Tim Berners-Lee, the inventor of the web, founded the W3C in 1994, and in 1997 the consortium launched the Web Accessibility Initiative.
+039 WCAG 1.0 came out in 1999, WCAG 2.0 in 2008, and in 2012 version 2.0 became the international standard ISO/IEC 40500.
+040 WCAG 2.2 was published in October 2023. Among the new items are a minimum target size of 24×24 CSS px and a requirement not to make people memorise passwords.
+041 The four WCAG principles are abbreviated as POUR: Perceivable, Operable, Understandable, Robust.
+042 The WCAG criterion about flashes exists because of real seizures: content must not flash more than 3 times per second.
+043 The 4.5:1 contrast threshold for level AA is designed for people with moderately reduced vision, roughly 20/40 on the Snellen scale.
+044 Google introduced Material Design at its I/O conference in June 2014. The metaphor was paper and ink with real depth and shadows.
+045 Google showed Material You, the third version of Material Design, in 2021 together with Android 12: interface colors adapt to the wallpaper.
+046 The minimum 48×48 dp touch target in Material is about 9 mm on screen, close to the size of an average fingertip pad.
+047 The Roboto typeface was drawn by Christian Robertson for Android 4.0 in 2011.
+048 Apple published the first Human Interface Guidelines as a book in 1987, for the Macintosh interface.
+049 Apple first created the San Francisco system font for the Apple Watch, and in 2015 it became the system font for iOS and macOS.
+050 “The Design of Everyday Things” was first published in 1988 as “The Psychology of Everyday Things”. The title was changed so the book would be found in the design section.
+051 A “Norman door” is a door where you can't tell whether to pull or push. Norman named it himself when he described such doors in his book.
+052 In “Emotional Design” (2004) Norman describes three levels at which we experience design: visceral, behavioral and reflective.
+053 Norman analysed the 1979 Three Mile Island nuclear accident and concluded that “human error” is often a design error.
+054 Steve Krug's “Don't Make Me Think” came out in 2000, and the third edition from 2014 is subtitled “Revisited”.
+055 Krug explains that people don't look for the best option, they take the first acceptable one. This is satisficing, a term coined by Nobel laureate Herbert Simon.
+056 In “Rocket Surgery Made Easy” (2009) Krug suggests running a usability test once a month with just three participants.
+057 Rob Fitzpatrick's “The Mom Test” teaches you to ask people about their past behavior rather than their opinion of your idea, because opinions politely lie.
+058 Norman notes that the QWERTY layout appeared in the 1870s and outlived its mechanical reasons, because changing the habit of millions of people is harder than changing a keyboard.
+059 Johannes Itten taught the preliminary course at the Bauhaus in 1919–1923 and began his classes with breathing exercises and gymnastics.
+060 Itten's book “The Art of Color” came out in 1961, and his 12-part color wheel is still taught in art schools.
+061 Itten believed every person has their own subjective colors and asked students to find their own palette instead of copying someone else's.
+062 Designer Jon Yablonski launched the Laws of UX website as a personal project, and in 2020 O'Reilly published it as a book.
+063 Hick's Law was formulated by psychologists William Hick and Ray Hyman in 1952 while measuring how quickly people react to light bulbs.
+064 Paul Fitts derived his law in 1954 while studying, for the US Air Force, how pilots hit the switches in a cockpit.
+065 George Miller's paper on the “magical number seven” came out in 1956. Later research by Nelson Cowan showed the real limit is closer to four items.
+066 Larry Tesler, author of the law of conservation of complexity, invented cut, copy and paste together with Tim Mott at Xerox PARC.
+067 Larry Tesler disliked modes in interfaces so much that his car's licence plate read NO MODES.
+068 The Doherty threshold appeared in 1982: Walter Doherty and Ahrvind Thadani of IBM showed that people's productivity rises sharply when the system responds faster than 400 ms.
+069 The peak-end rule came from Kahneman's 1993 experiment: people were more willing to repeat a longer immersion of a hand in cold water if the water got slightly warmer at the end.
+070 The von Restorff effect was described by German psychologist Hedwig von Restorff in 1933: an item that stands out is remembered better.
+071 Psychologist Bluma Zeigarnik noticed the Zeigarnik effect in a café: waiters remembered unpaid orders but immediately forgot the ones already paid.
+072 The goal-gradient effect: in a 2006 study, coffee cards with “10 stamps, 2 already filled” were completed faster than cards with “8 stamps, none filled”.
+073 The aesthetic-usability effect was discovered in 1995 at Hitachi: Masaaki Kurosu and Kaori Kashimura showed that better-looking ATM interfaces seem easier to use.
+074 Postel's Law comes not from design but from the TCP protocol specification Jon Postel wrote in 1980.
+075 Parkinson's Law started as an ironic essay by Cyril Northcote Parkinson in The Economist in 1955.
+076 The serial position effect was first described by Hermann Ebbinghaus in the 19th century while studying how lists of nonsense syllables are remembered.
+077 The Pareto principle is named after Vilfredo Pareto, who noticed that about 80% of the land in Italy belonged to roughly 20% of the population.
+078 The famous 2000 “jam” experiment: a stand with 24 kinds of jam drew more people, but people bought more often at the stand with 6 kinds.
+079 The concept of a mental model was introduced by Scottish psychologist Kenneth Craik in 1943: a person carries a “small-scale model” of the world in their head to predict events.
+080 The state of flow was described by psychologist Mihaly Csikszentmihalyi: it happens when the difficulty of a task exactly matches a person's skills.
+081 The paradox of the active user was described by John Carroll and Mary Beth Rosson in 1987: people don't read instructions and start doing things right away.
+082 The law of Prägnanz comes from Gestalt psychology of the 1920s: the brain tends to see the simplest and most stable form possible.
+083 The Interaction Design Foundation was founded by Dane Mads Soegaard in 2002 to make design education accessible and affordable.
+084 The term “interaction design” was proposed by Bill Moggridge and Bill Verplank in the mid-1980s.
+085 Bill Moggridge designed the GRiD Compass, one of the world's first laptops. It flew aboard NASA's space shuttles.
+086 In 1968 Douglas Engelbart gave “the mother of all demos”: in 90 minutes he showed the mouse, hypertext, collaborative editing and video calls.
+087 The 1973 Xerox Alto had windows, icons and a mouse. Steve Jobs saw it at Xerox PARC in 1979, and it inspired the Apple Lisa and the Macintosh.
+088 The Stanford d.school was founded in 2005 with David Kelley, co-founder of IDEO, and it popularised the 5 stages of design thinking.
+089 With iOS 7 (2013), Apple under Jony Ive abandoned skeuomorphism: leather, wood and green felt disappeared from the interface.
+090 Smashing Magazine was founded in 2006 in Germany by Vitaly Friedman and Sven Lennartz.
+091 Since 2012 Smashing has run its own SmashingConf conferences: the first took place in Freiburg, where the magazine was founded.
+092 In 2009 the Airbnb founders went to apartments in New York themselves and took professional photos for the listings. After that, revenue in the city doubled.
+093 Dropbox tested the idea before it had a finished product: a short 2008 video demo grew the waiting list from 5,000 to 75,000 people overnight.
+094 Slack grew out of Glitch, a failed online game: Stewart Butterfield's team saw that the best part of the project was its internal chat and switched to it.
+095 Instagram started as Burbn, an app with check-ins and lots of features. The founders removed almost everything, keeping photos, filters and comments.
+096 In 2009 Google tested 41 shades of blue for links. Designer Douglas Bowman left the company, saying that there decisions were made by data instead of designers.
+097 The first smartphone was the IBM Simon from 1994: a touchscreen, a calendar, email and even a stylus. About 50,000 units were sold.
+098 Twitter grew out of Odeo, a podcast platform wiped out when iTunes added podcasts in 2005: the team looked for a new direction and found status updates.
+099 Figma launched in 2016 after four years of development: Dylan Field and Evan Wallace wanted to make design in the browser collaborative, like Google Docs.
+100 In 2007 the iPhone came out without a physical keyboard, and many predicted failure. Multitouch is exactly what made it the standard for every smartphone.
+101 In NN/g's 2016 study (179 participants), on desktop 42% of people used the navigation on average, but on Slate, where the menu was hidden behind a “hamburger”, only 17% did, and it took them longer to find it.
+102 NN/g's 2018 eye-tracking showed that about 57% of viewing time goes to the first screen and 74% to the first two. People do scroll, but the most valuable content still belongs at the top.
+103 According to NN/g's 2017 eye-tracking, 80% of eye fixations land on the left half of the page. In a 2010 study the figure was 69%, so the left bias has only grown.
+104 NN/g's UX maturity model has six stages: Absent, Limited, Emergent, Structured, Integrated and User-Driven. Large companies, especially in finance and healthcare, often get stuck at the third.
+105 Jeff Sauro analysed almost 1,200 tasks from usability tests of websites and software: the average task completion rate is 78%.
+106 In its 2025 NPS “report card”, MeasuringU found that NPS and plain satisfaction correlate at about 0.83, and NPS doesn't always predict company growth better.
+107 Butterick recommends 45–90 characters per line, spaces included. A simpler rule: a line should fit two to three alphabets.
+108 In a 2011 Smashing article, Bonnie Tennant argued that body text on a website should be at least 16 px: at a normal distance from a monitor, that is about the same as 12 pt in a book held at arm's length.
+109 Google built Material 3 Expressive on 46 studies with more than 18,000 participants. In eye-tracking, people found key elements up to four times faster, for example the Send button in email.
+110 Apple showed Liquid Glass at WWDC 2025: a new “liquid glass” material across all platforms, and standard SwiftUI, UIKit and AppKit components get it automatically.
+111 According to the Design Council's 2026 report, the UK design economy generated £136.7 billion in gross value added in 2023, 40% more than in 2019, and employs 2.27 million people.
+112 The Design Council's Systemic Design Framework builds on the Double Diamond: it has four stages, Explore, Reframe, Create and Catalyse, plus four “invisible” activities such as leadership and connection building.
+113 Thumbnails of additional product photos are offered by 94% of desktop stores in Baymard's benchmark but only 34% of mobile ones, even though without them people often don't realise there are more photos.
+114 Baymard's benchmark (155+ sites) showed that 89% of stores don't respond to negative reviews, and up to 62% have a product page with “mediocre” usability or worse.
+115 The first rule of the W3C ARIA guide: “No ARIA is better than bad ARIA.” A role is a promise: if you call a div a button, you must also add a button's keyboard behavior.
+116 WCAG 3 is still a draft and, according to the W3C, will become a standard only in a few years. It won't replace WCAG 2, and the current draft has only one conformance level.
+117 If a link in text differs only by color, WCAG requires a contrast of at least 3:1 with the surrounding text. Otherwise a person with color vision deficiency simply won't see it.
+118 In the West, white is the color of a wedding dress, while in many Eastern countries it is the color of mourning. In China and India red means happiness and luck, while in the West it signals danger or urgency.
+119 Psychologist James Gibson coined the word “affordance” in 1977, and Norman brought it into design in 1988. He later admitted he had meant “perceived affordances”, and in 2008 introduced the term “signifier”.
+120 Occam's razor, which Laws of UX recommends for design, is named after the English friar William of Ockham, who lived roughly from 1287 to 1347. In Latin the principle is known as lex parsimoniae, “the law of parsimony”.

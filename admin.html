@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Дашборд">
 <link rel="stylesheet" href="tokens.css">
 <script src="theme.js"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Design Quiz — дашборд</title>
@@ -257,6 +259,9 @@ html, body { overflow-x: clip; }
 .site-foot .copy { margin: 0; font: 400 11px/1.2 var(--mono); color: var(--muted); }
 .site-foot .theme-toggle { width: 30px; height: 30px; align-self: center; }
 .site-foot .theme-toggle svg { width: 16px; height: 16px; }
+.site-foot .foot-ctrls { gap: 15px; }
+.site-foot .lang-toggle .flag-ua, .site-foot .lang-toggle .flag-gb { width: 18px; height: 18px; }
+.site-foot .lang-toggle svg.flag { width: 100%; height: 100%; }
 @media (max-width: 640px) { .site-foot .love { display: none; } .site-foot .meta { gap: 4px 10px; } }
 .ptable tr.prow { cursor: pointer; }
 .ptable tr.prow:hover td { background: var(--soft); }
@@ -718,7 +723,7 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
       <p class="love">Зроблено з любовʼю до дизайну <span class="heart" aria-hidden="true">♥</span></p>
       <p class="copy">© <span id="footYear">2026</span> Євген Олексюк. Усі права захищено</p>
     </div>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему"><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg></button>
+    <div class="foot-ctrls"><button class="theme-toggle lang-toggle" id="langToggle" type="button"></button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему"><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg></button></div>
   </footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="starGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E79263"/><stop offset="1" stop-color="#D22718"/></linearGradient></defs></svg>
@@ -828,14 +833,15 @@ function fmtDur(sec) {
 function fmtWhen(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return '—';
-  return d.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(LOC(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 function median(arr) {
   if (!arr.length) return null;
   const a = [...arr].sort((x, y) => x - y), m = Math.floor(a.length / 2);
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
-const fmtNum = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
+const LOC = () => (window.dqI18n ? dqI18n.locale() : 'uk-UA');
+const fmtNum = (n) => (Number.isInteger(n) ? String(n) : (LOC() === 'uk-UA' ? n.toFixed(1).replace('.', ',') : n.toFixed(1)));
 function plural(n, one, few, many) {
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return many;
@@ -888,7 +894,7 @@ async function loadGroup(silent) {
     data = await dqApi('adminGroup', { key, group: current });
     renderAll();
     $('sync').innerHTML = '';
-    $('sync').append(el('span', 'dot'), document.createTextNode(`оновлено о ${new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · автооновлення кожні 20 с`));
+    $('sync').append(el('span', 'dot'), document.createTextNode(`оновлено о ${new Date().toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })} · автооновлення кожні 20 с`));
   } catch (err) {
     if (/ключ/i.test((err && err.message) || '')) { $('logoutBtn').click(); return; }
     if (!silent) toast('Не вдалося оновити дані');
@@ -899,6 +905,11 @@ function startPolling() {
   pollTimer = setInterval(() => { if (!document.hidden && key) loadGroup(true); }, 20000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && key && data) loadGroup(true); });
+
+window.addEventListener('dq:lang', () => {
+  if (typeof data !== 'undefined' && data) renderAll();
+  const cur = document.querySelector('.tabs [aria-selected="true"]'); if (cur && key) setTab(cur.dataset.tab);
+});
 
 function renderAll() {
   renderTiles(); renderStrip(); renderPeople(); renderQuestions(); renderShare(); renderStatus(); renderTop();
@@ -1136,7 +1147,7 @@ function setSwitch(open, closesAt) {
   const tick = () => {
     const left = Math.round((end - Date.now()) / 1000);
     if (left <= 0) { clearInterval(cdTimer); cd.hidden = true; loadGroup(true); return; }
-    const at = end.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    const at = end.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' });
     cd.textContent = `закриється о ${at} · залишилось ${fmtDur(left)}`;
     cd.hidden = false;
   };
@@ -1392,7 +1403,7 @@ function renderStatus() {
   box.innerHTML = '';
   const st = el('span', 'st' + (data.open ? ' on' : '')); st.append(el('i'), document.createTextNode(data.open ? 'Квіз відкритий' : 'Квіз закритий'));
   box.appendChild(st);
-  if (data.open && data.closesAt) box.appendChild(el('span', 'eyebrow', `закриється о ${new Date(data.closesAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`));
+  if (data.open && data.closesAt) box.appendChild(el('span', 'eyebrow', `закриється о ${new Date(data.closesAt).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })}`));
   const go = el('button', 'linkbtn', data.open ? 'посилання й таймер' : 'відкрити квіз');
   go.type = 'button'; go.addEventListener('click', () => setTab('actions'));
   box.appendChild(go);
@@ -1401,7 +1412,8 @@ function renderStatus() {
 /* ── нові питання ── */
 let cands = null;
 let candsLoading = false;
-const LETTERS = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'];
+const LETTERS_UK = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'], LETTERS_EN = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const LETTERS = new Proxy([], { get: (t, i) => ((window.dqI18n && dqI18n.lang() === 'en') ? LETTERS_EN : LETTERS_UK)[i] });
 /* щотижневі партії питань з репозиторію (data/question-batches) — кожна імпортується один раз */
 async function importBatches() {
   try {
@@ -1423,7 +1435,7 @@ async function loadSubs() {
     subsPending = r.pending || 0;
     $('sendBtn').disabled = !subsPending;
     $('sendBtn').textContent = subsPending ? `Надіслати лист (${subsPending})` : 'Надіслати лист';
-    const last = r.lastSent ? new Date(r.lastSent).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' }) : null;
+    const last = r.lastSent ? new Date(r.lastSent).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }) : null;
     $('sendNote').textContent = (subsPending ? `чекають на лист: ${subsPending}` : 'усі підписані вже отримали лист') + (last ? ` · востаннє надіслано ${last}` : '');
   } catch (e) { $('subActive').textContent = '—'; }
 }
@@ -1650,13 +1662,13 @@ function renderNews() {
 let activity = null, actGran = 'week';
 const dayKey = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' });
 const addDays = (k, n) => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const shortDate = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+const shortDate = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
 function periodKey(k, g) {
   if (g === 'day') return k;
   if (g === 'month') return k.slice(0, 7);
   const d = new Date(k + 'T12:00:00Z'); const wd = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - wd); return d.toISOString().slice(0, 10);
 }
-const periodLabel = (p, g) => g === 'month' ? new Date(p + '-15T12:00:00Z').toLocaleDateString('uk-UA', { month: 'short', year: 'numeric' }) : (g === 'week' ? 'тиж. з ' + shortDate(p) : shortDate(p));
+const periodLabel = (p, g) => g === 'month' ? new Date(p + '-15T12:00:00Z').toLocaleDateString(LOC(), { month: 'short', year: 'numeric' }) : (g === 'week' ? 'тиж. з ' + shortDate(p) : shortDate(p));
 async function loadActivity() {
   try { activity = await dqApi('adminActivity', { key }); renderActivity(); }
   catch (err) { const m = (err && err.message) || 'Не вдалося завантажити'; $('activityBox').replaceChildren(el('p', 'act-note', m)); $('cohortBox').replaceChildren(el('p', 'act-note', m)); }
@@ -1760,9 +1772,9 @@ async function loadTraffic() {
   try {
     const r = await dqApi('adminTraffic', { key, range });
     if (r.range !== $('trafficRange').value) return;
-    set('trVisits', r.visits.toLocaleString('uk-UA')); set('trPeople', r.visitors.toLocaleString('uk-UA'));
-    set('trAvg', r.visitors ? (Math.round(r.visits / r.visitors * 10) / 10).toLocaleString('uk-UA') : '—');
-    set('trAllVisits', r.totalVisits.toLocaleString('uk-UA')); set('trAllPeople', r.totalVisitors.toLocaleString('uk-UA'));
+    set('trVisits', r.visits.toLocaleString(LOC())); set('trPeople', r.visitors.toLocaleString(LOC()));
+    set('trAvg', r.visitors ? (Math.round(r.visits / r.visitors * 10) / 10).toLocaleString(LOC()) : '—');
+    set('trAllVisits', r.totalVisits.toLocaleString(LOC())); set('trAllPeople', r.totalVisitors.toLocaleString(LOC()));
     set('trNote', r.resetAt ? `рахуємо від скидання ${fmtWhen(r.resetAt)}` : 'ще не скидали');
   } catch (err) { ['trVisits', 'trPeople', 'trAvg', 'trAllVisits', 'trAllPeople'].forEach((id) => set(id, '—')); set('trNote', (err && err.message) || 'Не вдалося завантажити'); }
 }
@@ -1776,7 +1788,7 @@ async function loadInterest() {
   try {
     const r = await dqApi('adminFactsInterest', { key });
     $('intClicks').textContent = r.clicks; $('intPeople').textContent = r.people;
-    $('intAvg').textContent = r.people ? (Math.round(r.clicks / r.people * 10) / 10).toLocaleString('uk-UA') : '—';
+    $('intAvg').textContent = r.people ? (Math.round(r.clicks / r.people * 10) / 10).toLocaleString(LOC()) : '—';
   } catch (err) { $('intClicks').textContent = '—'; }
 }
 async function loadNews() {
