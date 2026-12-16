@@ -246,9 +246,7 @@ const GROUP = new URLSearchParams(location.search).get('group') || 'general';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['sStart', 'sQuestion', 'sSending', 'sRetry', 'sDone', 'sClosed', 'sLoading'];
-const KEYS_UK = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'], KEYS_EN = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const isEn = () => !!(window.dqI18n && dqI18n.lang() === 'en');
-const KEYS = new Proxy([], { get: (t, i) => (isEn() ? KEYS_EN : KEYS_UK)[i] });
 
 let quiz = null;      // дані з сервера (без правильних відповідей)
 let state = null;     // { name, startedAt, idx, answers[], orders[][] }
@@ -332,7 +330,6 @@ function balWord(n) {
 }
 
 window.addEventListener('dq:lang', () => {
-  document.querySelectorAll('#qOpts .key').forEach((k, i) => { if (!/^\d+$/.test(k.textContent)) k.textContent = KEYS[i] || i + 1; });
   const sw = $('scoreWord'); if (sw && !$('sDone').hidden) sw.textContent = balWord(Number($('scoreNum').textContent) || 0);
 });
 
@@ -393,7 +390,7 @@ function renderQuestion() {
     b.setAttribute('role', 'listitem');
     const key = document.createElement('span');
     key.className = 'key';
-    key.textContent = KEYS[pos] || pos + 1;
+    key.textContent = pos + 1;   // номер = гаряча клавіша 1–N
     const label = document.createElement('span');
     label.textContent = q.options[orig];
     if (q.kind === 'glyph') {
@@ -431,8 +428,9 @@ function pick(orig, btn) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if ($('sQuestion').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
-  const n = parseInt(e.key, 10);
+  if ($('sQuestion').hidden || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');   // цифри зверху й на цифровому блоці, за будь-якої розкладки
+  const n = m ? Number(m[1]) : parseInt(e.key, 10);
   const opts = $('qOpts').children;
   if (n >= 1 && n <= opts.length) opts[n - 1].click();
 });
