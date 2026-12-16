@@ -75,11 +75,8 @@ a.btn { text-decoration: none; }
 @media (hover: none) and (pointer: coarse) { .start-keys { display: none; } } /* на телефоні клавіатури немає */
 .err { font: 500 14px/1.4 var(--body); color: var(--red-11); min-height: 1.4em; }
 
-.progress { display: flex; align-items: center; gap: 3px; height: 10px; margin-top: 14px; }
-.progress i { flex: 1 1 0; min-width: 0; height: 6px; border-radius: 3px; background: var(--line); transition: background-color .3s ease, height .3s ease; }
-.progress i.done { background: var(--accent); }
-.progress i.now { height: 10px; background: var(--accent); }
-@media (max-width: 520px) { .progress { gap: 2px; } .progress i { height: 5px; } .progress i.now { height: 9px; } }
+.progress { height: 6px; margin-top: 14px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent-grad) border-box; transition: width .35s ease; }
 .q-screen { justify-content: flex-start; padding-top: clamp(28px, 8vh, 80px); }
 .q-num { font: 600 13px/1 var(--mono); color: var(--muted); }
 .q-text { margin: 0; font: 800 clamp(26px, 4.4vw, 46px)/1.08 var(--display); letter-spacing: -0.03em; text-wrap: balance; max-width: 22ch; }
@@ -338,11 +335,11 @@ window.addEventListener('dq:lang', () => {
   const sw = $('scoreWord'); if (sw && !$('sDone').hidden) sw.textContent = balWord(Number($('scoreNum').textContent) || 0);
 });
 
-/* прогрес: по сегменту на питання — пройдені й поточне залиті акцентом, поточне вище */
+/* прогрес: суцільна смужка, заповнена на частку пройдених питань */
 function setProgress(idx) {
   const bar = $('progress'), n = quiz.total;
-  if (bar.children.length !== n) bar.replaceChildren(...Array.from({ length: n }, () => document.createElement('i')));
-  [...bar.children].forEach((seg, i) => { seg.className = i < idx ? 'done' : i === idx ? 'now' : ''; });
+  if (!bar.firstElementChild) bar.appendChild(document.createElement('i'));
+  bar.firstElementChild.style.width = `${(Math.min(idx, n) / n) * 100}%`;
   bar.setAttribute('aria-valuemax', n); bar.setAttribute('aria-valuenow', Math.min(idx, n));
 }
 
