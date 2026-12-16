@@ -35,6 +35,7 @@ const UI_EXACT = {
   'як до тебе звертатись?': 'what should we call you?',
   'Імʼя': 'Name',
   'Почати квіз': 'Start the quiz',
+  'Обирай відповіді на клавіатурі: цифри 1, 2, 3…': 'Use your keyboard to pick an answer: press 1, 2, 3…',
   'можна натискати 1–': 'you can press 1–',
   'на клавіатурі': 'on the keyboard',
   'Рахуємо.': 'Counting.',

@@ -71,6 +71,8 @@ a.btn { text-decoration: none; }
 .field input:focus-visible { outline: none; }
 .arrow { font-family: var(--mono); font-weight: 400; }
 .hint { font: 400 13px/1.4 var(--mono); color: var(--muted); }
+.start-keys { margin: 28px 0 0; }
+@media (hover: none) and (pointer: coarse) { .start-keys { display: none; } } /* на телефоні клавіатури немає */
 .err { font: 500 14px/1.4 var(--body); color: var(--red-11); min-height: 1.4em; }
 
 .progress { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 14px; }
@@ -174,6 +176,7 @@ a.btn { text-decoration: none; }
       <button class="btn" id="startBtn" type="submit" disabled>Почати квіз <span class="arrow">→</span></button>
     </form>
     <div class="err" id="startErr" role="alert"></div>
+    <p class="hint start-keys">Обирай відповіді на клавіатурі: цифри 1, 2, 3…</p>
   </main>
 
   <main class="screen q-screen" id="sQuestion" hidden>
