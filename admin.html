@@ -35,7 +35,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--
 button, input, select { font: inherit; color: inherit; }
 
 .wrap { max-width: 1240px; margin: 0 auto; padding-block: 0; min-height: 100dvh; display: flex; flex-direction: column; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; background: var(--hdr-bg); box-shadow: 0 0 0 100vmax var(--hdr-bg); clip-path: inset(0 -100vmax 0); transition: background-color .25s ease, box-shadow .25s ease; }
+.topbar { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: max(16px, env(safe-area-inset-top, 0px)) 16px; margin-bottom: 20px; }
+.topbar::before { content: ""; position: absolute; top: 0; bottom: 0; left: -100vmax; right: -100vmax; z-index: -1; background: var(--hdr-bg); transition: background-color .25s ease; pointer-events: none; } /* фон на всю ширину без clip-path, щоб меню профілю не обрізалось */
 :root { --hdr-bg: var(--bg); --hdr-bg-scrolled: var(--sand-3); }
 @media (prefers-color-scheme: dark) { :root:not(.day) { --hdr-bg-scrolled: var(--sand-2); } }
 :root.night { --hdr-bg-scrolled: var(--sand-2); }
@@ -479,6 +480,28 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 .empty b { display: block; color: var(--fg); font: 800 20px/1.2 var(--display); letter-spacing: -0.02em; margin-bottom: 6px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--invert-fg); padding: 11px 18px; border-radius: 999px; font-weight: 500; z-index: 20; }
 @media (prefers-reduced-motion: reduce) { .switch, .switch i { transition: none; } .strip-dot:hover { transform: none; } }
+
+/* профіль у шапці: аватар, імʼя, шеврон → меню ролей і вихід */
+.user { position: relative; text-transform: none; }
+.user-btn { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg); font: 600 14px/1 var(--body); cursor: pointer; }
+.user-btn:hover { border-color: var(--muted); }
+.user-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.user-btn .avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: block; }
+.user-btn .chev { color: var(--muted); transition: transform .2s ease; }
+.user-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.user-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 240px; padding: 6px; display: grid; gap: 2px; background: var(--sand-1); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.user-menu[hidden] { display: none; }
+.user-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--fg); font: 500 14px/1.2 var(--body); text-align: left; cursor: pointer; }
+.user-menu button:hover, .user-menu button:focus-visible { background: var(--sand-3); outline: none; }
+.user-menu button[aria-checked="true"] { color: var(--accent-text); font-weight: 600; }
+.user-menu button[aria-checked="true"]::after { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+.user-menu .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+@media (prefers-color-scheme: dark) { :root:not(.day) .user-menu { background: var(--sand-2); } }
+:root.night .user-menu { background: var(--sand-2); }
+@media (max-width: 520px) { .user-btn .user-name { display: none; } .user-btn { padding-right: 6px; gap: 4px; } }
+/* вигляд студента: справжня сторінка квізу у фреймі, без впливу на статистику */
+#studentView { margin-bottom: 40px; }
+#studentView iframe { display: block; width: 100%; height: calc(100dvh - var(--topbar-h, 64px) - 100px); min-height: 480px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
 </style>
 </head>
 <body>
@@ -488,7 +511,19 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     <div class="top-title">Дашборд</div>
     <nav class="toplinks" id="topLinks" hidden>
       <button class="install" type="button" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button>
-      <button class="linkbtn" id="logoutBtn" type="button">вийти</button>
+      <div class="user" id="userWrap">
+        <button class="user-btn" id="userBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu" aria-label="Меню профілю">
+          <img class="avatar" src="brand/avatar.webp" width="28" height="28" alt="">
+          <span class="user-name">Євген</span>
+          <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu" hidden>
+          <button type="button" role="menuitemradio" aria-checked="false" data-role="student">Переключитись на студента</button>
+          <button type="button" role="menuitemradio" aria-checked="true" data-role="mentor">Переключитись на ментора</button>
+          <div class="sep" role="separator"></div>
+          <button type="button" role="menuitem" id="logoutBtn">Вийти</button>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -716,6 +751,10 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
     </div>
     </div>
   </section>
+  <section id="studentView" hidden aria-label="Вигляд студента">
+    <iframe id="studentFrame" title="Вигляд студента"></iframe>
+  </section>
+
   <footer class="site-foot">
     <img class="hero" src="brand/hero.webp" width="229" height="254" alt="" loading="lazy" decoding="async">
     <div class="meta">
@@ -865,6 +904,7 @@ async function login(k) {
     overview = await dqApi('adminOverview', { key: k });
     key = k; ls.set(KEY_STORE, k);
     $('gate').hidden = true; $('main').hidden = false; $('topLinks').hidden = false;
+    let r0 = 'mentor'; try { r0 = localStorage.getItem(ROLE_KEY) || 'mentor'; } catch (e) {} setRole(r0);
 
     await loadGroup();
     startPolling();
@@ -881,7 +921,36 @@ async function login(k) {
   } finally { $('gateBtn').disabled = false; $('loading').hidden = true; }
 }
 $('gateForm').addEventListener('submit', (e) => { e.preventDefault(); const k = $('keyInput').value.trim(); if (k) login(k); });
+
+/* ── профіль: ролі ментор/студент і вихід ── */
+const ROLE_KEY = 'dq:admin-role';
+function setRole(role) {
+  const student = role === 'student';
+  try { localStorage.setItem(ROLE_KEY, student ? 'student' : 'mentor'); } catch (e) {}
+  document.querySelectorAll('#userMenu [data-role]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.role === (student ? 'student' : 'mentor'))));
+  if (!key) return;
+  $('main').hidden = student; $('studentView').hidden = !student;
+  const f = $('studentFrame');
+  if (student) { if (!f.getAttribute('src')) f.src = './?group=preview&preview=1'; }
+  else { f.removeAttribute('src'); }
+  window.scrollTo(0, 0);
+}
+function openUserMenu(open) {
+  $('userMenu').hidden = !open; $('userBtn').setAttribute('aria-expanded', String(open));
+  if (open) { const c = $('userMenu').querySelector('[aria-checked="true"]') || $('userMenu').querySelector('button'); c && c.focus(); }
+}
+$('userBtn').addEventListener('click', () => openUserMenu($('userMenu').hidden));
+document.addEventListener('click', (e) => { if (!$('userWrap').contains(e.target)) openUserMenu(false); });
+$('userMenu').addEventListener('keydown', (e) => {
+  const items = [...$('userMenu').querySelectorAll('button')]; const i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { openUserMenu(false); $('userBtn').focus(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+});
+document.querySelectorAll('#userMenu [data-role]').forEach((b) => b.addEventListener('click', () => { openUserMenu(false); setRole(b.dataset.role); }));
+
 $('logoutBtn').addEventListener('click', () => {
+  openUserMenu(false); $('studentView').hidden = true; $('studentFrame').removeAttribute('src'); try { localStorage.removeItem(ROLE_KEY); } catch (e) {}
   ls.del(KEY_STORE); key = ''; keyData = null; cands = null; facts = null; favs = null; pubs = null; news = null; clearInterval(pollTimer);
   $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false; $('keyInput').value = '';
 });

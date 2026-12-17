@@ -275,6 +275,12 @@ const UI_EXACT = {
   'Опубліковано для студентів': 'Published for students',
   'Знято з публікації': 'Unpublished',
   'Кнопка мови': 'Language',
+  'Меню профілю': 'Profile menu',
+  'Євген': 'Yevgen',
+  'Переключитись на студента': 'Switch to student',
+  'Переключитись на ментора': 'Switch to mentor',
+  'Вийти': 'Log out',
+  'Вигляд студента': 'Student view',
   // теми й джерела фактів
   'Історія': 'History', 'Доступність': 'Accessibility', 'Кейси й стартапи': 'Cases & startups', 'Книжки': 'Books',
   'Колір': 'Color', 'Метрики': 'Metrics', 'Платформи': 'Platforms', 'Процес': 'Process', 'Психологія': 'Psychology',
