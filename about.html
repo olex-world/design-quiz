@@ -97,11 +97,13 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 .about .photo figcaption { margin-top: 10px; font: 500 12px/1.4 var(--mono); color: var(--muted); }
 .links { margin-top: 40px; }
 .links h2 { margin: 0 0 14px; font: 800 clamp(22px, 3vw, 28px)/1.15 var(--display); letter-spacing: -0.02em; }
-.links ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.links ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); grid-auto-rows: 1fr; gap: 12px; } /* усі картки однакової висоти */
+.links li { display: flex; }
+.links li > a { flex: 1; }
 .links a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--fg); text-decoration: none; transition: border-color .15s ease, background-color .15s ease; }
 .links a:hover { border-color: var(--accent); background: var(--accent-soft); }
-.links .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--fg); color: var(--bg); }
-.links .ico svg { width: 20px; height: 20px; }
+.links .ico { width: 36px; height: 36px; display: block; flex: none; }
+.links .ico svg { width: 36px; height: 36px; display: block; }
 .links b { display: block; font: 700 16px/1.2 var(--body); }
 .links small { display: block; margin-top: 3px; font: 400 13px/1.3 var(--body); color: var(--muted); }
 .links .go { color: var(--muted); font: 600 18px/1 var(--body); }
@@ -117,8 +119,8 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
   <main>
     <section class="about">
       <div class="text">
-        <h1 class="hero">Привіт, я Євген</h1>
-        <p>Senior UX Designer із понад 10 роками досвіду у фрилансі, продуктових і аутсорс-командах: e-commerce, фінтех, освіта, медицина.</p>
+        <h1 class="hero">Привіт,<br>мене звати Євген</h1>
+        <p>Senior UX Designer, у дизайні з 2013 року. Працював у фрилансі, продуктових і аутсорс-командах: e-commerce, фінтех, освіта, медицина.</p>
         <p>Курую курси з UX-дизайну, веду стрім у XD Community і менторю дизайнерів — допомагаю з кар'єрою, портфоліо та підготовкою до співбесід.</p>
         <p>Пишу про UX на Medium і UXPUB та веду телеграм-канал DESIGNERD. Цей квіз я зробив для своїх студентів, щоб перевіряти знання без стресу і трохи почілити.</p>
       </div>
@@ -129,10 +131,10 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
     <section class="links" aria-labelledby="linksTitle">
       <h2 id="linksTitle">Де мене знайти</h2>
       <ul>
-      <li><a href="https://medium.com/@olex_world" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="7" cy="12" rx="5.5" ry="5.8"/><ellipse cx="16.2" cy="12" rx="2.7" ry="5.4"/><ellipse cx="21.2" cy="12" rx="1" ry="4.8"/></svg></span><span><b>Medium</b><small>Статті про UX англійською</small></span><span class="go" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://ux.pub/olex_world" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span><span><b>UXPUB</b><small>Статті про UX українською</small></span><span class="go" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://t.me/dsgnerd" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.4-1.6zM9 14.1l9.3-5.9c.5-.3.9-.1.5.2l-7.9 7.1-.3 3.3z"/></svg></span><span><b>DESIGNERD</b><small>Телеграм-канал про дизайн</small></span><span class="go" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://www.linkedin.com/in/olexworld/" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg></span><span><b>LinkedIn</b><small>Досвід і контакти</small></span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://medium.com/@olex_world" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#000"/><ellipse cx="12.6" cy="18" rx="6" ry="6.3" fill="#fff"/><ellipse cx="22.4" cy="18" rx="3" ry="5.9" fill="#fff"/><ellipse cx="27.8" cy="18" rx="1.1" ry="5.3" fill="#fff"/></svg></span><span><b>Medium</b><small>Статті про UX англійською</small></span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://ux.pub/olex_world" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#1434AB"/><text x="18" y="23.2" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="14" letter-spacing="-0.5" fill="#fff">UX</text></svg></span><span><b>UXPUB</b><small>Статті про UX українською</small></span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://t.me/dsgnerd" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="tgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2AABEE"/><stop offset="1" stop-color="#229ED9"/></linearGradient></defs><circle cx="18" cy="18" r="18" fill="url(#tgG)"/><path fill="#fff" d="M8.1 17.6c5.2-2.3 8.7-3.8 10.4-4.5 5-2.1 6-2.4 6.7-2.4.1 0 .5 0 .7.2.2.1.2.3.3.5v.6c-.3 2.9-1.4 9.8-2 13-.2 1.4-.7 1.8-1.1 1.9-1 .1-1.7-.6-2.6-1.2-1.4-1-2.3-1.5-3.7-2.4-1.6-1.1-.6-1.7.4-2.7.2-.3 4.4-4 4.4-4.4 0-.1 0-.2-.1-.3s-.2 0-.3 0c-.1 0-2.4 1.5-6.7 4.5-.6.4-1.2.6-1.7.6-.6 0-1.6-.3-2.4-.6-1-.3-1.7-.5-1.7-1.1.1-.3.5-.6 1.3-.9z"/></svg></span><span><b>DESIGNERD</b><small>Телеграм-канал про дизайн</small></span><span class="go" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://www.linkedin.com/in/olexworld/" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#0A66C2"/><path fill="#fff" d="M10.6 8.6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM8.6 14.8h4v12.6h-4zM15.2 14.8H19v1.7h.1c.5-1 1.8-2.1 3.8-2.1 4 0 4.8 2.6 4.8 6.1v6.9h-4v-6.1c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2v6.2h-4z"/></svg></span><span><b>LinkedIn</b><small>Досвід і контакти</small></span><span class="go" aria-hidden="true">↗</span></a></li>
       </ul>
     </section>
   </main>
