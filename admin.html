@@ -500,8 +500,8 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 :root.night .user-menu { background: var(--sand-2); }
 @media (max-width: 520px) { .user-btn .user-name { display: none; } .user-btn { padding-right: 6px; gap: 4px; } }
 /* вигляд студента: справжня сторінка квізу у фреймі, без впливу на статистику */
-#studentView { margin-bottom: 40px; }
-#studentView iframe { display: block; width: 100%; height: calc(100dvh - var(--topbar-h, 64px) - 100px); min-height: 480px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+#studentView { margin: -20px calc(50% - 50vw) 0; } /* на всю ширину й висоту робочої області, без рамки */
+#studentView iframe { display: block; width: 100%; height: var(--sv-h, calc(100dvh - 110px)); border: 0; background: var(--bg); }
 </style>
 </head>
 <body>
@@ -933,8 +933,13 @@ function setRole(role) {
   const f = $('studentFrame');
   if (student) { if (!f.getAttribute('src')) f.src = './?group=preview&preview=1'; }
   else { f.removeAttribute('src'); }
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); fitStudentView();
 }
+function fitStudentView() {
+  const tb = document.querySelector('.topbar'), ft = document.querySelector('.site-foot');
+  document.documentElement.style.setProperty('--sv-h', Math.max(320, window.innerHeight - tb.offsetHeight - (ft ? ft.offsetHeight : 0)) + 'px');
+}
+window.addEventListener('resize', fitStudentView);
 function openUserMenu(open) {
   $('userMenu').hidden = !open; $('userBtn').setAttribute('aria-expanded', String(open));
   if (open) { const c = $('userMenu').querySelector('[aria-checked="true"]') || $('userMenu').querySelector('button'); c && c.focus(); }
