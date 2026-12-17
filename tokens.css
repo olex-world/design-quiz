@@ -77,3 +77,13 @@
 @media (max-width: 520px) { .foot-ctrls { gap: 18px; } .lang-toggle .flag-ua, .lang-toggle .flag-gb { width: 20px; height: 20px; } }
 @media (prefers-color-scheme: dark) { :root:not(.day) .lang-toggle .flag-ua::after, :root:not(.day) .lang-toggle .flag-gb::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); } }
 :root.night .lang-toggle .flag-ua::after, :root.night .lang-toggle .flag-gb::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+
+/* меню сайту на сторінках студента: Квіз · Фан Фактс · Про мене */
+.site-nav { display: flex; align-items: center; gap: 4px; text-transform: none; }
+.site-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; color: var(--muted); font: 600 15px/1 var(--body, inherit); text-decoration: none; white-space: nowrap; transition: background-color .15s ease, color .15s ease; }
+.site-nav a:hover { color: var(--fg); background: var(--sand-3); }
+.site-nav a[aria-current="page"] { color: var(--orange-12); background: var(--accent-soft); }
+.site-nav a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
+.site-nav .lock { flex: none; opacity: .8; }
+@media (max-width: 520px) { .topbar .brand-logo { height: 10px; } .site-nav { gap: 0; margin-right: -7px; } .site-nav a { min-height: 36px; padding: 0 7px; font-size: 13.5px; gap: 3px; } .site-nav .lock { width: 11px; height: 11px; } }
+@media (max-width: 370px) { .topbar .brand-logo { height: 9px; } .site-nav a { padding: 0 5px; font-size: 12.5px; } }
