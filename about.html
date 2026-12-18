@@ -93,6 +93,9 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 .about .text p { margin: 0 0 16px; font: 400 18px/1.6 var(--body); max-width: 56ch; }
 .about .text p:first-of-type { font-size: 21px; font-weight: 500; color: var(--fg); }
 .about .photo { margin: 0; position: relative; }
+.about .photo img { opacity: 0; transition: opacity .35s ease; }
+.about .photo img.is-loaded { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .about .photo img { transition: none; } }
 .about .photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px; background: var(--soft); }
 .about .photo figcaption { margin-top: 10px; font: 500 12px/1.4 var(--mono); color: var(--muted); }
 .links { margin-top: 40px; }
@@ -125,7 +128,27 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
         <p>Пишу про UX на Medium і UXPUB та веду телеграм-канал DESIGNERD. Цей квіз я зробив для своїх студентів, щоб перевіряти знання без стресу і трохи почілити.</p>
       </div>
       <figure class="photo">
-        <img id="aboutPhoto" src="brand/about-1.webp" width="694" height="694" alt="Євген у червоно-чорній картатій сорочці">
+        <img id="aboutPhoto" width="694" height="694" alt="" decoding="async">
+        <script>
+        /* фото обираємо одразу, до першого малювання — щоб не мигало одне фото перед іншим */
+        {
+          const PHOTOS = [
+            ['brand/about-1.webp', 'Євген у червоно-чорній картатій сорочці'],
+            ['brand/about-2.webp', 'Євген у чорних окулярах визирає крізь білий аркуш паперу'],
+            ['brand/about-3.webp', 'Євген з мікрофоном виступає перед повним залом'],
+            ['brand/about-4.webp', 'Євген поправляє окуляри, студійний портрет'],
+            ['brand/about-5.webp', 'Євген працює за ноутбуком у кавʼярні'],
+            ['brand/about-6.webp', 'Євген у студії під час зйомок курсу']
+          ];
+          const img = document.getElementById('aboutPhoto');
+          const [src, alt] = PHOTOS[Math.floor(Math.random() * PHOTOS.length)];
+          img.alt = alt;
+          img.onload = () => img.classList.add('is-loaded');
+          img.src = src;
+          if (img.complete) img.classList.add('is-loaded');
+        }
+        </script>
+        <noscript><style>#aboutPhoto{display:none}</style><img src="brand/about-1.webp" width="694" height="694" alt="Євген у червоно-чорній картатій сорочці"></noscript>
       </figure>
     </section>
     <section class="links" aria-labelledby="linksTitle">
@@ -173,22 +196,6 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
   sync();
 })();
-</script>
-<script>
-/* на кожне відкриття сторінки — одне з шести фото навмання */
-{
-  const PHOTOS = [
-    ['brand/about-1.webp', 'Євген у червоно-чорній картатій сорочці'],
-    ['brand/about-2.webp', 'Євген у чорних окулярах визирає крізь білий аркуш паперу'],
-    ['brand/about-3.webp', 'Євген з мікрофоном виступає перед повним залом'],
-    ['brand/about-4.webp', 'Євген поправляє окуляри, студійний портрет'],
-    ['brand/about-5.webp', 'Євген працює за ноутбуком у кавʼярні'],
-    ['brand/about-6.webp', 'Євген у студії під час зйомок курсу']
-  ];
-  const img = document.getElementById('aboutPhoto');
-  const [src, alt] = PHOTOS[Math.floor(Math.random() * PHOTOS.length)];
-  if (img) { img.src = src; img.alt = alt; }
-}
 </script>
 </body>
 </html>

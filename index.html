@@ -310,8 +310,13 @@ function openSoon(kind) {
 }
 /* «Про мене» поки закрита; Фан Фактс — поки DQ_FACTS_OPEN не увімкнено */
 if (!window.DQ_FACTS_OPEN) { $('factsLink').classList.add('is-locked'); $('factsLink').insertAdjacentHTML('beforeend', '<svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'); }
-$('aboutLink').addEventListener('click', (e) => { e.preventDefault(); openSoon('about'); });
-if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openSoon('about'), 300); }
+if (window.DQ_PREVIEW) {
+  /* перегляд з дашборда (режим «студент»): «Про мене» вже відкрита */
+  const a = $('aboutLink'); a.href = 'about.html'; a.classList.remove('is-locked'); a.querySelector('.lock')?.remove();
+} else {
+  $('aboutLink').addEventListener('click', (e) => { e.preventDefault(); openSoon('about'); });
+}
+if (location.hash === '#about' && !window.DQ_PREVIEW) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openSoon('about'), 300); }
 function closeSoon() { $('soonModal').hidden = true; if (soonReturn && soonReturn.focus) soonReturn.focus(); }
 document.querySelectorAll('[data-facts]').forEach((a) => a.addEventListener('click', (e) => {
   dqApi('factsClick', { device: DEVICE, where: a.id === 'factsLink' ? 'topbar' : 'done' }).catch(() => {});

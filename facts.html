@@ -112,6 +112,10 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script>
+/* перегляд з дашборда: «Про мене» відкрита */
+if (window.DQ_PREVIEW) document.querySelectorAll('.site-nav a[href="./#about"]').forEach((a) => { a.href = 'about.html'; a.classList.remove('is-locked'); const l = a.querySelector('.lock'); if (l) l.remove(); });
+</script>
+<script>
 const SOURCE_SITES = {
   'NN/g': ['nngroup.com'], 'Baymard': ['baymard.com'], 'MeasuringU': ['measuringu.com'],
   'Design Council': ['designcouncil.org.uk'], 'Butterick': ['practicaltypography.com'],
