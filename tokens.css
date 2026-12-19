@@ -86,7 +86,7 @@
 .site-nav a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
 .site-nav .lock { flex: none; opacity: .8; }
 @media (max-width: 520px) { .topbar .brand-logo { height: 10px; } .site-nav { gap: 0; margin-right: -7px; } .site-nav a { min-height: 36px; padding: 0 7px; font-size: 13.5px; gap: 3px; } .site-nav .lock { width: 11px; height: 11px; } }
-@media (max-width: 370px) { .topbar .brand-logo { height: 9px; } .site-nav a { padding: 0 5px; font-size: 12.5px; } }
+@media (max-width: 370px) { .topbar { gap: 8px; } .topbar .brand-logo { height: 9px; } .site-nav { margin-right: -4px; } .site-nav a { padding: 0 4px; font-size: 12px; gap: 2px; } .site-nav .lock { width: 10px; height: 10px; } }
 
 /* банер згоди на аналітику (Google Analytics) — стиль як у попапів */
 .consent { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 80; width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 16px 18px; background: var(--sand-1); color: var(--fg); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }

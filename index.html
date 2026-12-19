@@ -244,7 +244,7 @@ a.btn { text-decoration: none; }
 <script src="analytics.js"></script>
 <script src="install.js"></script>
 <script>
-const GROUP = new URLSearchParams(location.search).get('group') || 'general';
+const GROUP = window.DQ_PREVIEW ? 'preview' : (new URLSearchParams(location.search).get('group') || 'general'); /* пісочниця з дашборда завжди пише в окрему групу */
 
 const $ = (id) => document.getElementById(id);
 const screens = ['sStart', 'sQuestion', 'sSending', 'sRetry', 'sDone', 'sClosed', 'sLoading'];

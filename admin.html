@@ -1062,7 +1062,7 @@ function collapse(kind, rows, limit, moreId) {
   const b = el('button', 'linkbtn more-btn'); b.type = 'button';
   b.setAttribute('aria-expanded', String(expanded[kind]));
   if (expanded[kind]) b.textContent = 'Згорнути';
-  else b.append(document.createTextNode('Показати всіх'), el('span', 'c', String(n)));
+  else b.append(document.createTextNode(kind === 'q' ? 'Показати всі' : 'Показати всіх'), el('span', 'c', String(n)));
   b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : kind === 'rank' ? foldRank() : foldQs(); });
   more.appendChild(b); more.hidden = false;
 }

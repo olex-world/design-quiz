@@ -145,6 +145,7 @@ const UI_EXACT = {
   'Акаунт': 'Account',
   'Роль': 'Role',
   'Показати всіх': 'Show all',
+  'Показати всі': 'Show all',
   'Згорнути': 'Collapse',
   '· автооновлення кожні 20 с': '· auto-refresh every 20 s',
   'Статистика': 'Stats',
