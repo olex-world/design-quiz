@@ -147,10 +147,12 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 /* ── факти ── */
 .fav-filter { margin: 0; align-items: center; }
 #panel-new .nq-filter { flex: 1 1 100%; gap: 8px; }
-#panel-new .fav-filter { gap: 8px; margin-left: auto; }
+#panel-new .fav-filter { gap: 8px; margin: 0 0 0 auto; }
+@media (max-width: 600px) { #panel-new .nq-filter select { flex: 1 1 140px; width: auto; } #panel-new .fav-filter { margin-left: 0; } }
 #favFilter { margin: 0; }
-#draftF .fav-filter .chip, #panel-new .nq-filter select { height: 40px; }
-#draftF .fav-filter .chip { display: inline-flex; align-items: center; }
+#panel-new .fav-filter .chip, #panel-new .nq-filter select { height: 40px; }
+#panel-new .fav-filter .chip { display: inline-flex; align-items: center; }
+#panel-new .nq-filter select { width: 176px; }
 /* та сама сітка, що й у карток фактів: блоки стають рівно над колонками карток */
 .facts-top > .panel { padding: 18px 20px; }
 .facts-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -776,7 +778,13 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
         <div class="nq-filter">
           <select id="nqTopic" aria-label="Фільтр за темою"><option value="">усі теми</option></select>
           <select id="nqSource" aria-label="Фільтр за джерелом"><option value="">усі джерела</option></select>
-          <select id="nqLevel" aria-label="Фільтр за рівнем"><option value="">усі рівні</option><option value="switcher">Switcher</option><option value="junior">Junior</option><option value="middle">Middle</option><option value="senior">Senior</option></select>
+          <div class="pfilter fav-filter" id="nqLevel" role="group" aria-label="Фільтр за рівнем">
+            <button type="button" class="chip" data-lv="" aria-pressed="true">усі<span class="c"></span></button>
+            <button type="button" class="chip" data-lv="switcher" aria-pressed="false">Switcher<span class="c"></span></button>
+            <button type="button" class="chip" data-lv="junior" aria-pressed="false">Junior<span class="c"></span></button>
+            <button type="button" class="chip" data-lv="middle" aria-pressed="false">Middle<span class="c"></span></button>
+            <button type="button" class="chip" data-lv="senior" aria-pressed="false">Senior<span class="c"></span></button>
+          </div>
         </div>
       </div>
       <div id="nqBox"><div class="empty"><b>Завантажуємо</b>Ще мить.</div></div>
@@ -1383,7 +1391,7 @@ let keyData = null;
   }, { passive: true });
 })();
 /* драфти: перемикач «Питання / Факти» */
-let draftMode = 'q';
+let draftMode = 'q', nqLevel = '';
 try { draftMode = localStorage.getItem('dq:draft') === 'f' ? 'f' : 'q'; } catch (e) {}
 function setDraft(m) {
   draftMode = m === 'f' ? 'f' : 'q';
@@ -1658,12 +1666,16 @@ function renderCands() {
   $('draftQN').textContent = cands.length || '';
   fillFilter($('nqTopic'), cands.map((c) => c.topic));
   fillFilter($('nqSource'), cands.map((c) => c.source));
-  const t = $('nqTopic').value, so = $('nqSource').value, lv = $('nqLevel').value;
+  const t = $('nqTopic').value, so = $('nqSource').value, lv = nqLevel;
+  document.querySelectorAll('#nqLevel [data-lv]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.lv === lv));
+    b.querySelector('.c').textContent = cands.filter((c) => (!t || c.topic === t) && (!so || c.source === so) && (!b.dataset.lv || c.level === b.dataset.lv)).length;
+  });
   const list = cands.filter((c) => (!t || c.topic === t) && (!so || c.source === so) && (!lv || c.level === lv));
   box.innerHTML = '';
   if (!list.length) {
     const d = el('div', 'empty');
-    d.append(el('b', null, cands.length ? 'За цим фільтром нічого' : 'Нових питань немає'), document.createTextNode(cands.length ? 'Зміни тему чи джерело.' : 'Усі запропоновані питання вже розібрано.'));
+    d.append(el('b', null, cands.length ? 'За цим фільтром нічого' : 'Нових питань немає'), document.createTextNode(cands.length ? 'Зміни тему, джерело чи рівень.' : 'Усі запропоновані питання вже розібрано.'));
     box.appendChild(d); return;
   }
   const grid = el('div', 'nq-grid');
@@ -1797,7 +1809,7 @@ $('edSave').addEventListener('click', async () => {
 });
 $('nqTopic').addEventListener('change', renderCands);
 $('nqSource').addEventListener('change', renderCands);
-$('nqLevel').addEventListener('change', renderCands);
+document.querySelectorAll('#nqLevel [data-lv]').forEach((b) => b.addEventListener('click', () => { nqLevel = b.dataset.lv; if (cands) renderCands(); }));
 
 /* ── джерела: логотипи ── */
 const SOURCE_SITES = {

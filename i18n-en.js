@@ -276,6 +276,7 @@ const UI_EXACT = {
   'За цим фільтром нічого': 'Nothing matches this filter',
   'Нових питань немає': 'No new questions',
   'Зміни тему чи джерело.': 'Change the topic or source.',
+  'Зміни тему, джерело чи рівень.': 'Change the topic, source or level.',
   'Усі запропоновані питання вже розібрано.': 'All suggested questions have been handled.',
   'Редагувати': 'Edit',
   'Видалити питання?': 'Delete the question?',
