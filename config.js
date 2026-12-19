@@ -7,7 +7,9 @@ window.DQ_FACTS_OPEN = false;
 // Блок «Хочеш розбір квізу на пошту?» на фінальному екрані. false — тимчасово вимкнено (код лишається).
 window.DQ_SUBSCRIBE_OPEN = false;
 
-// Google Analytics 4: ідентифікатор ресурсу (G-XXXXXXX). Порожньо — аналітика вимкнена.
-window.DQ_GA_ID = '';
+// Аналітика. Google Tag Manager: контейнер GTM-XXXX (GA4 налаштовується в ньому).
+window.DQ_GTM_ID = '';
+// Або напряму GA4: ідентифікатор потоку G-XXXX. Порожньо — не використовується.
+window.DQ_GA_ID = 'G-WWJTVJGCJH';
 
-// Оновлено: 2026-12-13
+// Оновлено: 2026-12-19
