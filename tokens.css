@@ -87,3 +87,13 @@
 .site-nav .lock { flex: none; opacity: .8; }
 @media (max-width: 520px) { .topbar .brand-logo { height: 10px; } .site-nav { gap: 0; margin-right: -7px; } .site-nav a { min-height: 36px; padding: 0 7px; font-size: 13.5px; gap: 3px; } .site-nav .lock { width: 11px; height: 11px; } }
 @media (max-width: 370px) { .topbar .brand-logo { height: 9px; } .site-nav a { padding: 0 5px; font-size: 12.5px; } }
+
+/* банер згоди на аналітику (Google Analytics) — стиль як у попапів */
+.consent { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 80; width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 16px 18px; background: var(--sand-1); color: var(--fg); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.consent-text { margin: 0; flex: 1 1 260px; font: 400 15px/1.45 var(--body); }
+.consent-btns { display: flex; gap: 8px; margin-left: auto; }
+.c-btn { font: 600 14px/1 var(--body); padding: 11px 18px; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; color: var(--on-accent); background: var(--accent-grad) border-box; white-space: nowrap; }
+.c-btn.c-ghost { color: var(--fg); background: transparent; border-color: var(--line); }
+.c-btn:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { :root:not(.day) .consent { background: var(--sand-2); } }
+:root.night .consent { background: var(--sand-2); }

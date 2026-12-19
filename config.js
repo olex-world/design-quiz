@@ -7,4 +7,7 @@ window.DQ_FACTS_OPEN = false;
 // Блок «Хочеш розбір квізу на пошту?» на фінальному екрані. false — тимчасово вимкнено (код лишається).
 window.DQ_SUBSCRIBE_OPEN = false;
 
+// Google Analytics 4: ідентифікатор ресурсу (G-XXXXXXX). Порожньо — аналітика вимкнена.
+window.DQ_GA_ID = '';
+
 // Оновлено: 2026-12-13

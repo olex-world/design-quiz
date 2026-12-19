@@ -241,6 +241,7 @@ a.btn { text-decoration: none; }
 </div>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="analytics.js"></script>
 <script src="install.js"></script>
 <script>
 const GROUP = new URLSearchParams(location.search).get('group') || 'general';
@@ -314,11 +315,12 @@ if (window.DQ_PREVIEW) {
   /* перегляд з дашборда (режим «студент»): «Про мене» вже відкрита */
   const a = $('aboutLink'); a.href = 'about.html'; a.classList.remove('is-locked'); a.querySelector('.lock')?.remove();
 } else {
-  $('aboutLink').addEventListener('click', (e) => { e.preventDefault(); openSoon('about'); });
+  $('aboutLink').addEventListener('click', (e) => { e.preventDefault(); window.dqTrack && dqTrack('about_click'); openSoon('about'); });
 }
 if (location.hash === '#about' && !window.DQ_PREVIEW) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openSoon('about'), 300); }
 function closeSoon() { $('soonModal').hidden = true; if (soonReturn && soonReturn.focus) soonReturn.focus(); }
 document.querySelectorAll('[data-facts]').forEach((a) => a.addEventListener('click', (e) => {
+  window.dqTrack && dqTrack('facts_click', { where: a.id === 'factsLink' ? 'topbar' : 'done' });
   dqApi('factsClick', { device: DEVICE, where: a.id === 'factsLink' ? 'topbar' : 'done' }).catch(() => {});
   if (window.DQ_FACTS_OPEN) return;
   e.preventDefault(); openSoon('facts');
@@ -374,6 +376,7 @@ $('startForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('nameInput').value.replace(/\s+/g, ' ').trim();
   if (name.length < 2) { $('startErr').textContent = 'Напиши імʼя, щоб куратор бачив твій результат.'; return; }
+  window.dqTrack && dqTrack('quiz_start', { lang: window.dqI18n ? dqI18n.lang() : 'uk' });
   state = {
     name,
     startedAt: new Date().toISOString(),
@@ -486,6 +489,7 @@ async function finish() {
       payload: { group: GROUP, name: state.name, answers: state.answers, startedAt: state.startedAt, finishedAt: state.finishedAt }
     });
     store.del(progressKey());
+    window.dqTrack && dqTrack('quiz_complete', { score: res.score, repeat: !!res.repeat, lang: window.dqI18n ? dqI18n.lang() : 'uk' });
     showDone(res.score, !!res.repeat);
   } catch (err) {
     const msg = (err && err.message) || '';
