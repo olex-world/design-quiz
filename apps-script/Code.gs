@@ -146,9 +146,9 @@ function doPost(e) {
       case 'adminCandidateLevels': out = adminCandidateLevels(b.key, b.levels); break;
       case 'adminFactFavs': out = adminFactFavs(b.key); break;
       case 'adminFactFav': out = adminFactFav(b.key, b.id, b.on); break;
-      case 'adminFactPublished': auth_(b.key); out = publishedFacts_(); break;
+      case 'adminFactPublished': authView_(b.key); out = publishedFacts_(); break;
       case 'adminFactPublish': out = adminFactPublish(b.key, b.id, b.on); break;
-      case 'adminFactDeleted': auth_(b.key); out = deletedFacts_(); break;
+      case 'adminFactDeleted': authView_(b.key); out = deletedFacts_(); break;
       case 'adminFactDelete': out = adminFactDelete(b.key, b.id); break;
       case 'facts': out = publishedFacts_(); break;
       case 'factsClick':
@@ -171,7 +171,14 @@ function doPost(e) {
       case 'adminSendStudentLetters': out = adminSendStudentLetters(b.key, b.facts); break;
       case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
       case 'newsletterStatus': out = { on: newsletter_().on }; break;
-      case 'adminNewsletter': auth_(b.key); out = newsletter_(); break;
+      case 'adminNewsletter': {
+        const nl = newsletter_();
+        if (authView_(b.key) === 'viewer') nl.email = nl.email ? nl.email.replace(/^(.).*(@.*)$/, '$1•••$2') : '';
+        out = nl; break;
+      }
+      case 'adminWhoami': out = { role: authView_(b.key) }; break;
+      case 'adminViewerStatus': auth_(b.key); out = { on: !!PropertiesService.getScriptProperties().getProperty('viewerKey') }; break;
+      case 'adminViewerSet': out = adminViewerSet(b.key, b.password); break;
       case 'adminNewsletterSet': out = adminNewsletterSet(b.key, b.on, b.email); break;
       case 'adminCandidateSave': out = adminCandidateSave(b.key, b.id, b.question); break;
       case 'adminCandidatesImport': out = adminCandidatesImport(b.key, b.list); break;
@@ -263,7 +270,7 @@ function submit_(payload, device) {
 /* ───────────── Для дашборду ───────────── */
 
 function adminOverview(key) {
-  auth_(key);
+  authView_(key);
   const counts = {};
   readRows_().forEach(function (r) { counts[r.group] = (counts[r.group] || 0) + 1; });
   const meta = groups_();
@@ -322,7 +329,7 @@ const QUIZ_META = [
 ];
 
 function adminQuiz(key) {
-  auth_(key);
+  authView_(key);
   const Q = quiz_();
   return {
     max: maxScore_(Q),
@@ -334,7 +341,7 @@ function adminQuiz(key) {
 }
 
 function adminGroup(key, group) {
-  auth_(key);
+  authView_(key);
   group = normalizeGroup_(group);
   const meta = groups_()[group] || { open: true, round: 0 };
   const rows = readRows_().filter(function (r) { return r.group === group; });
@@ -428,7 +435,7 @@ function candRows_() {
 }
 
 function adminCandidates(key) {
-  auth_(key);
+  authView_(key);
   return candRows_();
 }
 
@@ -453,7 +460,7 @@ function adminCandidateAdd(key, id, points) {
 
 /** Факти: id обраних (самі факти лежать у data/facts.json на сайті). */
 function adminFactFavs(key) {
-  auth_(key);
+  authView_(key);
   return readSheet_(FAV_SHEET, FAV_HEADERS).map(function (r) { return String(r[0]); });
 }
 
@@ -524,7 +531,7 @@ function unsubscribe_(token) {
 }
 
 function adminSubscribers(key) {
-  auth_(key);
+  authView_(key);
   const rows = readSheet_(SUB_SHEET, SUB_HEADERS);
   return {
     active: rows.filter(function (r) { return r[6] === 'active'; }).length,
@@ -626,7 +633,7 @@ function adminCandidatesImportBatch(key, batch, list) {
 
 /** Скільки разів студенти тиснули на «Фан Фактс» і скільки різних людей (пристроїв) це були. */
 function adminFactsInterest(key) {
-  auth_(key);
+  authView_(key);
   const rows = readSheet_(CLICK_SHEET, CLICK_HEADERS);
   const people = {};
   rows.forEach(function (r) { people[String(r[0])] = true; });
@@ -635,7 +642,7 @@ function adminFactsInterest(key) {
 
 /** Трафік сторінок студента за період: візити й унікальні пристрої. */
 function adminTraffic(key, range) {
-  auth_(key);
+  authView_(key);
   const DAYS = { day: 1, week: 7, month: 30, half: 182, year: 365 };
   const days = DAYS[range] || 1;
   const resetAt = Number(PropertiesService.getScriptProperties().getProperty('trafficResetAt') || 0);
@@ -657,7 +664,7 @@ function adminTraffic(key, range) {
 
 /** Активність за днями (за Києвом): { 'yyyy-MM-dd': [індекси пристроїв] } — для DAU/WAU/MAU і когорт. */
 function adminActivity(key) {
-  auth_(key);
+  authView_(key);
   const idx = {}; let n = 0; const days = {};
   readSheet_(VISIT_SHEET, VISIT_HEADERS).forEach(function (r) {
     const d = r[2] instanceof Date ? r[2] : new Date(r[2]);
@@ -861,11 +868,42 @@ function isOpen_(meta, graceMin) {
   return true;
 }
 
+/* Два входи в дашборд: власник (ADMIN_KEY) і перегляд (пароль у властивостях скрипта, задає власник із дашборда). */
+function role_(key) {
+  if (!key) return null;
+  key = String(key);
+  if (key === ADMIN_KEY) return 'owner';
+  const v = PropertiesService.getScriptProperties().getProperty('viewerKey');
+  return v && key === v ? 'viewer' : null;
+}
+
+/** Лише власник: усе, що щось змінює. */
 function auth_(key) {
-  if (!key || String(key) !== ADMIN_KEY) {
-    Utilities.sleep(800); // гальмуємо підбір ключа
-    throw new Error('Невірний ключ доступу.');
-  }
+  const r = role_(key);
+  if (r === 'owner') return r;
+  if (r === 'viewer') throw new Error('У тебе доступ лише на перегляд.');
+  Utilities.sleep(800); // гальмуємо підбір ключа
+  throw new Error('Невірний пароль.');
+}
+
+/** Власник або перегляд: усе, що тільки читає. Повертає роль. */
+function authView_(key) {
+  const r = role_(key);
+  if (r) return r;
+  Utilities.sleep(800);
+  throw new Error('Невірний пароль.');
+}
+
+/** Власник задає або вимикає пароль для перегляду. Порожній пароль — вимкнути доступ. */
+function adminViewerSet(key, password) {
+  auth_(key);
+  const pr = PropertiesService.getScriptProperties();
+  const pw = String(password || '').trim();
+  if (!pw) { pr.deleteProperty('viewerKey'); return { on: false }; }
+  if (pw.length < 8) throw new Error('Пароль має бути щонайменше з 8 символів.');
+  if (pw === ADMIN_KEY) throw new Error('Пароль для перегляду не може збігатися з твоїм.');
+  pr.setProperty('viewerKey', pw);
+  return { on: true };
 }
 
 function normalizeGroup_(s) {

@@ -506,6 +506,12 @@ td.mono, td.time { font: 400 13px/1 var(--mono); white-space: nowrap; }
 #studentView { margin: -20px calc(50% - 50vw) 0; } /* на всю ширину й висоту робочої області, без рамки */
 #studentView iframe { display: block; width: 100%; height: var(--sv-h, calc(100dvh - 110px)); border: 0; background: var(--bg); }
 
+/* ── перегляд: прибираємо все, що змінює дані ── */
+.is-viewer .acts, .is-viewer .star, .is-viewer #trafficReset, .is-viewer #sendBtn, .is-viewer #newsSwitch, .is-viewer .tile.status .linkbtn, .is-viewer #panel-actions { display: none !important; }
+.viewer-acc { margin-top: 18px; }
+.viewer-acc p { margin: 0 0 14px; color: var(--muted); }
+.viewer-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.viewer-form input { flex: 1 1 240px; min-width: 0; }
 /* ── шапка: статус оновлення по центру, логотип — посилання ── */
 a.brand { color: inherit; text-decoration: none; display: inline-flex; }
 a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
@@ -560,7 +566,7 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
       <div class="user" id="userWrap">
         <button class="user-btn" id="userBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu" aria-label="Меню профілю">
           <img class="avatar" src="brand/avatar.webp" width="28" height="28" alt="">
-          <span class="user-name">Євген</span>
+          <span class="user-name" data-who>Євген</span>
           <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="user-menu" id="userMenu" role="menu" hidden>
@@ -580,9 +586,9 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
 
   <section class="gate" id="gate" hidden>
     <h1 class="title">Вхід</h1>
-    <p>Введи ключ доступу (константа ADMIN_KEY у Code.gs). Браузер запамʼятає його лише на цьому пристрої.</p>
+    <p>Введи свій пароль. Браузер запамʼятає його лише на цьому пристрої.</p>
     <form id="gateForm" autocomplete="off">
-      <input type="password" id="keyInput" placeholder="ключ доступу" aria-label="Ключ доступу">
+      <input type="password" id="keyInput" placeholder="пароль" aria-label="Пароль" autocomplete="current-password">
       <button class="btn" type="submit" id="gateBtn">Увійти</button>
     </form>
     <div class="err" id="gateErr" role="alert"></div>
@@ -762,6 +768,15 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
         <button class="btn danger-ghost" id="resetBtn" type="button">Скинути результати</button>
       </div>
     </div>
+      <div class="panel viewer-acc">
+        <div class="panel-head"><h2>Доступ на перегляд</h2><span class="eyebrow" id="viewerState">—</span></div>
+        <p>Окремий пароль для другої людини: вона бачитиме дашборд, але нічого не зможе змінити.</p>
+        <form class="viewer-form" id="viewerForm" autocomplete="off">
+          <input type="password" id="viewerPass" placeholder="новий пароль, від 8 символів" aria-label="Пароль для перегляду" autocomplete="new-password" minlength="8">
+          <button class="btn secondary" type="submit" id="viewerSave">Зберегти пароль</button>
+          <button class="btn tertiary" type="button" id="viewerOff" hidden>Вимкнути доступ</button>
+        </form>
+      </div>
     </section>
 
     <section role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden>
@@ -810,7 +825,7 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
     </div>
   </section>
   <aside class="acct" id="acct" hidden aria-label="Акаунт">
-    <div class="acct-who"><img class="avatar" src="brand/avatar.webp" width="36" height="36" alt=""><b>Євген</b></div>
+    <div class="acct-who"><img class="avatar" src="brand/avatar.webp" width="36" height="36" alt=""><b data-who>Євген</b></div>
     <div class="acct-list" role="group" aria-label="Роль">
       <button type="button" aria-pressed="false" data-role="student">Переключитись на студента</button>
       <button type="button" aria-pressed="true" data-role="mentor">Переключитись на ментора</button>
@@ -961,6 +976,42 @@ function quizBase() {
 }
 function shareUrl() { return quizBase(); }
 
+/* ── два входи: власник (усе) і перегляд (лише дивитись) ── */
+let adminRole = 'owner';
+const isViewer = () => adminRole === 'viewer';
+function applyAdminRole() {
+  const v = isViewer();
+  document.body.classList.toggle('is-viewer', v);
+  document.querySelectorAll('[data-who]').forEach((n) => { n.textContent = v ? 'Гість' : 'Євген'; });
+  document.querySelectorAll('.avatar[src="brand/avatar.webp"]').forEach((i) => { i.hidden = v; });
+  $('tab-actions').hidden = v;
+  if (v && $('tab-actions').getAttribute('aria-selected') === 'true') setTab('quiz');
+  if (!v) loadViewer();
+}
+async function loadViewer() {
+  try { const r = await dqApi('adminViewerStatus', { key }); renderViewer(r.on); } catch (e) { $('viewerState').textContent = 'не вдалося перевірити'; }
+}
+function renderViewer(on) {
+  $('viewerState').textContent = on ? 'увімкнено' : 'вимкнено';
+  $('viewerOff').hidden = !on;
+  $('viewerSave').textContent = on ? 'Змінити пароль' : 'Зберегти пароль';
+}
+$('viewerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('viewerPass').value.trim();
+  if (pw.length < 8) { toast('Пароль має бути щонайменше з 8 символів'); return; }
+  $('viewerSave').disabled = true;
+  try { const r = await dqApi('adminViewerSet', { key, password: pw }); $('viewerPass').value = ''; renderViewer(r.on); toast('Пароль для перегляду збережено'); }
+  catch (err) { toast((err && err.message) || 'Не вдалося зберегти'); }
+  finally { $('viewerSave').disabled = false; }
+});
+$('viewerOff').addEventListener('click', () => openDel({
+  title: 'Вимкнути доступ на перегляд?', what: 'Пароль для перегляду',
+  note: 'Людина з цим паролем більше не зможе зайти. Новий пароль можна задати будь-коли.',
+  label: 'Вимкнути',
+  run: async () => { const r = await dqApi('adminViewerSet', { key, password: '' }); renderViewer(r.on); toast('Доступ на перегляд вимкнено'); }
+}));
+
 /* ── вхід ── */
 async function login(k) {
   $('gateErr').textContent = '';
@@ -969,6 +1020,8 @@ async function login(k) {
   try {
     overview = await dqApi('adminOverview', { key: k });
     key = k; ls.set(KEY_STORE, k);
+    try { adminRole = (await dqApi('adminWhoami', { key: k })).role || 'owner'; } catch (e) { adminRole = 'owner'; }
+    applyAdminRole();
     $('gate').hidden = true; $('main').hidden = false; $('topLinks').hidden = false; $('acct').hidden = false;
     let r0 = 'mentor'; try { r0 = localStorage.getItem(ROLE_KEY) || 'mentor'; } catch (e) {} setRole(r0);
 
@@ -981,7 +1034,7 @@ async function login(k) {
     if (ls.get(TAB_STORE) === 'new') loadCands();
     else importBatches().then(() => dqApi('adminCandidates', { key })).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
   } catch (err) {
-    if (/ключ/i.test((err && err.message) || '')) ls.del(KEY_STORE);
+    if (/ключ|пароль/i.test((err && err.message) || '')) ls.del(KEY_STORE);
     $('main').hidden = true; $('topLinks').hidden = true; $('gate').hidden = false;
     $('gateErr').textContent = (err && err.message) || 'Не вдалося увійти.';
   } finally { $('gateBtn').disabled = false; $('loading').hidden = true; }
@@ -1403,6 +1456,7 @@ document.querySelectorAll('#draftSeg [data-draft]').forEach((b) => b.addEventLis
 
 function setTab(name) {
   if (name === 'top') name = 'stats';
+  if (name === 'actions' && typeof isViewer === 'function' && isViewer()) name = 'quiz';
   if (name === 'facts') { draftMode = 'f'; name = 'new'; }
   if (!['quiz', 'stats', 'analytics', 'actions', 'new'].includes(name)) name = 'quiz';
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
@@ -1602,6 +1656,7 @@ const LETTERS_UK = ['а', 'б', 'в', 'г', 'д', 'е', 'є', 'ж'], LETTERS_EN 
 const LETTERS = new Proxy([], { get: (t, i) => ((window.dqI18n && dqI18n.lang() === 'en') ? LETTERS_EN : LETTERS_UK)[i] });
 /* щотижневі партії питань з репозиторію (data/question-batches) — кожна імпортується один раз */
 async function importBatches() {
+  if (isViewer()) return;
   try {
     const list = await fetch('data/question-batches/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : []));
     const seen = JSON.parse(ls.get('dq-batches') || '[]');
