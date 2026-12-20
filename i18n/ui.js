@@ -351,6 +351,7 @@ const UI_EXACT = {
   'Ментор вʼю': 'Mentor view',
   'Вийти': 'Log out',
   'Джерела': 'Sources',
+  'Проаналізувати тест': 'Analyze my test',
   // теми й джерела фактів
   'Історія': 'History', 'Доступність': 'Accessibility', 'Кейси й стартапи': 'Cases & startups', 'Книжки': 'Books',
   'Колір': 'Color', 'Метрики': 'Metrics', 'Платформи': 'Platforms', 'Процес': 'Process', 'Психологія': 'Psychology',

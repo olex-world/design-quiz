@@ -48,6 +48,7 @@ a.btn { text-decoration: none; }
 .sub-title { margin: 16px 0 0; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; }
 .sub-text { margin: 0; color: var(--muted); font-size: 16px; max-width: 52ch; }
 .sub-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.analyze { max-width: 720px; }
 .sub-btn { background: transparent; color: var(--accent-text); border-color: var(--accent); }
 .sub-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 .sub-done { margin: 0; font: 600 18px/1.4 var(--body); }
@@ -112,7 +113,7 @@ a.btn { text-decoration: none; }
 .done-name[hidden] { display: none; }
 .done-title { margin: 0; font: 800 clamp(38px, 7.6vw, 88px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
 .score-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; font: 500 clamp(22px, 3vw, 30px)/1.2 var(--body); }
-.score-num { color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .06em .04em 0; font: 800 clamp(96px, 20vw, 200px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.score-num { color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .06em .04em 0; font: 800 clamp(56px, 11vw, 112px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
 .center-msg h1 { margin: 0; font: 800 clamp(32px, 6vw, 64px)/1 var(--display); letter-spacing: -0.04em; }
 .center-msg p { margin: 0; color: var(--muted); max-width: 46ch; font-size: 18px; }
 
@@ -199,7 +200,10 @@ a.btn { text-decoration: none; }
   <main class="screen" id="sDone" hidden>
     <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
     <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
-    <div><a class="btn" href="facts.html" data-facts>Почитати Фан Фактс <span class="arrow">→</span></a></div>
+    <form class="sub-row analyze" id="analyzeForm" novalidate>
+      <div class="field"><label for="anEmail">твоя пошта</label><input id="anEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></div>
+      <button class="btn" id="anBtn" type="submit" disabled>Проаналізувати тест</button>
+    </form>
     <form class="sub" id="subForm" novalidate hidden>
       <p class="sub-title">Хочеш розбір квізу на пошту?</p>
       <p class="sub-text">Надішлю питання, на якому спіткнулась більшість, з поясненням, і кілька фан-фактів. Лише листи про квіз, відписатися — одним кліком.</p>
@@ -512,6 +516,7 @@ function firstName(full) {
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
 }
 let doneFullName = '';
+$('analyzeForm').addEventListener('submit', (e) => e.preventDefault());
 function showDone(score, repeat, name) {
   doneFullName = name || (state && state.name) || '';
   $('subForm').hidden = !window.DQ_SUBSCRIBE_OPEN || !!store.get('dq:sub');
