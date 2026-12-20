@@ -18,7 +18,7 @@ const ADMIN_KEY = 'zmini-mene-na-svij-kljuch';
 const QUIZ_URL = '';
 
 const SHEET_NAME = 'Відповіді';
-const HEADERS = ['id', 'group', 'name', 'score', 'maxScore', 'durationSec', 'startedAt', 'finishedAt', 'submittedAt', 'answers', 'device'];
+const HEADERS = ['id', 'group', 'name', 'score', 'maxScore', 'durationSec', 'startedAt', 'finishedAt', 'submittedAt', 'answers', 'device', 'times'];
 const DEFAULT_GROUP = 'general';
 // Скільки хвилин після спливання таймера ще приймаються відповіді від тих, хто вже почав.
 const GRACE_MIN = 10;
@@ -244,6 +244,13 @@ function submit_(payload, device) {
     return v;
   });
 
+  // Час на кожну відповідь, у секундах (з точністю до десятої); null — якщо не виміряно.
+  const tIn = Array.isArray(payload.times) ? payload.times : [];
+  const times = Q.map(function (q, i) {
+    const t = Number(tIn[i]);
+    return i < tIn.length && tIn[i] !== null && isFinite(t) && t >= 0 ? Math.min(Math.round(t * 10) / 10, 3600) : null;
+  });
+
   const started = toDate_(payload.startedAt);
   const finished = toDate_(payload.finishedAt);
   let duration = Math.round((finished - started) / 1000);
@@ -259,7 +266,7 @@ function submit_(payload, device) {
     if (!meta) saveGroupMeta_(group, { open: true, round: 0, createdAt: new Date().toISOString() });
     sheet_().appendRow([
       Utilities.getUuid(), group, name, score, MAX_SCORE, duration,
-      started, finished, new Date(), JSON.stringify(clean), device
+      started, finished, new Date(), JSON.stringify(clean), device, JSON.stringify(times)
     ]);
   } finally {
     lock.releaseLock();
@@ -365,11 +372,12 @@ function adminGroup(key, group) {
     participants: rows.map(function (r) {
       return {
         id: r.id, name: r.name, score: r.score, durationSec: r.durationSec, finishedAt: r.finishedAt,
-        // відповіді по питаннях: [1 — правильно / 0 — ні / -1 — без відповіді, текст обраного варіанту]
+        // відповіді по питаннях: [1 — правильно / 0 — ні / -1 — без відповіді, текст обраного варіанту, секунд на відповідь або null]
         ans: Q.map(function (q, i) {
           const a = r.answers[i];
-          if (!Number.isInteger(a) || a < 0 || a >= q.o.length) return [-1, ''];
-          return [a === q.c ? 1 : 0, String(q.o[a]).slice(0, 120)];
+          const t = typeof r.times[i] === 'number' ? r.times[i] : null;
+          if (!Number.isInteger(a) || a < 0 || a >= q.o.length) return [-1, '', t];
+          return [a === q.c ? 1 : 0, String(q.o[a]).slice(0, 120), t];
         })
       };
     }),
@@ -925,6 +933,9 @@ function sheet_() {
     sh.getRange('B:C').setNumberFormat('@'); // групи та імена — завжди текст
     sh.getRange('K:K').setNumberFormat('@');
   }
+  // Старі таблиці: дописати заголовок нової колонки «times».
+  const hc = sh.getRange(1, HEADERS.length);
+  if (hc.getValue() === '') hc.setValue(HEADERS[HEADERS.length - 1]).setFontWeight('bold');
   return sh;
 }
 
@@ -937,6 +948,8 @@ function readRows_() {
     .map(function (r) {
       let answers = [];
       try { answers = JSON.parse(r[9] || '[]'); } catch (err) { answers = []; }
+      let times = [];
+      try { times = JSON.parse(r[11] || '[]'); } catch (err) { times = []; }
       return {
         id: String(r[0]),
         group: String(r[1]),
@@ -945,6 +958,7 @@ function readRows_() {
         durationSec: Number(r[5]) || 0,
         finishedAt: r[7] instanceof Date ? r[7].toISOString() : String(r[7] || ''),
         answers: answers,
+        times: Array.isArray(times) ? times : [],
         device: String(r[10] || '').trim()
       };
     });

@@ -353,6 +353,7 @@ html, body { overflow-x: clip; }
 @media (max-width: 520px) { .crown { width: 34px; height: 27px; left: 24px; top: -27px; } }
 .podium-base { max-width: 720px; margin: 0 auto 6px; border-top: 2px solid var(--fg); }
 .tie-note { text-align: center; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 10px; }
+.qtime { font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-list { display: grid; }
 .rk { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .rk:last-child { border-bottom: 0; }
@@ -643,11 +644,6 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
         <div class="panel">
           <div class="panel-head"><h2>Топ-3</h2></div>
           <div id="podiumBox"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Рейтинг</h2><span class="eyebrow" id="rankNote"></span></div>
-          <div id="rankBox"></div>
-          <div class="more-row" id="rankMore" hidden></div>
         </div>
         <div class="score-row">
           <div class="panel">
@@ -1143,7 +1139,7 @@ function collapse(kind, rows, limit, moreId) {
   b.setAttribute('aria-expanded', String(expanded[kind]));
   if (expanded[kind]) b.textContent = 'Згорнути';
   else b.append(document.createTextNode(kind === 'q' ? 'Показати всі' : 'Показати всіх'), el('span', 'c', String(n)));
-  b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : kind === 'rank' ? foldRank() : foldQs(); });
+  b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : foldQs(); });
   more.appendChild(b); more.hidden = false;
 }
 function foldPeople() {
@@ -1151,7 +1147,6 @@ function foldPeople() {
   document.querySelectorAll('#peopleBox tbody > tr').forEach((tr) => { if (tr.classList.contains('prow')) { cur = [tr]; rows.push(cur); } else if (cur) cur.push(tr); });
   collapse('people', rows, 5, 'peopleMore');
 }
-function foldRank() { collapse('rank', [...document.querySelectorAll('#rankBox .rk')].map((r) => [r]), 5, 'rankMore'); }
 function foldQs() { collapse('q', [...document.querySelectorAll('#qBox .qrow')].map((r) => [r]), 3, 'qMore'); }
 
 function renderAll() {
@@ -1253,12 +1248,19 @@ function peopleDetail(x, span) {
   if (skip) sum.append(document.createTextNode(` · ${skip} без відповіді`));
   td.appendChild(sum);
   const ul = el('ul', 'pans');
-  ans.forEach(([st, pick], i) => {
+  ans.forEach(([st, pick, t], i) => {
     const q = (data.questions || [])[i] || {};
     const li = el('li', st === 1 ? 'ok' : st === 0 ? 'no' : 'skip');
     li.appendChild(el('span', 'mk', st === 1 ? '✓' : st === 0 ? '✗' : '–'));
     li.appendChild(el('span', 'qn', String(i + 1).padStart(2, '0')));
     const body = el('span', 'qt', q.text || `Питання ${i + 1}`);
+    // час на відповідь — у дужках після питання
+    if (typeof t === 'number' && (st !== -1 || t > 0)) {
+      const tv = fmtDur(t > 0 ? Math.max(1, t) : 0);
+      const tm = el('span', 'qtime', ` (${tv})`);
+      tm.title = 'час на відповідь'; tm.setAttribute('aria-label', `час на відповідь ${tv}`);
+      body.appendChild(tm);
+    }
     if (st === 1) {
       const sub = el('span', 'sub'); const l = el('span');
       l.append(document.createTextNode('обрано: '), el('b', 'right', pick || q.answer || '—'));
@@ -1601,10 +1603,9 @@ function ranked() {
   return list;
 }
 function renderTop() {
-  const pBox = $('podiumBox'), rBox = $('rankBox');
+  const pBox = $('podiumBox');
   const list = ranked();
-  $('rankNote').textContent = list.length ? list.length + ' ' + plural(list.length, 'студент', 'студенти', 'студентів') + ' · від більшого балу до меншого' : '';
-  if (!list.length) { emptyState(pBox); emptyState(rBox); $('rankMore').hidden = true; return; }
+  if (!list.length) { emptyState(pBox); return; }
   pBox.innerHTML = '';
   const podium = el('div', 'podium');
   [[1, list[1]], [0, list[0]], [2, list[2]]].forEach(([i, p]) => {
@@ -1641,19 +1642,6 @@ function renderTop() {
   if ((top3.length > 1 && new Set(top3.map((p) => p.score)).size < top3.length) || (list[3] && list[3].score === list[2].score)) {
     pBox.appendChild(el('div', 'tie-note', 'при однакових балах вище той, хто пройшов квіз швидше'));
   }
-  const rl = el('div', 'rank-list');
-  list.forEach((p, i) => {
-    const row = el('div', 'rk' + (i < 3 ? ' medal' : ''));
-    row.appendChild(el('span', 'place', p.place));
-    row.appendChild(avatar(p));
-    const nm = el('div', 'nm'); nm.appendChild(el('b', null, p.name));
-    row.appendChild(nm);
-    const sc = el('span', 'sc'); sc.append(document.createTextNode(p.score), el('small', null, '/' + data.max));
-    row.appendChild(sc);
-    rl.appendChild(row);
-  });
-  rBox.innerHTML = ''; rBox.appendChild(rl);
-  foldRank();
 }
 
 function renderStatus() {

@@ -251,7 +251,8 @@ const screens = ['sStart', 'sQuestion', 'sSending', 'sRetry', 'sDone', 'sClosed'
 const isEn = () => !!(window.dqI18n && dqI18n.lang() === 'en');
 
 let quiz = null;      // дані з сервера (без правильних відповідей)
-let state = null;     // { name, startedAt, idx, answers[], orders[][] }
+let state = null;     // { name, startedAt, idx, answers[], times[], orders[][] }
+let qShownAt = 0;     // коли показали поточне питання (для часу на відповідь)
 let locked = false;
 
 const store = {
@@ -382,6 +383,7 @@ $('startForm').addEventListener('submit', (e) => {
     startedAt: new Date().toISOString(),
     idx: 0,
     answers: new Array(quiz.total).fill(-1),
+    times: new Array(quiz.total).fill(0),
     orders: quiz.questions.map((q) => shuffled(q.options.length))
   };
   store.set(progressKey(), state);
@@ -394,6 +396,8 @@ function renderQuestion() {
   const order = state.orders[state.idx];
   locked = false;
 
+  if (!Array.isArray(state.times)) state.times = new Array(quiz.total).fill(0);
+  qShownAt = Date.now();
   $('meta').textContent = `${String(state.idx + 1).padStart(2, '0')} / ${quiz.total}`;
   setProgress(state.idx);
   $('qNum').textContent = `питання ${state.idx + 1}`;
@@ -441,6 +445,9 @@ function pick(orig, btn) {
   $('qOpts').classList.add('locked');
   [...$('qOpts').children].forEach((c) => c.classList.toggle('picked', c === btn));
   state.answers[state.idx] = orig;
+  // час на відповідь: від показу питання до вибору (якщо сторінку перезавантажили — додається)
+  if (qShownAt) state.times[state.idx] = Math.round(((state.times[state.idx] || 0) + (Date.now() - qShownAt) / 1000) * 10) / 10;
+  qShownAt = 0;
   store.set(progressKey(), state);
   setTimeout(() => {
     $('qOpts').classList.remove('locked');
@@ -486,7 +493,7 @@ async function finish() {
   try {
     const res = await dqApi('submit', {
       device: DEVICE,
-      payload: { group: GROUP, name: state.name, answers: state.answers, startedAt: state.startedAt, finishedAt: state.finishedAt }
+      payload: { group: GROUP, name: state.name, answers: state.answers, times: state.times || [], startedAt: state.startedAt, finishedAt: state.finishedAt }
     });
     store.del(progressKey());
     window.dqTrack && dqTrack('quiz_complete', { score: res.score, repeat: !!res.repeat, lang: window.dqI18n ? dqI18n.lang() : 'uk' });
