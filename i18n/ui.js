@@ -347,8 +347,8 @@ const UI_EXACT = {
   'Кнопка мови': 'Language',
   'Меню профілю': 'Profile menu',
   'Євген': 'Yevgen',
-  'Вигляд студента': 'Student view',
-  'Вигляд ментора': 'Mentor view',
+  'Студент вʼю': 'Student view',
+  'Ментор вʼю': 'Mentor view',
   'Вийти': 'Log out',
   'Джерела': 'Sources',
   // теми й джерела фактів
