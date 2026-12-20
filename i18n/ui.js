@@ -347,10 +347,10 @@ const UI_EXACT = {
   'Кнопка мови': 'Language',
   'Меню профілю': 'Profile menu',
   'Євген': 'Yevgen',
-  'Переключитись на студента': 'Switch to student',
-  'Переключитись на ментора': 'Switch to mentor',
-  'Вийти': 'Log out',
   'Вигляд студента': 'Student view',
+  'Вигляд ментора': 'Mentor view',
+  'Вийти': 'Log out',
+  'Джерела': 'Sources',
   // теми й джерела фактів
   'Історія': 'History', 'Доступність': 'Accessibility', 'Кейси й стартапи': 'Cases & startups', 'Книжки': 'Books',
   'Колір': 'Color', 'Метрики': 'Metrics', 'Платформи': 'Platforms', 'Процес': 'Process', 'Психологія': 'Psychology',

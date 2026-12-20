@@ -42,10 +42,17 @@ def layout(preheader, eyebrow, title, intro, body_rows, footer):
 <tr><td style="padding:20px 4px 0;font:400 12px/1.6 {FONT};color:{MUTED};">{footer}</td></tr>
 </table></td></tr></table></body></html>'''
 
+def srcs(x):
+    """Джерела: links = [[назва, url], ...] (2–3 сторінки з довірених джерел); старий формат — одне поле url."""
+    items = x.get('links') or ([['Джерело', x['url']]] if x.get('url') else [])
+    if not items: return ''
+    li = ''.join(f'<div style="padding:2px 0;"><a href="{e(u)}" style="font:400 13px/1.45 {FONT};color:{INK};text-decoration:underline;">{e(t)}</a></div>' for t, u in items)
+    return f'<div style="margin-top:12px;padding-top:10px;border-top:1px solid {LINE};"><div style="font:600 11px/1.4 {FONT};color:{MUTED};text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Джерела</div>{li}</div>'
+
 def facts(d):
     rows = ''
     for i, f in enumerate(d['facts'], 1):
-        link = f'<div style="margin-top:10px;"><a href="{e(f["url"])}" style="font:600 13px/1 {FONT};color:{ORANGE};text-decoration:none;">Джерело &rarr;</a></div>' if f.get('url') else ''
+        link = srcs(f)
         rows += card(meta(f'{i:02d}', f.get('topic'), f.get('source')) +
                      f'<div style="font:500 16px/1.5 {FONT};color:{INK};">{e(f["text"])}</div>' + link)
     rows += f'<tr><td style="padding:12px 4px 0;">{button("Переглянути в дашборді", SITE + "admin.html")}</td></tr>'
@@ -66,7 +73,7 @@ def questions(d):
         pts = q.get('points', 1)
         rows += card(meta(f'{i:02d}', {'switcher':'Switcher','junior':'Junior','middle':'Middle','senior':'Senior'}.get(q.get('level',''), ''), q.get('topic'), q.get('source'), f'{pts} {"бал" if pts == 1 else "бали"}') +
                      f'<div style="font:600 16px/1.4 {FONT};color:{INK};margin:0 0 8px;">{e(q["text"])}</div>'
-                     f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{opts}</table>')
+                     f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{opts}</table>' + srcs(q))
     rows += f'<tr><td style="padding:12px 4px 0;">{button("Розібрати нові питання", SITE + "admin.html")}</td></tr>'
     n = len(d['questions'])
     return layout(f'{n} нових питань для квізу', f'нові питання · {d["date"]}', f'{n} нових питань для квізу',
