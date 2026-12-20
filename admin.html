@@ -219,6 +219,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .nq .acts[hidden] { display: none; }
 .nq .acts .btn { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; font-size: 13.5px; white-space: nowrap; }
 .nq .confirm { margin-top: 0; }
+@media (max-width: 420px) { .nq .acts { flex-wrap: wrap; } .nq .acts .btn { flex: 1 1 calc(50% - 3px); } .nq .acts .btn:first-child:nth-last-child(3) { flex-basis: 100%; } }
 .pts-pick { display: flex; gap: 8px; }
 .pts-pick button { flex: 1; min-height: 56px; border: 1.5px solid var(--line); background: var(--panel); border-radius: 14px; cursor: pointer; font: 700 20px/1 var(--display); color: var(--fg); }
 .pts-pick button small { display: block; font: 500 12px/1 var(--mono); color: var(--muted); margin-top: 4px; }
