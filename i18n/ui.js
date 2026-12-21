@@ -352,6 +352,8 @@ const UI_EXACT = {
   'Вийти': 'Log out',
   'Джерела': 'Sources',
   'Проаналізувати тест': 'Analyze my test',
+  'Аналізуємо…': 'Analyzing…',
+  'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.': 'Could not send. Check your connection and try again.',
   // теми й джерела фактів
   'Історія': 'History', 'Доступність': 'Accessibility', 'Кейси й стартапи': 'Cases & startups', 'Книжки': 'Books',
   'Колір': 'Color', 'Метрики': 'Metrics', 'Платформи': 'Platforms', 'Процес': 'Process', 'Психологія': 'Psychology',

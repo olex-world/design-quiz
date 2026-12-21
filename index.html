@@ -49,6 +49,8 @@ a.btn { text-decoration: none; }
 .sub-text { margin: 0; color: var(--muted); font-size: 16px; max-width: 52ch; }
 .sub-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
 .analyze { max-width: 720px; }
+.an-err { flex-basis: 100%; }
+.an-err:empty { display: none; }
 .sub-btn { background: transparent; color: var(--accent-text); border-color: var(--accent); }
 .sub-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 .sub-done { margin: 0; font: 600 18px/1.4 var(--body); }
@@ -205,7 +207,9 @@ a.btn { text-decoration: none; }
     <form class="sub-row analyze" id="analyzeForm" novalidate>
       <div class="field"><label for="anEmail">твоя пошта</label><input id="anEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></div>
       <button class="btn" id="anBtn" type="submit" disabled>Проаналізувати тест</button>
+      <div class="err an-err" id="anErr" role="alert"></div>
     </form>
+    <p class="sub-done" id="anDone" hidden role="status" tabindex="-1"></p>
     <form class="sub" id="subForm" novalidate hidden>
       <p class="sub-title">Хочеш розбір квізу на пошту?</p>
       <p class="sub-text">Надішлю питання, на якому спіткнулась більшість, з поясненням, і кілька фан-фактів. Лише листи про квіз, відписатися — одним кліком.</p>
@@ -528,11 +532,57 @@ function firstName(full) {
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
 }
 let doneFullName = '';
-$('analyzeForm').addEventListener('submit', (e) => e.preventDefault());
+/* Розбір тесту на пошту: кнопка активна, лише коли адреса схожа на справжню */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const srcNorm = (t) => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+$('anEmail').addEventListener('input', () => {
+  $('anBtn').disabled = !EMAIL_RE.test($('anEmail').value.trim());
+  $('anErr').textContent = '';
+});
+async function analysisLinks() {
+  // джерела до кожного питання — з data/sources.json сайту (лише для листа, на сторінці не показуються)
+  try {
+    const src = await (await fetch('data/sources.json', { cache: 'no-cache' })).json();
+    const out = {};
+    ((quiz && quiz.questions) || []).forEach((q, i) => {
+      const ids = src.t[srcNorm(q.text)] || [];
+      const ls = ids.map((k) => src.u[k]).filter(Boolean).slice(0, 3);
+      if (ls.length) out[Number.isInteger(q.i) ? q.i : i] = ls;
+    });
+    return out;
+  } catch (e) { return {}; }
+}
+$('analyzeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('anEmail').value.trim();
+  if (!EMAIL_RE.test(email)) { $('anErr').textContent = 'Схоже, в адресі помилка. Перевір її, будь ласка.'; return; }
+  const btn = $('anBtn');
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = 'Аналізуємо…';
+  $('anErr').textContent = '';
+  try {
+    const links = await analysisLinks();
+    await dqApi('analysis', { device: DEVICE, group: GROUP, email, links });
+    window.dqTrack && dqTrack('analysis_request', {});
+    $('analyzeForm').hidden = true;
+    $('anDone').textContent = isEn() ? `Done! Your analysis is on its way to ${email}. Check your inbox in a minute (and Spam, just in case).` : `Готово! Розбір уже летить на ${email}. Зазирни в пошту за хвилину — і в «Спам» про всяк випадок.`;
+    $('anDone').hidden = false;
+    $('anDone').focus();
+  } catch (err) {
+    $('anErr').textContent = (err && err.message) || 'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.';
+    btn.disabled = false;
+  } finally {
+    btn.textContent = label;
+    if (!$('analyzeForm').hidden) btn.disabled = !EMAIL_RE.test($('anEmail').value.trim());
+  }
+});
 function showDone(score, repeat, name) {
   doneFullName = name || (state && state.name) || '';
   $('subForm').hidden = !window.DQ_SUBSCRIBE_OPEN || !!store.get('dq:sub');
   $('subDone').hidden = true;
+  $('analyzeForm').hidden = false; $('anDone').hidden = true; $('anErr').textContent = '';
+  $('anBtn').disabled = !EMAIL_RE.test($('anEmail').value.trim());
   const fn = firstName(name || (state && state.name));
   $('doneName').textContent = fn ? fn + ',' : '';
   $('doneName').hidden = !fn;

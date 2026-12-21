@@ -82,6 +82,13 @@ const FAV_SHEET = 'Обрані факти';
 const FAV_HEADERS = ['id', 'addedAt'];
 const SUB_SHEET = 'Підписки студентів';
 const SUB_HEADERS = ['token', 'email', 'name', 'device', 'score', 'subscribedAt', 'status', 'sentAt'];
+// Розбори тесту, які студент замовив собі на пошту (один на проходження).
+const AN_SHEET = 'Розбори';
+const AN_HEADERS = ['resultId', 'email', 'name', 'sentAt', 'wrong', 'slow'];
+// Посилання в розборі — лише на довірені джерела.
+const TRUSTED_HOSTS = ['nngroup.com', 'lawsofux.com', 'w3.org', 'ixdf.org', 'interaction-design.org', 'practicaltypography.com', 'mbtype.com', 'baymard.com', 'measuringu.com', 'designcouncil.org.uk', 'material.io', 'developer.apple.com', 'smashingmagazine.com', 'smashingconf.com', 'jnd.org', 'basicbooks.com', 'hachettebookgroup.com', 'sensible.com', 'momtestbook.com'];
+// «Довга» правильна відповідь — на стільки довша за середній час правильних (0.35 = +35%).
+const SLOW_RATIO = 1.35;
 const VISIT_SHEET = 'Відвідування';
 const VISIT_HEADERS = ['device', 'page', 'at'];
 const CLICK_SHEET = 'Інтерес до фан фактс';
@@ -167,6 +174,9 @@ function doPost(e) {
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = subscribe_(b.email, b.name, device, b.score); break;
       case 'unsubscribe': out = unsubscribe_(b.token); break;
+      case 'analysis':
+        if (!device) throw new Error('Не вдалося визначити пристрій.');
+        out = analysis_(b.group, device, b.email, b.links); break;
       case 'adminSubscribers': out = adminSubscribers(b.key); break;
       case 'adminSendStudentLetters': out = adminSendStudentLetters(b.key, b.facts); break;
       case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
@@ -526,6 +536,113 @@ function subscribe_(email, name, device, score) {
     lock.releaseLock();
   }
   return true;
+}
+
+/** Розбір тесту на пошту: неправильні відповіді з правильними й джерелами, потім правильні, але «довгі»
+ *  (час > SLOW_RATIO × середній час правильних). Результат шукаємо за пристроєм — чужий розбір замовити не можна.
+ *  links — {індекс питання: [[назва, url], …]} із data/sources.json сайту; беремо лише https-посилання на довірені джерела. */
+function analysis_(groupIn, device, email, links) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw new Error('Схоже, в адресі помилка. Перевір її, будь ласка.');
+  const group = normalizeGroup_(groupIn);
+  const r = findResult_(group, device);
+  if (!r) throw new Error('Не знайшли твій результат. Спершу пройди квіз.');
+  const Q = quiz_();
+  const safeLinks = function (i) {
+    const arr = links && Array.isArray(links[i]) ? links[i] : [];
+    return arr.slice(0, 3).map(function (l) {
+      const t = String((l && l[0]) || '').slice(0, 120), u = String((l && l[1]) || '').slice(0, 300);
+      const m = /^https:\/\/([^\/?#]+)(?:[\/?#]|$)/i.exec(u);
+      if (!t || !m) return null;
+      const host = m[1].toLowerCase();
+      const ok = TRUSTED_HOSTS.some(function (h) { return host === h || host.slice(-(h.length + 1)) === '.' + h; });
+      return ok ? [t, u] : null;
+    }).filter(Boolean);
+  };
+  const times = Array.isArray(r.times) ? r.times : [];
+  const correctT = [];
+  Q.forEach(function (q, i) { const t = times[i]; if (r.answers[i] === q.c && typeof t === 'number' && t > 0) correctT.push(t); });
+  const avg = correctT.length ? correctT.reduce(function (a, b) { return a + b; }, 0) / correctT.length : 0;
+  const wrong = [], slow = [];
+  Q.forEach(function (q, i) {
+    const a = r.answers[i];
+    const text = q.kind === 'image' ? q.q + ' (питання з зображенням)' : q.q;
+    if (a !== q.c) {
+      wrong.push({ n: i + 1, text: text, yours: Number.isInteger(a) && a >= 0 && a < q.o.length ? String(q.o[a]) : '', right: String(q.o[q.c]), links: safeLinks(i) });
+    } else if (avg > 0 && typeof times[i] === 'number' && times[i] > avg * SLOW_RATIO) {
+      slow.push({ n: i + 1, text: text, right: String(q.o[q.c]), t: times[i], links: safeLinks(i) });
+    }
+  });
+  slow.sort(function (a, b) { return b.t - a.t; });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheetOf_(AN_SHEET, AN_HEADERS);
+    const rows = readSheet_(AN_SHEET, AN_HEADERS);
+    if (rows.some(function (x) { return String(x[0]) === r.id; })) throw new Error('Розбір цього проходження вже надіслано — зазирни в пошту (і в «Спам»).');
+    const dayAgo = Date.now() - 24 * 3600 * 1000;
+    if (rows.filter(function (x) { return String(x[1]).toLowerCase() === email && new Date(x[3]).getTime() > dayAgo; }).length >= 3) throw new Error('На цю адресу сьогодні вже надіслали кілька розборів. Спробуй завтра.');
+    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Сьогодні ліміт листів вичерпано. Спробуй завтра.');
+    const first = String(r.name || '').trim().split(/\s+/)[0] || '';
+    const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+    MailApp.sendEmail({
+      to: email,
+      subject: (name ? name + ', ' : '') + 'розбір твого квізу',
+      htmlBody: analysisLetter_({ name: name, score: r.score, max: maxScore_(Q), total: Q.length, wrong: wrong, slow: slow, avg: avg }),
+      name: 'Design Quiz'
+    });
+    sh.appendRow([r.id, email, r.name, new Date(), wrong.length, slow.length]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { sent: true, wrong: wrong.length, slow: slow.length };
+}
+
+/** Верстка листа з розбором — у стилі листа студентам. */
+function analysisLetter_(d) {
+  const SITE = 'https://olex-world.github.io/design-quiz/';
+  const OR = '#DC5D3E', GR = 'linear-gradient(45deg,#E79263,#D22718)';
+  const F = "'Onest','Helvetica Neue',Helvetica,Arial,sans-serif", M = "'JetBrains Mono',Menlo,Consolas,monospace";
+  const INK = '#21201C', MU = '#63635E', LN = '#DAD9D6', BG = '#F1F0EF', RED = '#B42318', GRN = '#067647';
+  const e = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  const mmss = function (t) { t = Math.max(1, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); };
+  const meta = function (parts) { return '<div style="font:500 12px/1.4 ' + M + ';color:' + MU + ';margin:0 0 8px;">' + parts.filter(Boolean).map(e).join(' &middot; ') + '</div>'; };
+  const card = function (inner) { return '<tr><td style="padding:0 0 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff;border:1px solid ' + LN + ';border-radius:16px;"><tr><td style="padding:18px 20px;">' + inner + '</td></tr></table></td></tr>'; };
+  const heading = function (t, sub) { return '<tr><td style="padding:18px 4px 10px;"><div style="font:800 22px/1.2 ' + F + ';color:' + INK + ';">' + e(t) + '</div>' + (sub ? '<div style="font:400 14px/1.5 ' + F + ';color:' + MU + ';margin-top:4px;">' + e(sub) + '</div>' : '') + '</td></tr>'; };
+  const srcs = function (ls) {
+    if (!ls || !ls.length) return '';
+    return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid ' + LN + ';"><div style="font:600 11px/1.4 ' + M + ';color:' + MU + ';text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Що почитати</div>' +
+      ls.map(function (l) { return '<div style="padding:2px 0;"><a href="' + e(l[1]) + '" style="font:400 14px/1.45 ' + F + ';color:' + INK + ';text-decoration:underline;">' + e(l[0]) + '</a></div>'; }).join('') + '</div>';
+  };
+  const q = function (x) { return '<div style="font:600 16px/1.4 ' + F + ';color:' + INK + ';margin:0 0 10px;">' + e(x) + '</div>'; };
+  const line = function (label, val, col) { return '<div style="font:400 15px/1.5 ' + F + ';color:' + INK + ';margin:2px 0;"><span style="color:' + MU + ';">' + e(label) + '</span> <b style="color:' + col + ';">' + e(val) + '</b></div>'; };
+  let rows = card(meta(['твій результат']) + '<div style="font:800 40px/1 ' + F + ';color:' + OR + ';">' + e(d.score) + '<span style="font:500 18px/1 ' + F + ';color:' + INK + ';"> з ' + e(d.max) + '</span></div>' +
+    '<div style="font:400 14px/1.5 ' + F + ';color:' + MU + ';margin-top:8px;">Помилок: ' + d.wrong.length + ' з ' + d.total + (d.avg ? ' · середній час на правильну відповідь ' + mmss(d.avg) : '') + '</div>');
+  if (d.wrong.length) {
+    rows += heading('Де варто розібратися', 'Питання, на які відповідь була неправильною, — з правильною відповіддю й матеріалами.');
+    d.wrong.forEach(function (w) {
+      rows += card(q(w.text) + line('Твоя відповідь:', w.yours || 'без відповіді', RED) + line('Правильна:', w.right, GRN) + srcs(w.links));
+    });
+  } else {
+    rows += card('<div style="font:600 16px/1.5 ' + F + ';color:' + INK + ';">Жодної помилки — чисто! 🔥</div>');
+  }
+  if (d.slow.length) {
+    rows += heading('Що підтягнути', 'Тут відповідь правильна, але на неї пішло помітно більше часу, ніж зазвичай (більше ніж на 35% довше за середній час правильних відповідей). Варто освіжити тему, щоб наступного разу відповідати впевнено.');
+    d.slow.forEach(function (w) {
+      rows += card(meta(['твій час ' + mmss(w.t), 'середній ' + mmss(d.avg)]) + q(w.text) + line('Правильна відповідь:', w.right, GRN) + srcs(w.links));
+    });
+  }
+  rows += '<tr><td style="padding:12px 4px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' + OR + '" style="border-radius:999px;background:' + OR + ';background-image:' + GR + ';"><a href="' + SITE + 'facts.html" style="display:inline-block;padding:15px 28px;font:600 16px/1 ' + F + ';color:#fff;text-decoration:none;border-radius:999px;">Почитати Фан Фактс &rarr;</a></td></tr></table></td></tr>';
+  const hello = d.name ? e(d.name) + ', привіт!' : 'Привіт!';
+  return '<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:' + BG + ';"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + BG + ';"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">' +
+    '<tr><td bgcolor="' + OR + '" style="background:' + OR + ';background-image:' + GR + ';border-radius:20px;padding:28px 28px 26px;"><div style="font:500 12px/1 ' + M + ';color:#FFE4D6;margin:0 0 12px;">design quiz · розбір</div><div style="font:800 32px/1.05 ' + F + ';color:#fff;">' + hello + '</div></td></tr>' +
+    '<tr><td style="padding:22px 4px 8px;font:400 16px/1.55 ' + F + ';color:' + INK + ';">Ось розбір твого проходження: спершу питання з помилками, потім ті, де відповідь правильна, але далася нелегко. До кожного — матеріали, щоб закрити прогалини.</td></tr>' +
+    rows +
+    '<tr><td style="padding:20px 4px 0;font:400 12px/1.6 ' + F + ';color:' + MU + ';">Лист прийшов один раз, бо цю адресу вказали на фінальному екрані квізу. Ми нікуди її не підписували.</td></tr>' +
+    '</table></td></tr></table></body></html>';
 }
 
 /** Відписка за посиланням з листа. */
