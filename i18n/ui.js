@@ -85,6 +85,7 @@ const UI_EXACT = {
   'Не вдалося завантажити квіз.': 'Couldn’t load the quiz.',
   'до квізу': 'to the quiz',
   'Цікаві факти про дизайн, психологію та продукти — з перевірених джерел.': 'Interesting facts about design, psychology and products, from trusted sources.',
+  'Щодня тут 5 нових фактів про дизайн, психологію та продукти — кожен з іншого перевіреного джерела. Завтра будуть інші.': 'Every day, 5 new facts about design, psychology and products, each from a different trusted source. Tomorrow there will be new ones.',
   'Скоро тут буде цікаво': 'Something interesting is coming soon',
   'Перші факти ще готуються. Зазирни трохи згодом.': 'The first facts are still being prepared. Check back a bit later.',
   'Фан Фактс · Design Quiz': 'Fun Facts · Design Quiz',
@@ -378,6 +379,7 @@ const UI_NOUNS = [
 ];
 
 const UI_PATTERNS = [
+  [/^факти на (.+)$/, (m, d) => `facts for ${d}`],
   [/^(\d+) (лист|листи|листів) · (\d+) (адреса|адреси|адрес)$/, (m, n, _, k) => `${n} ${n === '1' ? 'email' : 'emails'} · ${k} ${k === '1' ? 'address' : 'addresses'}`],
   [/^Показати всі \((\d+)\)$/, (m, n) => `Show all (${n})`],
   // квіз

@@ -1,6 +1,8 @@
 // Спільний клієнт до API. JSON іде як text/plain, щоб Apps Script приймав запит без CORS-preflight.
 // Перегляд «очима студента» з дашборда (у фреймі або з ?preview=1): нічого не рахуємо й не підписуємо.
 window.DQ_PREVIEW = /[?&]preview=1\b/.test(location.search) || (function () { try { return window.top !== window; } catch (e) { return true; } })();
+// Фан Фактс поки бачить лише власник — у «Студент вʼю» дашборда; студентам сторінка відкриється, коли DQ_FACTS_OPEN = true.
+if (window.DQ_PREVIEW) window.DQ_FACTS_OPEN = true;
 window.dqApi = async function (action, data) {
   if (window.DQ_PREVIEW && /^(visit|factsClick|subscribe|unsubscribe)$/.test(action)) return {};
   const url = window.DQ_API;

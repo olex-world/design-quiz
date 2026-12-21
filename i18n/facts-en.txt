@@ -118,3 +118,23 @@
 118 In the West, white is the color of a wedding dress, while in many Eastern countries it is the color of mourning. In China and India red means happiness and luck, while in the West it signals danger or urgency.
 119 Psychologist James Gibson coined the word “affordance” in 1977, and Norman brought it into design in 1988. He later admitted he had meant “perceived affordances”, and in 2008 introduced the term “signifier”.
 120 Occam's razor, which Laws of UX recommends for design, is named after the English friar William of Ockham, who lived roughly from 1287 to 1347. In Latin the principle is known as lex parsimoniae, “the law of parsimony”.
+121 An OECD study across 33 countries (almost 216,000 people) found that only 5% of adults have high digital skills, and 26% could not use a computer at all. Your fellow designers are definitely not the average user.
+122 Microsoft researchers analysed over 2 billion visits to 205,873 pages: the first 10 seconds are decisive. Visitors who get past them and stay for about half a minute have a chance of staying much longer.
+123 A centered logo has a cost: in a 2016 NN/g test (50 people, 14 fashion sites), users were six times more likely to fail to reach the homepage in one click than with a left-aligned logo.
+124 For people with normal vision, light mode mostly helps reading: the pupil contracts and text looks sharper. In a 2013 study this advantage grew the smaller the font was.
+125 In an NN/g test, a user searching the Siemens site for washing machine discounts missed a “£100 off” banner set in 98-point type at the top of the page. The reason: an auto-advancing carousel.
+126 According to Baymard's benchmark, 56% of online stores support search poorly. Non-product queries such as “returns” fare worst: 66% of sites struggle with them, versus only 12% for exact product names.
+127 42% of shoppers try to judge a product's size from its photos, yet 28% of large stores have no “in scale” photo next to a familiar object or a person.
+128 The first click matters a lot: according to Bob Bailey's research, when it is correct 87% of people complete the task, and when it is wrong only 46% do.
+129 Jeff Sauro showed 256 people airline and retail websites: some looked for 5 seconds, others with no time limit. The two groups' SUS scores almost matched, differing by less than 3 points.
+130 John Karlin, who from 1947 headed the user preference department at Bell Labs, wanted to know how short a telephone cord could be. So he secretly shortened his colleagues' cords at night until they started to complain.
+131 Colin Cherry studied the “cocktail party effect” in 1953: he played different speech into each ear and watched people follow only one stream. The same selective attention lies behind banner blindness.
+132 In 2000, blind Australian Bruce Maguire won a case against the Sydney Olympics website: it lacked alt text and access to event results. The organisers were ordered to pay him 20,000 Australian dollars.
+133 In 2005, the British financial company Legal & General rebuilt its website to accessibility guidelines. Search traffic grew 25% within a day and later by 50%, and the project fully paid for itself within 12 months.
+134 In 1921 the US government introduced two paper standards at once: 8.5×11 and 8×10.5 inches. It only fully switched to the single 8.5×11 format in 1980.
+135 The em and en dashes are named not after the letters M and N but after typographic units: an em equalled the height of the metal type, an en half of it. To avoid mixing them up by ear, noisy print shops said “mutton” and “nut”.
+136 Apple's well-known 44×44 pt is the default control size, while the minimum on iOS is 28×28 pt. TV requirements are larger: 66×66 pt by default and at least 56×56 pt.
+137 The PearsonLloyd studio created signs for two UK hospitals explaining how the emergency department works. Aggressive behaviour dropped by 50%, and every £1 invested brought £3 in benefits.
+138 Don Norman wrote about Ford's “Third-Age Suit”, which “ages” a person by 30 years so young engineers can feel what it is like. Norman praised the idea but never saw noticeable changes in the cars themselves.
+139 For its launch in China, the Paper app changed the background, graphics, screenshot order and language on its store page, and conversion grew by 33%. In the Netherlands, the Dutch and English versions performed the same.
+140 Isaac Newton invented the colour wheel in 1666, after passing sunlight through a prism. The poet Goethe was already writing about the psychology of colour in 1810 in his “Theory of Colours”.
