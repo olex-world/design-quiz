@@ -1156,7 +1156,14 @@ function collapse(kind, rows, limit, moreId) {
   b.setAttribute('aria-expanded', String(expanded[kind]));
   if (expanded[kind]) b.textContent = 'Згорнути';
   else b.append(document.createTextNode(kind === 'q' || kind === 'an' ? 'Показати всі' : 'Показати всіх'), el('span', 'c', String(n)));
-  b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : kind === 'an' ? foldAn() : foldQs(); });
+  b.addEventListener('click', () => {
+    const wasOpen = expanded[kind];
+    expanded[kind] = !expanded[kind];
+    const run = () => (kind === 'people' ? foldPeople() : kind === 'an' ? foldAn() : foldQs());
+    // при «Згорнути» кнопка лишається під курсором, а не відлітає вгору разом зі сторінкою
+    if (wasOpen) keepInView(more, run); else run();
+    const nb = more.querySelector('button'); if (nb) nb.focus({ preventScroll: true });
+  });
   more.appendChild(b); more.hidden = false;
 }
 function foldPeople() {
@@ -1258,6 +1265,14 @@ function openPerson(id) {
   foldPeople();
   scrollToPerson(id);
 }
+/* зміна вмісту без стрибка: елемент-якір лишається на тому ж місці екрана */
+function keepInView(anchor, change) {
+  const y0 = anchor && anchor.isConnected ? anchor.getBoundingClientRect().top : null;
+  change();
+  if (y0 === null || !anchor.isConnected || !anchor.offsetParent) return;
+  const dy = anchor.getBoundingClientRect().top - y0;
+  if (Math.abs(dy) > 0.5) window.scrollTo({ top: window.scrollY + dy, behavior: 'instant' });
+}
 function scrollToPerson(id) {
   const row = [...document.querySelectorAll('#peopleBox tr.prow')].find((t) => t.dataset.id === id);
   if (!row) return;
@@ -1331,7 +1346,7 @@ function renderPeople() {
       if (by === sortKey) btn.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
       btn.addEventListener('click', () => {
         peopleSort = { by: sortKey, dir: by === sortKey ? (dir === 'asc' ? 'desc' : 'asc') : (sortKey === 'name' || sortKey === 'time' ? 'asc' : 'desc') };
-        renderPeople();
+        renderPeople(); foldPeople();
       });
       th.appendChild(btn);
     }
@@ -1346,7 +1361,18 @@ function renderPeople() {
     const chev = el('td', 'chev'); const cb = el('button', null, '›'); cb.type = 'button';
     cb.setAttribute('aria-expanded', String(isOpen)); cb.setAttribute('aria-label', `${isOpen ? 'Згорнути' : 'Розгорнути'} відповіді: ${x.name}`);
     chev.appendChild(cb); tr.appendChild(chev);
-    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); foldPeople(); if (!was) scrollToPerson(x.id); };
+    // розгортаємо на місці, без перебудови таблиці; рядок, по якому клікнули, лишається там само на екрані
+    const toggle = () => keepInView(tr, () => {
+      const was = openPeople.has(x.id);
+      openPeople.clear();
+      box.querySelectorAll('tr.pdetail').forEach((d) => d.remove());
+      box.querySelectorAll('tr.prow.open').forEach((r) => { r.classList.remove('open'); const bb = r.querySelector('.chev button'); if (bb) { bb.setAttribute('aria-expanded', 'false'); bb.setAttribute('aria-label', `Розгорнути відповіді: ${r.querySelector('.name').textContent}`); } });
+      if (!was) {
+        openPeople.add(x.id); tr.classList.add('open'); cb.setAttribute('aria-expanded', 'true'); cb.setAttribute('aria-label', `Згорнути відповіді: ${x.name}`);
+        tr.after(peopleDetail(x, cols.length));
+      }
+      foldPeople();
+    });
     tr.addEventListener('click', toggle);
     tr.appendChild(el('td', 'rank', i + 1));
     tr.appendChild(el('td', 'name', x.name));
