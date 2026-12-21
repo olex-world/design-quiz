@@ -180,6 +180,7 @@ function doPost(e) {
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = analysis_(b.group, device, b.email, b.links); break;
       case 'adminAnalysis': out = adminAnalysis(b.key, b.group, b.id, b.links); break;
+      case 'adminAnalyses': out = adminAnalyses(b.key); break;
       case 'adminSubscribers': out = adminSubscribers(b.key); break;
       case 'adminSendStudentLetters': out = adminSendStudentLetters(b.key, b.facts); break;
       case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
@@ -626,6 +627,20 @@ function adminAnalysis(key, groupIn, id, links) {
     name: 'Design Quiz'
   });
   return { sent: true, to: OWNER_EMAIL, wrong: A.wrong.length, slow: A.slow.length };
+}
+
+/** Хто отримав розбір: список з аркуша «Розбори», нові згори. Для входу на перегляд пошта прихована. */
+function adminAnalyses(key) {
+  const viewer = authView_(key) === 'viewer';
+  const mask = function (m) { return String(m || '').replace(/^(.).*(@.*)$/, '$1•••$2'); };
+  const rows = readSheet_(AN_SHEET, AN_HEADERS).map(function (r) {
+    const at = r[3] instanceof Date ? r[3].toISOString() : String(r[3] || '');
+    return { email: viewer ? mask(r[1]) : String(r[1] || ''), name: String(r[2] || ''), sentAt: at, wrong: Number(r[4]) || 0, slow: Number(r[5]) || 0 };
+  }).filter(function (x) { return x.email; });
+  rows.sort(function (a, b) { return String(b.sentAt).localeCompare(String(a.sentAt)); });
+  const uniq = {};
+  rows.forEach(function (x) { uniq[x.email.toLowerCase()] = 1; });
+  return { list: rows, people: Object.keys(uniq).length };
 }
 
 /** Верстка листа з розбором — у стилі листа студентам. */

@@ -233,6 +233,12 @@ const UI_EXACT = {
   'Скинути результати': 'Reset results',
   'Видаляє всі результати з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.': 'Deletes all results from the spreadsheet. Students will be able to retake the quiz with the same link.',
   'Підписки студентів': 'Student subscriptions',
+  'Отримали аналіз': 'Received an analysis',
+  'імʼя': 'name',
+  'надіслано': 'sent',
+  'помилок': 'mistakes',
+  'підтягнути': 'to brush up',
+  'Тут зʼявляться пошти студентів, які замовили розбір на фінальному екрані квізу.': 'Emails of students who requested an analysis on the quiz’s final screen will appear here.',
   'підписані': 'subscribed',
   'залишали пошту': 'left an email',
   'студенти лишають пошту на фінальному екрані квізу · список — в таблиці, аркуш «Підписки студентів»': 'students leave their email on the quiz’s final screen · the list is in the spreadsheet, sheet “Підписки студентів”',
@@ -376,6 +382,8 @@ const UI_NOUNS = [
 ];
 
 const UI_PATTERNS = [
+  [/^(\d+) (лист|листи|листів) · (\d+) (адреса|адреси|адрес)$/, (m, n, _, k) => `${n} ${n === '1' ? 'email' : 'emails'} · ${k} ${k === '1' ? 'address' : 'addresses'}`],
+  [/^Показати всі \((\d+)\)$/, (m, n) => `Show all (${n})`],
   // квіз
   [/^питання (\d+)$/, (m, n) => `question ${n}`],
   [/^(бал|бали|балів)$/, (m) => 'points'],

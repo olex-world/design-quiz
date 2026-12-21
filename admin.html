@@ -161,6 +161,12 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .subs .panel-head { margin-bottom: 4px; }
 .subs .interest-row { grid-template-columns: repeat(2, minmax(0, 160px)); }
 .subs-note { margin: 0; line-height: 1.5; }
+.an-list .an-wrap { overflow-x: auto; }
+.an-list td.mail { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.an-list td.num { font: 400 13px/1 var(--mono); white-space: nowrap; }
+.an-list td.num.r { color: var(--red-11); }
+.an-list .an-more { margin-top: 12px; }
+@media (max-width: 640px) { .an-list th:nth-child(2), .an-list td:nth-child(2), .an-list th:nth-child(5), .an-list td:nth-child(5) { display: none; } }
 .subs-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .interest { display: grid; gap: 12px; align-content: start; }
 .interest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -751,6 +757,10 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
           <div class="panel-head"><h2>Підписки на оновлення</h2></div>
           <div class="empty"><b>Поки порожньо</b>Тут будуть підписки студентів на фан-факти, розсилки й оновлення питань.</div>
         </div>
+        <div class="panel an-list" id="anPanel">
+          <div class="panel-head"><h2>Отримали аналіз</h2><span class="eyebrow" id="anCount">—</span></div>
+          <div id="anBox"><p class="act-note">Завантажуємо…</p></div>
+        </div>
       </div>
     </section>
 
@@ -1045,7 +1055,7 @@ async function login(k) {
     startPolling();
     if (ls.get(TAB_STORE) === 'quiz') loadKey();
     if (ls.get(TAB_STORE) === 'facts') loadFacts();
-    if (ls.get(TAB_STORE) === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); }
+    if (ls.get(TAB_STORE) === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); loadAnalyses(); }
     if (ls.get(TAB_STORE) === 'actions') loadSubs();
     if (ls.get(TAB_STORE) === 'new') loadCands();
     else importBatches().then(() => dqApi('adminCandidates', { key })).then((c) => { if (!cands) { cands = c; $('tabNewCount').textContent = c.length || ''; } }).catch(() => {});
@@ -1491,7 +1501,7 @@ function setTab(name) {
   const act = document.querySelector(`.tabs [data-tab="${name}"]`); if (act && act.scrollIntoView && !matchMedia('(min-width: 900px)').matches) act.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (name === 'quiz') loadKey();
   if (name === 'new') { setDraft(draftMode); loadCands(); loadFacts(); }
-  if (name === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); loadSubs(); loadNews(); }
+  if (name === 'analytics') { loadTraffic(); loadActivity(); loadInterest(); loadSubs(); loadNews(); loadAnalyses(); }
   if (name === 'stats' && data) loadGroup(true);
 }
 document.querySelectorAll('.tabs [role=tab]').forEach((b) => {
@@ -1679,6 +1689,38 @@ async function importBatches() {
   } catch (e) { /* не заважаємо роботі дашборда */ }
 }
 let subsPending = 0;
+/* ── Отримали аналіз: кому надіслали розбір відповідей ── */
+let anAll = false;
+async function loadAnalyses() {
+  const box = $('anBox');
+  try {
+    const r = await dqApi('adminAnalyses', { key });
+    renderAnalyses(r);
+  } catch (e) { box.replaceChildren(el('p', 'act-note', (e && e.message) || 'Не вдалося завантажити')); $('anCount').textContent = '—'; }
+}
+function renderAnalyses(r) {
+  const box = $('anBox'), list = r.list || [];
+  $('anCount').textContent = list.length ? `${list.length} ${plural(list.length, 'лист', 'листи', 'листів')} · ${r.people} ${plural(r.people, 'адреса', 'адреси', 'адрес')}` : '0';
+  if (!list.length) { const em = el('div', 'empty'); em.append(el('b', null, 'Поки порожньо'), document.createTextNode('Тут зʼявляться пошти студентів, які замовили розбір на фінальному екрані квізу.')); box.replaceChildren(em); return; }
+  const LIMIT = 20, shown = anAll ? list : list.slice(0, LIMIT);
+  const table = el('table'); const thead = el('thead'); const hr = el('tr');
+  ['пошта', 'імʼя', 'надіслано', 'помилок', 'підтягнути'].forEach((t) => hr.appendChild(el('th', null, t)));
+  thead.appendChild(hr); const tb = el('tbody');
+  shown.forEach((x) => {
+    const tr = el('tr');
+    tr.append(el('td', 'mail', x.email), el('td', null, x.name || '—'), el('td', 'time', fmtWhen(x.sentAt)), el('td', 'num' + (x.wrong ? ' r' : ''), String(x.wrong)), el('td', 'num', String(x.slow)));
+    tb.appendChild(tr);
+  });
+  table.append(thead, tb); const w = el('div', 'an-wrap'); w.appendChild(table);
+  const out = [w];
+  if (list.length > LIMIT) {
+    const b = el('button', 'btn tertiary an-more', anAll ? 'Згорнути' : `Показати всі (${list.length})`); b.type = 'button';
+    b.addEventListener('click', () => { anAll = !anAll; renderAnalyses(r); });
+    out.push(b);
+  }
+  box.replaceChildren(...out);
+}
+
 async function loadSubs() {
   try {
     const r = await dqApi('adminSubscribers', { key });
