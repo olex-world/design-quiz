@@ -1530,9 +1530,10 @@ function setDraft(m) {
 }
 document.querySelectorAll('#draftSeg [data-draft]').forEach((b) => b.addEventListener('click', () => setDraft(b.dataset.draft)));
 
-/* сторінка дашборда в адресі: #statystyka тощо — назви з меню */
-const TAB_SLUG = { quiz: 'pravylni-vidpovidi', stats: 'statystyka', analytics: 'analityka', actions: 'dii', new: 'drafty' };
-const SLUG_ALIAS = { answers: 'quiz', statistics: 'stats', analytics: 'analytics', actions: 'actions', drafts: 'new' };
+/* сторінка дашборда в адресі: #statistics тощо — англійські назви пунктів меню */
+const TAB_SLUG = { quiz: 'correct-answers', stats: 'statistics', analytics: 'analytics', actions: 'actions', new: 'drafts' };
+/* старі адреси сторінок, щоб збережені посилання не ламались */
+const SLUG_ALIAS = { 'pravylni-vidpovidi': 'quiz', statystyka: 'stats', analityka: 'analytics', dii: 'actions', drafty: 'new', answers: 'quiz' };
 function tabFromHash() {
   const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   if (!h) return null;
