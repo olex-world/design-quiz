@@ -109,12 +109,21 @@ function levelOf_(v, points) {
 }
 
 /** Повний квіз: базові питання з коду + ті, що додані з дашборду. */
+/* Додані питання кешуємо на 5 хвилин: квіз відкривається без читання аркуша. Кеш скидається, коли питання додають з дашборда. */
+const EXTRA_CACHE = 'extraQ:v1';
 function quiz_() {
-  const extra = readSheet_(EXTRA_SHEET, EXTRA_HEADERS).map(function (r) {
-    return { q: String(r[1]), o: parseJson_(r[2], []).map(capFirst_), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]), level: String(r[6] || ''), source: String(r[7] || '') };
-  }).filter(function (q) { return q.q && q.o.length >= 2; });
+  const cache = CacheService.getScriptCache();
+  let extra = null;
+  try { const hit = cache.get(EXTRA_CACHE); if (hit) extra = JSON.parse(hit); } catch (err) { extra = null; }
+  if (!extra) {
+    extra = readSheet_(EXTRA_SHEET, EXTRA_HEADERS).map(function (r) {
+      return { q: String(r[1]), o: parseJson_(r[2], []).map(capFirst_), c: Number(r[3]) || 0, p: Number(r[4]) || 1, extraId: String(r[0]), level: String(r[6] || ''), source: String(r[7] || '') };
+    }).filter(function (q) { return q.q && q.o.length >= 2; });
+    try { cache.put(EXTRA_CACHE, JSON.stringify(extra), 300); } catch (err) {}
+  }
   return QUIZ.concat(extra);
 }
+function dropQuizCache_() { try { CacheService.getScriptCache().remove(EXTRA_CACHE); } catch (err) {} }
 function maxScore_(Q) { return Q.reduce(function (s, q) { return s + q.p; }, 0); }
 
 /* ───────────── HTTP ───────────── */
@@ -228,10 +237,20 @@ function quizFor_(group, device) {
   };
 }
 
+/* Шукаємо лише в колонці «device» і читаємо тільки знайдені рядки — не всю таблицю результатів. */
 function findResult_(group, device) {
-  const rows = readRows_();
-  for (let i = 0; i < rows.length; i++) {
-    if (rows[i].group === group && rows[i].device === device) return rows[i];
+  device = String(device || '').trim();
+  if (!device) return null;
+  const sh = sheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return null;
+  const col = HEADERS.indexOf('device') + 1;
+  const hits = sh.getRange(2, col, last - 1, 1).createTextFinder(device).matchEntireCell(true).findAll();
+  for (let i = 0; i < hits.length; i++) {
+    const r = sh.getRange(hits[i].getRow(), 1, 1, HEADERS.length).getValues()[0];
+    if (r[0] === '') continue;
+    const o = rowObj_(r);
+    if (o.group === group && o.device === device) return o;
   }
   return null;
 }
@@ -473,6 +492,7 @@ function adminCandidateAdd(key, id, points) {
     if (!c) throw new Error('Питання не знайдено. Онови сторінку.');
     validateQuestion_(c);
     sheetOf_(EXTRA_SHEET, EXTRA_HEADERS).appendRow([c.id, c.text, JSON.stringify(c.options), c.correct, p, new Date(), c.level || '', c.source || '']);
+    dropQuizCache_();
     deleteById_(CAND_SHEET, CAND_HEADERS, c.id);
   } finally {
     lock.releaseLock();
@@ -1106,23 +1126,24 @@ function readRows_() {
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, HEADERS.length).getValues()
     .filter(function (r) { return r[0] !== ''; })
-    .map(function (r) {
-      let answers = [];
-      try { answers = JSON.parse(r[9] || '[]'); } catch (err) { answers = []; }
-      let times = [];
-      try { times = JSON.parse(r[11] || '[]'); } catch (err) { times = []; }
-      return {
-        id: String(r[0]),
-        group: String(r[1]),
-        name: String(r[2]),
-        score: Number(r[3]) || 0,
-        durationSec: Number(r[5]) || 0,
-        finishedAt: r[7] instanceof Date ? r[7].toISOString() : String(r[7] || ''),
-        answers: answers,
-        times: Array.isArray(times) ? times : [],
-        device: String(r[10] || '').trim()
-      };
-    });
+    .map(rowObj_);
+}
+function rowObj_(r) {
+  let answers = [];
+  try { answers = JSON.parse(r[9] || '[]'); } catch (err) { answers = []; }
+  let times = [];
+  try { times = JSON.parse(r[11] || '[]'); } catch (err) { times = []; }
+  return {
+    id: String(r[0]),
+    group: String(r[1]),
+    name: String(r[2]),
+    score: Number(r[3]) || 0,
+    durationSec: Number(r[5]) || 0,
+    finishedAt: r[7] instanceof Date ? r[7].toISOString() : String(r[7] || ''),
+    answers: answers,
+    times: Array.isArray(times) ? times : [],
+    device: String(r[10] || '').trim()
+  };
 }
 
 function groups_() {

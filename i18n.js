@@ -5,7 +5,19 @@
   const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'content'];
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
-  const D = window.DQ_EN || { exact: {}, patterns: [] };
+  // Словник (i18n-en.js, ~100 КБ) вантажимо лише тим, хто читає англійською: до сторінки — якщо мову вже обрано, інакше — при перемиканні.
+  let D = null;
+  function useDict() { if (D || !window.DQ_EN) return !!D; D = window.DQ_EN; if (D.setTr) D.setTr(tr); return true; }
+  let dictP = null;
+  function loadDict() {
+    if (useDict()) return Promise.resolve();
+    if (!dictP) dictP = new Promise((res, rej) => {
+      const sc = document.createElement('script'); sc.src = 'i18n-en.js';
+      sc.onload = () => { useDict(); res(); }; sc.onerror = () => { dictP = null; rej(new Error('i18n')); };
+      document.head.appendChild(sc);
+    });
+    return dictP;
+  }
   let lang = 'uk';
   try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'uk'; } catch (e) {}
 
@@ -13,7 +25,7 @@
   const missing = new Set();
   function tr(s) {
     const k = norm(String(s || ''));
-    if (!k || !CYR.test(k)) return null;
+    if (!k || !CYR.test(k) || !D) return null;
     if (Object.prototype.hasOwnProperty.call(D.exact, k)) return D.exact[k];
     for (const [re, fn] of D.patterns) {
       const m = k.match(re);
@@ -22,7 +34,7 @@
     missing.add(k);
     return null;
   }
-  if (D.setTr) D.setTr(tr);
+  useDict();
 
   // Оригінали, щоб повернути українську без перезавантаження.
   const origText = new WeakMap();   // текстовий вузол → { uk, en }
@@ -81,7 +93,7 @@
     document.documentElement.lang = lang;
     if (lang === 'en') walk(document.documentElement); else restore(document.documentElement);
   }
-  if (lang === 'en') { document.documentElement.lang = 'en'; walk(document.documentElement); }
+  if (lang === 'en') { document.documentElement.lang = 'en'; if (useDict()) walk(document.documentElement); else loadDict().then(() => { if (lang === 'en') walk(document.documentElement); }).catch(() => {}); }
 
   // ── перемикач у футері: прапор поточної мови, SVG ──
   const FLAG_UA = '<svg class="flag" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="15" fill="#0057B7"/><rect y="15" width="30" height="15" fill="#FFD700"/></svg>';
@@ -101,8 +113,9 @@
   function set(l) {
     l = l === 'en' ? 'en' : 'uk'; if (l === lang) return;
     lang = l; try { localStorage.setItem(KEY, l); } catch (e) {}
-    apply(); syncToggle();
-    window.dispatchEvent(new CustomEvent('dq:lang', { detail: { lang } }));
+    syncToggle();
+    const done = () => { if (lang !== l) return; apply(); window.dispatchEvent(new CustomEvent('dq:lang', { detail: { lang } })); };
+    if (l === 'en' && !useDict()) loadDict().then(done, () => { lang = 'uk'; syncToggle(); }); else done();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountToggle); else mountToggle();
   window.addEventListener('storage', (e) => { if (e.key === KEY) set(e.newValue); });
