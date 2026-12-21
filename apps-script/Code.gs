@@ -89,6 +89,8 @@ const AN_HEADERS = ['resultId', 'email', 'name', 'sentAt', 'wrong', 'slow'];
 const TRUSTED_HOSTS = ['nngroup.com', 'lawsofux.com', 'w3.org', 'ixdf.org', 'interaction-design.org', 'practicaltypography.com', 'mbtype.com', 'baymard.com', 'measuringu.com', 'designcouncil.org.uk', 'material.io', 'developer.apple.com', 'smashingmagazine.com', 'smashingconf.com', 'jnd.org', 'basicbooks.com', 'hachettebookgroup.com', 'sensible.com', 'momtestbook.com'];
 // «Довга» правильна відповідь — на стільки довша за середній час правильних (0.35 = +35%).
 const SLOW_RATIO = 1.35;
+// Пошта власника — сюди йдуть службові листи й перегляд розбору.
+const OWNER_EMAIL = 'olex.web.world@gmail.com';
 const VISIT_SHEET = 'Відвідування';
 const VISIT_HEADERS = ['device', 'page', 'at'];
 const CLICK_SHEET = 'Інтерес до фан фактс';
@@ -177,6 +179,7 @@ function doPost(e) {
       case 'analysis':
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = analysis_(b.group, device, b.email, b.links); break;
+      case 'adminAnalysis': out = adminAnalysis(b.key, b.group, b.id, b.links); break;
       case 'adminSubscribers': out = adminSubscribers(b.key); break;
       case 'adminSendStudentLetters': out = adminSendStudentLetters(b.key, b.facts); break;
       case 'adminCandidatesImportBatch': out = adminCandidatesImportBatch(b.key, b.batch, b.list); break;
@@ -547,6 +550,35 @@ function analysis_(groupIn, device, email, links) {
   const group = normalizeGroup_(groupIn);
   const r = findResult_(group, device);
   if (!r) throw new Error('Не знайшли твій результат. Спершу пройди квіз.');
+  const A = analysisData_(r, links);
+  const wrong = A.wrong, slow = A.slow, avg = A.avg, Q = A.Q;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheetOf_(AN_SHEET, AN_HEADERS);
+    const rows = readSheet_(AN_SHEET, AN_HEADERS);
+    if (rows.some(function (x) { return String(x[0]) === r.id; })) throw new Error('Розбір цього проходження вже надіслано — зазирни в пошту (і в «Спам»).');
+    const dayAgo = Date.now() - 24 * 3600 * 1000;
+    if (rows.filter(function (x) { return String(x[1]).toLowerCase() === email && new Date(x[3]).getTime() > dayAgo; }).length >= 3) throw new Error('На цю адресу сьогодні вже надіслали кілька розборів. Спробуй завтра.');
+    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Сьогодні ліміт листів вичерпано. Спробуй завтра.');
+    const first = String(r.name || '').trim().split(/\s+/)[0] || '';
+    const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+    MailApp.sendEmail({
+      to: email,
+      subject: (name ? name + ', ' : '') + 'розбір твого квізу',
+      htmlBody: analysisLetter_({ name: name, score: r.score, max: maxScore_(Q), total: Q.length, wrong: wrong, slow: slow, avg: avg }),
+      name: 'Design Quiz'
+    });
+    sh.appendRow([r.id, email, r.name, new Date(), wrong.length, slow.length]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { sent: true, wrong: wrong.length, slow: slow.length };
+}
+
+/** Дані для розбору: неправильні відповіді й правильні, але «довгі». */
+function analysisData_(r, links) {
   const Q = quiz_();
   const safeLinks = function (i) {
     const arr = links && Array.isArray(links[i]) ? links[i] : [];
@@ -574,29 +606,26 @@ function analysis_(groupIn, device, email, links) {
     }
   });
   slow.sort(function (a, b) { return b.t - a.t; });
+  return { Q: Q, wrong: wrong, slow: slow, avg: avg };
+}
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const sh = sheetOf_(AN_SHEET, AN_HEADERS);
-    const rows = readSheet_(AN_SHEET, AN_HEADERS);
-    if (rows.some(function (x) { return String(x[0]) === r.id; })) throw new Error('Розбір цього проходження вже надіслано — зазирни в пошту (і в «Спам»).');
-    const dayAgo = Date.now() - 24 * 3600 * 1000;
-    if (rows.filter(function (x) { return String(x[1]).toLowerCase() === email && new Date(x[3]).getTime() > dayAgo; }).length >= 3) throw new Error('На цю адресу сьогодні вже надіслали кілька розборів. Спробуй завтра.');
-    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Сьогодні ліміт листів вичерпано. Спробуй завтра.');
-    const first = String(r.name || '').trim().split(/\s+/)[0] || '';
-    const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
-    MailApp.sendEmail({
-      to: email,
-      subject: (name ? name + ', ' : '') + 'розбір твого квізу',
-      htmlBody: analysisLetter_({ name: name, score: r.score, max: maxScore_(Q), total: Q.length, wrong: wrong, slow: slow, avg: avg }),
-      name: 'Design Quiz'
-    });
-    sh.appendRow([r.id, email, r.name, new Date(), wrong.length, slow.length]);
-  } finally {
-    lock.releaseLock();
-  }
-  return { sent: true, wrong: wrong.length, slow: slow.length };
+/** Власник: надіслати собі розбір будь-якого проходження (перегляд листа). Лише на OWNER_EMAIL. */
+function adminAnalysis(key, groupIn, id, links) {
+  auth_(key);
+  const group = normalizeGroup_(groupIn);
+  const r = readRows_().filter(function (x) { return x.group === group && x.id === String(id || ''); })[0];
+  if (!r) throw new Error('Не знайшли це проходження.');
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Сьогодні ліміт листів вичерпано.');
+  const A = analysisData_(r, links);
+  const first = String(r.name || '').trim().split(/\s+/)[0] || '';
+  const name = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+  MailApp.sendEmail({
+    to: OWNER_EMAIL,
+    subject: (name ? name + ', ' : '') + 'розбір твого квізу',
+    htmlBody: analysisLetter_({ name: name, score: r.score, max: maxScore_(A.Q), total: A.Q.length, wrong: A.wrong, slow: A.slow, avg: A.avg }),
+    name: 'Design Quiz'
+  });
+  return { sent: true, to: OWNER_EMAIL, wrong: A.wrong.length, slow: A.slow.length };
 }
 
 /** Верстка листа з розбором — у стилі листа студентам. */
