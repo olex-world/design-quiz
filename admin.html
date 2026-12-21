@@ -165,7 +165,10 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .an-list td.mail { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .an-list td.num { font: 400 13px/1 var(--mono); white-space: nowrap; }
 .an-list td.num.r { color: var(--red-11); }
-.an-list .an-more { margin-top: 12px; }
+.an-head { align-items: center; }
+.an-ctl { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-left: auto; }
+.an-ctl .btn { flex: none; }
+@media (max-width: 520px) { .an-ctl { width: 100%; justify-content: space-between; margin-left: 0; } }
 @media (max-width: 640px) { .an-list th:nth-child(2), .an-list td:nth-child(2), .an-list th:nth-child(5), .an-list td:nth-child(5) { display: none; } }
 .subs-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .interest { display: grid; gap: 12px; align-content: start; }
@@ -418,7 +421,7 @@ html, body { overflow-x: clip; }
 
 .strip { position: relative; margin: 34px 4px 4px; }
 .strip-track { position: relative; border-bottom: 2px solid var(--fg); }
-.strip-dot { position: absolute; width: 16px; height: 16px; margin-left: -8px; padding: 0; border-radius: 50%; background: var(--accent-grad) border-box; border: 2px solid var(--panel); cursor: default; }
+.strip-dot { position: absolute; width: 16px; height: 16px; margin-left: -8px; padding: 0; border-radius: 50%; background: var(--accent-grad) border-box; border: 2px solid var(--panel); cursor: pointer; }
 .strip-dot:hover, .strip-dot:focus-visible { transform: scale(1.35); outline: none; z-index: 3; }
 .strip-median { position: absolute; top: -26px; bottom: -6px; width: 0; border-left: 2px dashed var(--bad); z-index: 2; }
 .strip-median span { position: absolute; top: -4px; left: 6px; white-space: nowrap; font: 600 12px/1 var(--mono); color: var(--red-11); }
@@ -758,8 +761,11 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
           <div class="empty"><b>Поки порожньо</b>Тут будуть підписки студентів на фан-факти, розсилки й оновлення питань.</div>
         </div>
         <div class="panel an-list" id="anPanel">
-          <div class="panel-head"><h2>Отримали аналіз</h2><span class="eyebrow" id="anCount">—</span></div>
+          <div class="panel-head an-head"><h2>Отримали аналіз</h2>
+            <div class="an-ctl"><span class="eyebrow" id="anCount">—</span><button class="btn secondary" type="button" id="anExport" disabled>Експортувати в XLS</button></div>
+          </div>
           <div id="anBox"><p class="act-note">Завантажуємо…</p></div>
+          <div class="more-row" id="anMore" hidden></div>
         </div>
       </div>
     </section>
@@ -1140,7 +1146,7 @@ window.addEventListener('dq:lang', () => {
 });
 
 /* довгі списки на «Статистиці» згорнуті: видно перші кілька, решта — за кнопкою */
-const expanded = { people: false, q: false, rank: false };
+const expanded = { people: false, q: false, rank: false, an: false };
 function collapse(kind, rows, limit, moreId) {
   const more = $(moreId); more.innerHTML = '';
   const n = rows.length;
@@ -1149,8 +1155,8 @@ function collapse(kind, rows, limit, moreId) {
   const b = el('button', 'linkbtn more-btn'); b.type = 'button';
   b.setAttribute('aria-expanded', String(expanded[kind]));
   if (expanded[kind]) b.textContent = 'Згорнути';
-  else b.append(document.createTextNode(kind === 'q' ? 'Показати всі' : 'Показати всіх'), el('span', 'c', String(n)));
-  b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : foldQs(); });
+  else b.append(document.createTextNode(kind === 'q' || kind === 'an' ? 'Показати всі' : 'Показати всіх'), el('span', 'c', String(n)));
+  b.addEventListener('click', () => { expanded[kind] = !expanded[kind]; kind === 'people' ? foldPeople() : kind === 'an' ? foldAn() : foldQs(); });
   more.appendChild(b); more.hidden = false;
 }
 function foldPeople() {
@@ -1158,6 +1164,7 @@ function foldPeople() {
   document.querySelectorAll('#peopleBox tbody > tr').forEach((tr) => { if (tr.classList.contains('prow')) { cur = [tr]; rows.push(cur); } else if (cur) cur.push(tr); });
   collapse('people', rows, 5, 'peopleMore');
 }
+function foldAn() { collapse('an', [...document.querySelectorAll('#anBox tbody tr')].map((r) => [r]), 5, 'anMore'); }
 function foldQs() { collapse('q', [...document.querySelectorAll('#qBox .qrow')].map((r) => [r]), 3, 'qMore'); }
 
 function renderAll() {
@@ -1208,6 +1215,7 @@ function renderStrip() {
     d.style.bottom = `${6 + (lvl - 1) * DOT}px`;
     d.setAttribute('aria-label', `${x.name}: ${x.score} ${plural(x.score, 'бал', 'бали', 'балів')}`);
     d.dataset.tip = `${x.name} · ${x.score}`;
+    d.dataset.id = x.id;
     track.appendChild(d);
   });
   track.style.height = `${tallest * DOT + 14}px`;
@@ -1232,6 +1240,7 @@ function renderStrip() {
   const hideTip = () => { tip.hidden = true; };
   track.addEventListener('mouseover', showTip); track.addEventListener('focusin', showTip);
   track.addEventListener('mouseout', hideTip); track.addEventListener('focusout', hideTip);
+  track.addEventListener('click', (e) => { const t = e.target.closest('.strip-dot'); if (t) { hideTip(); openPerson(t.dataset.id); } });
   const legend = el('div', 'legend');
   const a = el('span'); a.append(el('i', 'ld'), document.createTextNode('учасник'));
   const b = el('span'); b.append(el('i', 'lm'), document.createTextNode('медіана'));
@@ -1240,6 +1249,15 @@ function renderStrip() {
 }
 
 const openPeople = new Set();
+/* відкрити учасника в блоці «Учасники»: розгорнути його відповіді й прокрутити до нього */
+function openPerson(id) {
+  openPeople.clear(); openPeople.add(id);
+  renderPeople();
+  const rows = [...document.querySelectorAll('#peopleBox tr.prow')];
+  if (rows.findIndex((t) => t.dataset.id === id) >= 5) expanded.people = true;
+  foldPeople();
+  scrollToPerson(id);
+}
 function scrollToPerson(id) {
   const row = [...document.querySelectorAll('#peopleBox tr.prow')].find((t) => t.dataset.id === id);
   if (!row) return;
@@ -1328,7 +1346,7 @@ function renderPeople() {
     const chev = el('td', 'chev'); const cb = el('button', null, '›'); cb.type = 'button';
     cb.setAttribute('aria-expanded', String(isOpen)); cb.setAttribute('aria-label', `${isOpen ? 'Згорнути' : 'Розгорнути'} відповіді: ${x.name}`);
     chev.appendChild(cb); tr.appendChild(chev);
-    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); if (!was) scrollToPerson(x.id); };
+    const toggle = () => { const was = openPeople.has(x.id); openPeople.clear(); if (!was) openPeople.add(x.id); renderPeople(); foldPeople(); if (!was) scrollToPerson(x.id); };
     tr.addEventListener('click', toggle);
     tr.appendChild(el('td', 'rank', i + 1));
     tr.appendChild(el('td', 'name', x.name));
@@ -1472,7 +1490,7 @@ let keyData = null;
     const names = [...document.querySelectorAll('.tabs [role=tab]')].map((b) => b.dataset.tab);
     const cur = names.indexOf(ls.get(TAB_STORE) || 'quiz');
     const next = names[cur + (dx < 0 ? 1 : -1)];
-    if (next) { setTab(next); window.scrollTo({ top: 0 }); }
+    if (next) setTab(next);
   }, { passive: true });
 })();
 /* драфти: перемикач «Питання / Факти» */
@@ -1486,7 +1504,17 @@ function setDraft(m) {
 }
 document.querySelectorAll('#draftSeg [data-draft]').forEach((b) => b.addEventListener('click', () => setDraft(b.dataset.draft)));
 
-function setTab(name) {
+/* сторінка дашборда в адресі: #statystyka тощо — назви з меню */
+const TAB_SLUG = { quiz: 'pravylni-vidpovidi', stats: 'statystyka', analytics: 'analityka', actions: 'dii', new: 'drafty' };
+const SLUG_ALIAS = { answers: 'quiz', statistics: 'stats', analytics: 'analytics', actions: 'actions', drafts: 'new' };
+function tabFromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  if (!h) return null;
+  const hit = Object.keys(TAB_SLUG).find((k) => TAB_SLUG[k] === h);
+  return hit || SLUG_ALIAS[h] || null;
+}
+function setTab(name, opts) {
+  opts = opts || {};
   if (name === 'top') name = 'stats';
   if (name === 'actions' && typeof isViewer === 'function' && isViewer()) name = 'quiz';
   if (name === 'facts') { draftMode = 'f'; name = 'new'; }
@@ -1497,7 +1525,12 @@ function setTab(name) {
     b.tabIndex = on ? 0 : -1;
     $('panel-' + b.dataset.tab).hidden = !on;
   });
+  const prev = document.body.dataset.tab;
+  document.body.dataset.tab = name;
   ls.set(TAB_STORE, name);
+  const slug = '#' + TAB_SLUG[name];
+  if (location.hash !== slug) { try { history[opts.replace || !prev ? 'replaceState' : 'pushState'](null, '', slug); } catch (e) {} }
+  if (prev && prev !== name && !opts.keepScroll) window.scrollTo({ top: 0 });
   const act = document.querySelector(`.tabs [data-tab="${name}"]`); if (act && act.scrollIntoView && !matchMedia('(min-width: 900px)').matches) act.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (name === 'quiz') loadKey();
   if (name === 'new') { setDraft(draftMode); loadCands(); loadFacts(); }
@@ -1690,35 +1723,82 @@ async function importBatches() {
 }
 let subsPending = 0;
 /* ── Отримали аналіз: кому надіслали розбір відповідей ── */
-let anAll = false;
+let anData = null;
 async function loadAnalyses() {
   const box = $('anBox');
   try {
-    const r = await dqApi('adminAnalyses', { key });
-    renderAnalyses(r);
-  } catch (e) { box.replaceChildren(el('p', 'act-note', (e && e.message) || 'Не вдалося завантажити')); $('anCount').textContent = '—'; }
+    anData = await dqApi('adminAnalyses', { key });
+    renderAnalyses();
+  } catch (e) { anData = null; box.replaceChildren(el('p', 'act-note', (e && e.message) || 'Не вдалося завантажити')); $('anCount').textContent = '—'; $('anExport').disabled = true; $('anMore').hidden = true; }
 }
-function renderAnalyses(r) {
-  const box = $('anBox'), list = r.list || [];
-  $('anCount').textContent = list.length ? `${list.length} ${plural(list.length, 'лист', 'листи', 'листів')} · ${r.people} ${plural(r.people, 'адреса', 'адреси', 'адрес')}` : '0';
-  if (!list.length) { const em = el('div', 'empty'); em.append(el('b', null, 'Поки порожньо'), document.createTextNode('Тут зʼявляться пошти студентів, які замовили розбір на фінальному екрані квізу.')); box.replaceChildren(em); return; }
-  const LIMIT = 20, shown = anAll ? list : list.slice(0, LIMIT);
+function renderAnalyses() {
+  const box = $('anBox'), r = anData || { list: [], people: 0 }, list = r.list || [];
+  $('anCount').textContent = `${list.length} ${plural(list.length, 'лист', 'листи', 'листів')} · ${r.people} ${plural(r.people, 'адреса', 'адреси', 'адрес')}`;
+  $('anExport').disabled = !list.length;
+  if (!list.length) { const em = el('div', 'empty'); em.append(el('b', null, 'Поки порожньо'), document.createTextNode('Тут зʼявляться пошти студентів, які замовили розбір на фінальному екрані квізу.')); box.replaceChildren(em); $('anMore').hidden = true; return; }
   const table = el('table'); const thead = el('thead'); const hr = el('tr');
   ['пошта', 'імʼя', 'надіслано', 'помилок', 'підтягнути'].forEach((t) => hr.appendChild(el('th', null, t)));
   thead.appendChild(hr); const tb = el('tbody');
-  shown.forEach((x) => {
+  list.forEach((x) => {
     const tr = el('tr');
     tr.append(el('td', 'mail', x.email), el('td', null, x.name || '—'), el('td', 'time', fmtWhen(x.sentAt)), el('td', 'num' + (x.wrong ? ' r' : ''), String(x.wrong)), el('td', 'num', String(x.slow)));
     tb.appendChild(tr);
   });
   table.append(thead, tb); const w = el('div', 'an-wrap'); w.appendChild(table);
-  const out = [w];
-  if (list.length > LIMIT) {
-    const b = el('button', 'btn tertiary an-more', anAll ? 'Згорнути' : `Показати всі (${list.length})`); b.type = 'button';
-    b.addEventListener('click', () => { anAll = !anAll; renderAnalyses(r); });
-    out.push(b);
-  }
-  box.replaceChildren(...out);
+  box.replaceChildren(w);
+  foldAn();
+}
+$('anExport').addEventListener('click', () => {
+  const list = (anData && anData.list) || []; if (!list.length) return;
+  const en = /^en/.test(LOC());
+  const head = en ? ['Email', 'Name', 'Sent', 'Mistakes', 'To brush up'] : ['Пошта', 'Імʼя', 'Надіслано', 'Помилок', 'Підтягнути'];
+  const rows = list.map((x) => { const d = new Date(x.sentAt); return [x.email, x.name || '', isNaN(d) ? '' : d, x.wrong, x.slow]; });
+  const blob = xlsxBlob(en ? 'Analyses' : 'Розбори', [head, ...rows], [34, 20, 18, 11, 13]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `design-quiz-${en ? 'analyses' : 'rozbory'}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+/* мінімальний .xlsx без бібліотек: один аркуш, рядки й числа, дати як дати Excel */
+function xlsxBlob(sheetName, rows, widths) {
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = (i) => String.fromCharCode(65 + i);
+  const cell = (v, ref, head) => {
+    if (v instanceof Date) { const serial = (v.getTime() - v.getTimezoneOffset() * 60000) / 86400000 + 25569; return `<c r="${ref}" s="2"><v>${serial}</v></c>`; }
+    if (typeof v === 'number') return `<c r="${ref}"><v>${v}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"${head ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  };
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'
+    + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>'
+    + rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => cell(v, col(ci) + (ri + 1), ri === 0)).join('') + '</row>').join('')
+    + '</sheetData></worksheet>';
+  const files = {
+    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheetName).slice(0, 31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd.mm.yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': sheet
+  };
+  return new Blob([zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+/* zip без стиснення (store) — Excel його читає */
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const crcT = zipStore.t || (zipStore.t = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  Object.keys(files).forEach((name) => {
+    const nb = enc.encode(name), data = enc.encode(files[name]), crc = crc32(data);
+    const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)];
+    const local = new Uint8Array([...u32(0x04034b50), ...common]);
+    parts.push(local, nb, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += local.length + nb.length + data.length;
+  });
+  const cSize = central.reduce((a, b) => a + b.length, 0), n = Object.keys(files).length;
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(n), ...u16(n), ...u32(cSize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end]);
 }
 
 async function loadSubs() {
@@ -2242,7 +2322,8 @@ document.querySelectorAll('#favFilter .chip').forEach((b) => b.addEventListener(
 
 /* ── запуск ── */
 const savedKey = ls.get(KEY_STORE);
-setTab(ls.get(TAB_STORE) || 'quiz');
+setTab(tabFromHash() || ls.get(TAB_STORE) || 'quiz', { replace: true });
+addEventListener('popstate', () => { const t = tabFromHash(); if (t) setTab(t, { replace: true }); });
 if (savedKey) login(savedKey); else { $('gate').hidden = false; $('keyInput').focus(); }
 </script>
 </body>

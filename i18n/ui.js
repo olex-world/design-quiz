@@ -229,6 +229,7 @@ const UI_EXACT = {
   'Видаляє всі результати з таблиці. Студенти зможуть пройти квіз заново за тим самим посиланням.': 'Deletes all results from the spreadsheet. Students will be able to retake the quiz with the same link.',
   'Підписки студентів': 'Student subscriptions',
   'Отримали аналіз': 'Received an analysis',
+  'Експортувати в XLS': 'Export to XLS',
   'імʼя': 'name',
   'надіслано': 'sent',
   'помилок': 'mistakes',
