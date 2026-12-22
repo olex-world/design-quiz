@@ -128,3 +128,9 @@ html body .site-foot .theme-toggle:not(.lang-toggle) svg { width: 16px; height: 
 html body .site-foot .lang-toggle svg.flag { width: 100%; height: 100%; } /* прапор заповнює кружечок */
 html body .site-foot .lang-toggle .flag-ua, html body .site-foot .lang-toggle .flag-gb { width: 18px; height: 18px; }
 @media (max-width: 520px) { html body .site-foot { --fh: 20px; --fo: 11px; --fl: 5.5px; gap: 8px; } html body .site-foot .foot-ctrls { gap: 8px; } }
+/* хедер і футер сторінок студента — суцільний фон на всю ширину вікна, щоб під ними нічого не просвічувало */
+body.student .topbar::before, body.student .site-foot::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: var(--bg); pointer-events: none;
+}
+body.student .site-foot { position: sticky; z-index: 20; }
+body.student .topbar::before { top: -80px; } /* закриває і відступ над хедером до верху вікна */
