@@ -170,6 +170,7 @@ a.brand:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset:
 .theme-toggle.is-dark .i-sun { display: block; }
 .theme-toggle.is-dark .i-moon { display: none; }
 @media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
+#limitModal .btn { text-decoration: none; }
 </style>
 </head>
 <body class="student" data-page="quiz">
@@ -252,6 +253,13 @@ a.brand:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset:
   </footer>
 </div>
 
+<div class="modal" id="limitModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="limitTitle" aria-describedby="limitText">
+  <div class="modal-card">
+    <h2 id="limitTitle">На сьогодні спроби закінчились</h2>
+    <p class="sub" id="limitText">Квіз можна пройти не більше 3 разів на день. Повертайся завтра — почнемо з чистого аркуша.</p>
+    <div class="btns"><a class="btn" href="home" id="limitOk">На головну</a></div>
+  </div>
+</div>
 <div class="modal" id="soonModal" hidden role="dialog" aria-modal="true" aria-labelledby="soonTitle" aria-describedby="soonText">
   <div class="modal-card">
     <h2 id="soonTitle">Ого, тобі цікаво 😈</h2>
@@ -337,6 +345,9 @@ function openSoon(kind) {
 if (!window.DQ_FACTS_OPEN) { $('factsLink').classList.add('is-locked'); $('factsLink').insertAdjacentHTML('beforeend', '<svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'); }
 /* «Про мене»: замок і віконце «скоро» — у nav.js */
 if (/^#(about|about-me|pro-mene)$/.test(location.hash)) location.replace('about-me');
+/* блокуючий попап ліміту спроб: закрити можна лише переходом на головну */
+function openLimit() { window.dqTrack && dqTrack('quiz_limit'); $('limitModal').hidden = false; $('limitOk').focus(); }
+document.addEventListener('keydown', (e) => { if (!$('limitModal').hidden && e.key === 'Tab') { e.preventDefault(); $('limitOk').focus(); } });
 function closeSoon() { $('soonModal').hidden = true; if (soonReturn && soonReturn.focus) soonReturn.focus(); }
 document.querySelectorAll('[data-facts]').forEach((a) => a.addEventListener('click', (e) => {
   window.dqTrack && dqTrack('facts_click', { where: a.id === 'factsLink' ? 'topbar' : 'done' });
@@ -391,10 +402,24 @@ $('nameInput').addEventListener('input', () => {
   $('startBtn').disabled = $('nameInput').value.trim().length < 2;
   $('startErr').textContent = '';
 });
-$('startForm').addEventListener('submit', (e) => {
+let starting = false;
+$('startForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (starting) return;
   const name = $('nameInput').value.replace(/\s+/g, ' ').trim();
   if (name.length < 2) { $('startErr').textContent = 'Напиши імʼя, щоб куратор бачив твій результат.'; return; }
+  /* не більше 3 спроб на день: сервер рахує кожен старт */
+  const btn = $('startBtn'), label = btn.innerHTML;
+  starting = true; btn.disabled = true; btn.textContent = 'Секунду…';
+  let r = null;
+  try { r = await dqApi('start', { group: GROUP, device: DEVICE }); }
+  catch (err) {
+    const msg = (err && err.message) || '';
+    if (/закрито/i.test(msg)) { starting = false; btn.innerHTML = label; btn.disabled = false; show('sClosed'); return; }
+    r = null; // немає звʼязку — не заважаємо почати, відповіді все одно перевірить сервер
+  }
+  starting = false; btn.innerHTML = label; btn.disabled = $('nameInput').value.trim().length < 2;
+  if (r && r.ok === false) { openLimit(); return; }
   window.dqTrack && dqTrack('quiz_start', { lang: window.dqI18n ? dqI18n.lang() : 'uk' });
   state = {
     name,
@@ -616,7 +641,7 @@ const QUIZ_CACHE = 'dq:quizCache:' + GROUP;
 function route(q) {
   quiz = q;
   window.dqNavQuiz && dqNavQuiz(!!q.open);
-  if (quiz.done) { store.del(progressKey()); showDone(quiz.done.score, true, quiz.done.name); return; }
+  /* уже проходив — нова спроба замінить попередній результат, тож просто починаємо з нуля */
   if (!quiz.open) { show('sClosed'); return; }
   const saved = store.get(progressKey());
   /* незавершений квіз не продовжуємо: пішов зі сторінки — наступного разу починаєш заново.
@@ -628,7 +653,7 @@ function route(q) {
 }
 async function boot() {
   const cached = store.get(QUIZ_CACHE);
-  const fast = cached && cached.open && !cached.done && Array.isArray(cached.questions) && cached.questions.length === cached.total;
+  const fast = cached && cached.open && Array.isArray(cached.questions) && cached.questions.length === cached.total;
   if (fast) route(cached);
   else {
     show('sLoading');
@@ -649,9 +674,8 @@ async function boot() {
   if (!fast) { route(fresh); return; }
   const same = fresh.total === cached.total && JSON.stringify(fresh.questions) === JSON.stringify(cached.questions);
   // студент іще на старті — показуємо те, що каже сервер (вже проходив, закрито, нові питання)
-  if (curScreen === 'sStart') { if (fresh.done || !fresh.open || !same) route(fresh); else quiz = fresh; return; }
+  if (curScreen === 'sStart') { if (!fresh.open || !same) route(fresh); else quiz = fresh; return; }
   // уже відповідає: якщо питання не змінились, просто оновлюємо дані; інакше — починаємо з чистого аркуша
-  if (fresh.done) { route(fresh); return; }
   if (same) { quiz = fresh; return; }
   store.del(progressKey()); route(fresh);
 }

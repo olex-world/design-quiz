@@ -93,6 +93,9 @@ const SLOW_RATIO = 1.35;
 const OWNER_EMAIL = 'olex.web.world@gmail.com';
 const VISIT_SHEET = 'Відвідування';
 const VISIT_HEADERS = ['device', 'page', 'at'];
+const ATTEMPT_SHEET = 'Спроби';
+const ATTEMPT_HEADERS = ['device', 'group', 'day', 'at'];
+const ATTEMPTS_PER_DAY = 3; // скільки разів на день один пристрій може почати квіз
 const CLICK_SHEET = 'Інтерес до фан фактс';
 const CLICK_HEADERS = ['device', 'where', 'at'];
 const PUB_SHEET = 'Опубліковані факти';
@@ -149,6 +152,9 @@ function doPost(e) {
       case 'quiz':
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = quizFor_(b.group, device); break;
+      case 'start':
+        if (!device) throw new Error('Не вдалося визначити пристрій.');
+        out = start_(b.group, device); break;
       case 'submit':
         if (!device) throw new Error('Не вдалося визначити пристрій.');
         out = submit_(b.payload || {}, device); break;
@@ -293,9 +299,11 @@ function submit_(payload, device) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // Одна спроба з одного пристрою в межах групи: повторне надсилання повертає перший результат.
+    // Повторне надсилання тієї самої спроби (той самий час початку) повертає вже збережений результат.
+    // Нова спроба з цього пристрою замінює попередній результат у групі — у таблиці лишається остання.
     const prev = findResult_(group, device);
-    if (prev) return { score: prev.score, max: MAX_SCORE, repeat: true };
+    if (prev && started && prev.startedAt && new Date(prev.startedAt).getTime() === started.getTime()) return { score: prev.score, max: MAX_SCORE, repeat: true };
+    if (prev) deleteResults_(group, device);
     if (!meta) saveGroupMeta_(group, { open: true, round: 0, createdAt: new Date().toISOString() });
     sheet_().appendRow([
       Utilities.getUuid(), group, name, score, MAX_SCORE, duration,
@@ -305,6 +313,47 @@ function submit_(payload, device) {
     lock.releaseLock();
   }
   return { score: score, max: MAX_SCORE };
+}
+
+/** Початок спроби: не більше ATTEMPTS_PER_DAY на день з одного пристрою (день — за Києвом). Пісочниця дашборда без обмеження. */
+function start_(group, device) {
+  group = normalizeGroup_(group);
+  if (group === 'preview') return { ok: true, left: ATTEMPTS_PER_DAY };
+  const meta = groups_()[group];
+  if (!isOpen_(meta, 0)) throw new Error('Прийом відповідей для цієї групи закрито.');
+  const day = Utilities.formatDate(new Date(), 'Europe/Kyiv', 'yyyy-MM-dd');
+  const sh = sheetOf_(ATTEMPT_SHEET, ATTEMPT_HEADERS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    let used = 0;
+    const last = sh.getLastRow();
+    if (last >= 2) {
+      sh.getRange(2, 1, last - 1, 1).createTextFinder(device).matchEntireCell(true).findAll().forEach(function (h) {
+        const r = sh.getRange(h.getRow(), 1, 1, ATTEMPT_HEADERS.length).getValues()[0];
+        const d = r[2] instanceof Date ? Utilities.formatDate(r[2], 'Europe/Kyiv', 'yyyy-MM-dd') : String(r[2]).replace(/^'/, '');
+        if (String(r[0]) === device && d === day) used++;
+      });
+    }
+    if (used >= ATTEMPTS_PER_DAY) return { ok: false, limit: ATTEMPTS_PER_DAY, left: 0 };
+    sh.appendRow([device, group, "'" + day, new Date()]);
+    return { ok: true, left: ATTEMPTS_PER_DAY - used - 1 };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Видаляє попередні результати пристрою в групі (знизу вгору, щоб номери рядків не зсувались). */
+function deleteResults_(group, device) {
+  const sh = sheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return;
+  const col = HEADERS.indexOf('device') + 1;
+  const rows = sh.getRange(2, col, last - 1, 1).createTextFinder(device).matchEntireCell(true).findAll().map(function (h) { return h.getRow(); });
+  rows.sort(function (a, b) { return b - a; }).forEach(function (row) {
+    const r = sh.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+    if (String(r[1]) === group && String(r[10]) === device) sh.deleteRow(row);
+  });
 }
 
 /* ───────────── Для дашборду ───────────── */
@@ -1139,6 +1188,7 @@ function rowObj_(r) {
     name: String(r[2]),
     score: Number(r[3]) || 0,
     durationSec: Number(r[5]) || 0,
+    startedAt: r[6] instanceof Date ? r[6].toISOString() : String(r[6] || ''),
     finishedAt: r[7] instanceof Date ? r[7].toISOString() : String(r[7] || ''),
     answers: answers,
     times: Array.isArray(times) ? times : [],
