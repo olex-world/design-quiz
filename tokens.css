@@ -114,3 +114,16 @@ body.student .topbar::after, body.student .site-foot::before {
 }
 body.student .topbar::after { bottom: 0; }
 body.student .site-foot::before { top: 0; }
+
+/* ── компактний футер — однаковий на всіх сторінках і в дашборді ── */
+html body .site-foot { --fh: 23.5px; --fo: 13px; --fl: 6px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)); align-items: flex-end; gap: 10px; }
+html body .site-foot .hero { width: var(--fh); height: auto; margin-top: calc(var(--fo) * -1); }
+html body .site-foot .meta { display: grid; gap: 3px; min-width: 0; padding-bottom: 1px; text-align: left; }
+html body .site-foot .dn-logo { height: var(--fl); width: auto; align-self: auto; }
+html body .site-foot .love { display: none; }
+html body .site-foot .copy { margin: 0; font: 400 10px/1.25 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .site-foot .foot-ctrls { gap: 15px; align-self: center; }
+html body .site-foot .theme-toggle { width: 30px; height: 30px; }
+html body .site-foot .theme-toggle svg { width: 16px; height: 16px; }
+html body .site-foot .lang-toggle .flag-ua, html body .site-foot .lang-toggle .flag-gb { width: 18px; height: 18px; }
+@media (max-width: 520px) { html body .site-foot { --fh: 20px; --fo: 11px; --fl: 5.5px; gap: 8px; } html body .site-foot .foot-ctrls { gap: 8px; } }
