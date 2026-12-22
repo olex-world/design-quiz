@@ -784,11 +784,12 @@ a.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; b
             <p><b>Приймати відповіді</b><span class="eyebrow" id="openNote">квіз відкритий</span></p>
             <button class="switch" id="openSwitch" role="switch" aria-checked="true" aria-label="Приймати відповіді"><i></i></button>
           </div>
-          <div class="timer" role="group" aria-label="Відкрити квіз на час">
-            <span class="eyebrow">відкрити на час, потім закриється сам</span>
+          <div class="timer" role="group" aria-label="Відкрити квіз на час або без ліміту">
+            <span class="eyebrow">відкрити на час або без ліміту</span>
             <button class="chip" type="button" data-min="15">15 хв</button>
             <button class="chip" type="button" data-min="30">30 хв</button>
             <button class="chip" type="button" data-min="60">1 год</button>
+            <button class="chip" type="button" data-min="0">Без ліміту</button>
           </div>
           <div class="countdown" id="countdown" hidden></div>
         </div>
@@ -1001,10 +1002,10 @@ function plural(n, one, few, many) {
   if (b >= 2 && b <= 4) return few;
   return many;
 }
-// Адреса квізу: з QUIZ_URL у Code.gs, інакше — сторінка index.html поруч із цим дашбордом.
+// Адреса квізу: з QUIZ_URL у Code.gs, інакше — сторінка /quiz поруч із цим дашбордом.
 function quizBase() {
   if (overview && overview.quizUrl && /^https:\/\//.test(overview.quizUrl)) return overview.quizUrl;
-  return new URL('./', location.href).href;
+  return new URL('quiz', location.href).href;
 }
 function shareUrl() { return quizBase(); }
 
@@ -1084,7 +1085,7 @@ function setRole(role) {
   document.body.classList.toggle('is-student', student);
   $('main').hidden = student; $('studentView').hidden = !student;
   const f = $('studentFrame');
-  if (student) { if (!f.getAttribute('src')) f.src = './?group=preview&preview=1'; }
+  if (student) { if (!f.getAttribute('src')) f.src = './?preview=1'; }
   else { f.removeAttribute('src'); }
   window.scrollTo(0, 0); fitStudentView();
 }
@@ -1460,7 +1461,7 @@ document.querySelectorAll('.chip[data-min]').forEach((b) => b.addEventListener('
     const r = await dqApi('adminSetOpen', { key, group: current, open: true, minutes: min });
     data.open = r.open; data.closesAt = r.closesAt;
     setSwitch(r.open, r.closesAt);
-    toast(`Квіз відкрито на ${b.textContent}`);
+    toast(min ? `Квіз відкрито на ${b.textContent}` : 'Квіз відкрито без обмеження часу');
   } catch (err) { toast('Не вдалося відкрити'); }
   finally { document.querySelectorAll('.chip[data-min]').forEach((c) => { c.disabled = false; }); }
 }));
