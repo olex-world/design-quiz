@@ -105,3 +105,12 @@
 .install { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: -8px 0; border-radius: 50%; background: none; border: 0; padding: 0; color: var(--fg); cursor: pointer; }
 .install:hover { background: var(--accent-soft); color: var(--accent-text); }
 .install:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 1px; }
+
+/* ── сторінки студента: хедер і футер відбиті однаковою лінією 1 px на всю ширину вікна ── */
+html:has(body.student) { overflow-x: clip; }
+body.student .site-foot { border-top: 0; }
+body.student .topbar::after, body.student .site-foot::before {
+  content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; height: 1px; background: var(--line); pointer-events: none;
+}
+body.student .topbar::after { bottom: 0; }
+body.student .site-foot::before { top: 0; }
