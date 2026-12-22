@@ -59,7 +59,18 @@ const UI_EXACT = {
   'Він відкриється, щойно куратор його запустить. А поки — зазирни у': 'It opens as soon as your curator starts it. Meanwhile, check out',
   'Design Nerd — на головну': 'Design Nerd — home',
   'Головна': 'Home',
-  'Тут скоро буде головна сторінка.': 'The home page is coming soon.',
+  'Привіт, я Євген': 'Hi, I’m Yevgen',
+  'Senior UX Designer, у дизайні з 2013 року. Курую курси з UX-дизайну й менторю дизайнерів. Цей сайт я зробив для своїх студентів: тут можна перевірити знання без стресу і щодня дізнаватися щось нове.': 'Senior UX Designer, in design since 2013. I curate UX design courses and mentor designers. I made this site for my students: a place to test your knowledge without stress and learn something new every day.',
+  'квіз': 'quiz',
+  'Перевір себе': 'Test yourself',
+  'Короткий квіз з UX-дизайну. Відповідаєш на питання, бачиш свій бал, а розбір помилок можна отримати на пошту.': 'A short UX design quiz. Answer the questions, see your score, and get a breakdown of your mistakes by email.',
+  'До квізу': 'Go to the quiz',
+  'фан фактс': 'fun facts',
+  '5 фактів щодня': '5 facts a day',
+  'Факти про дизайн, психологію та продукти, кожен з іншого перевіреного джерела. Завтра будуть нові.': 'Facts about design, psychology and products, each from a different trusted source. New ones tomorrow.',
+  'Читати факти': 'Read the facts',
+  'Мої статті': 'My articles',
+  'Усі статті на Medium ↗': 'All articles on Medium ↗',
   'Готую сторінку про себе: хто я, чим займаюсь і де мене знайти. Поки що — проходь квіз 🙂': 'I’m preparing a page about myself: who I am, what I do and where to find me. For now, take the quiz 🙂',
   'Прогрес квізу': 'Quiz progress',
   'Обирай відповіді на клавіатурі: цифри 1, 2, 3…': 'Use your keyboard to pick an answer: press 1, 2, 3…',
@@ -388,6 +399,7 @@ const UI_NOUNS = [
 ];
 
 const UI_PATTERNS = [
+  [/^Medium · (\d{4}) · українською$/, (m, y) => `Medium · ${y} · in Ukrainian`],
   [/^факти на (.+)$/, (m, d) => `facts for ${d}`],
   [/^(\d+) (лист|листи|листів) · (\d+) (адреса|адреси|адрес)$/, (m, n, _, k) => `${n} ${n === '1' ? 'email' : 'emails'} · ${k} ${k === '1' ? 'address' : 'addresses'}`],
   [/^Показати всі \((\d+)\)$/, (m, n) => `Show all (${n})`],

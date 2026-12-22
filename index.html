@@ -89,8 +89,31 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 .theme-toggle.is-dark .i-sun { display: block; }
 .theme-toggle.is-dark .i-moon { display: none; }
 @media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
+
 .home { flex: 1; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.home .hero { margin: clamp(32px, 7vh, 72px) 0 14px; }
+.home .lead { margin: 0 0 8px; max-width: 52ch; }
+.lead a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 36px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.card .eyebrow { font: 500 12px/1 var(--mono); color: var(--muted); text-transform: lowercase; }
+.card h2 { margin: 0; font: 800 clamp(24px, 3vw, 30px)/1.1 var(--display); letter-spacing: -0.03em; }
+.card p { margin: 0 0 6px; color: var(--muted); }
+.arrow { font-family: var(--mono); font-weight: 400; }
+.card .btn { margin-top: auto; align-self: flex-start; min-height: 48px; padding: 0 22px; font-size: 16px; text-decoration: none; }
+.card .btn:hover { background: var(--accent-grad-hover) border-box; }
+.posts { margin-top: 48px; }
+.posts-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.posts-head h2 { margin: 0; font: 800 clamp(22px, 3vw, 28px)/1.15 var(--display); letter-spacing: -0.02em; }
+.posts-head a { color: var(--fg); font: 600 15px/1 var(--body); text-underline-offset: 3px; }
+.post-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.post-grid a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); color: var(--fg); text-decoration: none; transition: border-color .15s ease; }
+.post-grid a:hover { border-color: var(--accent); }
+.post-grid .pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); }
+.post-grid .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-grid .pt { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.post-grid b { font: 700 17px/1.3 var(--body); }
+.post-grid small { font: 500 12px/1 var(--mono); color: var(--muted); }
 </style>
 </head>
 <body>
@@ -100,8 +123,33 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
     <nav class="site-nav" aria-label="Меню сайту"><a href="quiz" data-quiz>Квіз</a><a href="fun-facts">Фан Фактс</a><a href="about-me" data-about>Про мене</a></nav>
   </header>
   <main class="home">
-    <h1 class="sr-only">Головна</h1>
-    <!-- головна поки порожня -->
+    <h1 class="hero">Привіт, я Євген</h1>
+    <p class="lead">Senior UX Designer, у дизайні з 2013 року. Курую курси з UX-дизайну й менторю дизайнерів. Цей сайт я зробив для своїх студентів: тут можна перевірити знання без стресу і щодня дізнаватися щось нове.</p>
+    <div class="cards">
+      <section class="card">
+        <span class="eyebrow">квіз</span>
+        <h2>Перевір себе</h2>
+        <p>Короткий квіз з UX-дизайну. Відповідаєш на питання, бачиш свій бал, а розбір помилок можна отримати на пошту.</p>
+        <a class="btn" href="quiz">До квізу <span class="arrow">→</span></a>
+      </section>
+      <section class="card">
+        <span class="eyebrow">фан фактс</span>
+        <h2>5 фактів щодня</h2>
+        <p>Факти про дизайн, психологію та продукти, кожен з іншого перевіреного джерела. Завтра будуть нові.</p>
+        <a class="btn" href="fun-facts">Читати факти <span class="arrow">→</span></a>
+      </section>
+    </div>
+    <section class="posts" aria-labelledby="postsTitle">
+      <div class="posts-head"><h2 id="postsTitle">Мої статті</h2><a href="https://medium.com/@olex_world" target="_blank" rel="noopener">Усі статті на Medium ↗</a></div>
+      <ul class="post-grid">
+        <li><a href="https://medium.com/@olex_world/ux-slogans-by-nngroup-741603ebd5c7" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*Ew-4YcvkFxPYWnUoOHv7zA.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>UX Slogans by NNGroup</b><small>Medium · 2026 · українською</small></span></a></li>
+        <li><a href="https://medium.com/@olex_world/%D1%8F%D0%BA-%D0%B7%D0%BD%D0%B0%D0%B9%D1%82%D0%B8-%D1%80%D0%BE%D0%B1%D0%BE%D1%82%D1%83-%D0%B2-ux-%D0%BF%D0%BE%D0%BA%D1%80%D0%BE%D0%BA%D0%BE%D0%B2%D0%B8%D0%B9-%D0%B3%D0%B0%D0%B9%D0%B4-%D1%89%D0%BE-%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D0%B4%D0%B5-%D0%B4%D0%BE-%D0%BE%D1%84%D0%B5%D1%80%D1%83-5edbec35ae63" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*ulQYnDPurGnez6thv7dNGQ.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>Як знайти роботу в UX: покроковий гайд, що приведе до оферу</b><small>Medium · 2024 · українською</small></span></a></li>
+        <li><a href="https://medium.com/@olex_world/how-to-handle-ux-in-startup-77ed52e4e456" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*HczTg0jfTcQbhzPR1PvpcQ.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>How to Handle UX in Startup</b><small>Medium · 2023 · українською</small></span></a></li>
+        <li><a href="https://medium.com/@olex_world/presentation-how-to-be-heard-4d8bb6733a42" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*gd5EVIROmVh8Lh2uhCi_Ng.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>Presentation: How to be heard</b><small>Medium · 2023 · українською</small></span></a></li>
+        <li><a href="https://medium.com/@olex_world/%D0%B7%D0%B0%D0%BA%D0%BE%D0%BD%D0%B8-ux-%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%D1%83-4e0f8b1d5359" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*Vg2y3_pnpFdTSuJKcoS-0g.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>Laws of UX</b><small>Medium · 2022 · українською</small></span></a></li>
+        <li><a href="https://medium.com/@olex_world/competitor-analysis-c46505495606" target="_blank" rel="noopener"><span class="pic"><img src="https://cdn-images-1.medium.com/max/1024/1*5Oo6b-Q3n3ipX_SntMNOdA.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><span class="pt"><b data-noi18n>Competitor Analysis</b><small>Medium · 2022 · українською</small></span></a></li>
+      </ul>
+    </section>
   </main>
   <footer class="site-foot">
     <img class="hero" src="brand/hero.webp" width="229" height="254" alt="" loading="lazy" decoding="async">
