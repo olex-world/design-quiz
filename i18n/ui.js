@@ -52,6 +52,7 @@ const UI_EXACT = {
   'Статті про UX': 'UX articles',
   'Телеграм-канал про дизайн': 'Telegram channel about design',
   'Досвід і контакти': 'Experience and contacts',
+  'Забронювати сесію зі мною': 'Book a session with me',
   'Про мене': 'About me',
   'Про мене — зовсім скоро': 'About me — coming very soon',
   'Готую сторінку про себе: хто я, чим займаюсь і де мене знайти. Поки що — зазирни у Фан Фактс 🙂': 'I’m preparing a page about myself: who I am, what I do and where to find me. For now, check out Fun Facts 🙂',
