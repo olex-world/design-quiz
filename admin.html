@@ -1002,10 +1002,10 @@ function plural(n, one, few, many) {
   if (b >= 2 && b <= 4) return few;
   return many;
 }
-// Адреса квізу: з QUIZ_URL у Code.gs, інакше — сторінка /quiz поруч із цим дашбордом.
+// Адреса квізу: з QUIZ_URL у Code.gs, інакше — сторінка /design-quiz/ поруч із цим дашбордом.
 function quizBase() {
   if (overview && overview.quizUrl && /^https:\/\//.test(overview.quizUrl)) return overview.quizUrl;
-  return new URL('quiz', location.href).href;
+  return new URL('design-quiz/', location.href).href;
 }
 function shareUrl() { return quizBase(); }
 

@@ -97,3 +97,11 @@
 .c-btn:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 2px; }
 @media (prefers-color-scheme: dark) { :root:not(.day) .consent { background: var(--sand-2); } }
 :root.night .consent { background: var(--sand-2); }
+
+/* ── наскрізний хедер: однаковий на всіх сторінках студента, липне до верху під час прокрутки ── */
+.topbar { position: sticky; top: 0; z-index: 30; background: var(--bg); margin-top: -10px; padding-block: 10px; }
+.topright { display: inline-flex; gap: 16px; align-items: center; }
+.topright { display: inline-flex; gap: 16px; align-items: center; }
+.install { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: -8px 0; border-radius: 50%; background: none; border: 0; padding: 0; color: var(--fg); cursor: pointer; }
+.install:hover { background: var(--accent-soft); color: var(--accent-text); }
+.install:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 1px; }

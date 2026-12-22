@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<base href="../"><!-- усі відносні шляхи сторінки квізу рахуємо від кореня сайту -->
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz">
+<link rel="stylesheet" href="tokens.css">
+<script src="theme.js"></script>
+<script>try{if(localStorage.getItem('dq:lang')==='en')document.write('<script src="i18n-en.js"><\/script>')}catch(e){}</script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Квіз з UX-дизайну · Євген Олексюк</title>
+<meta name="description" content="Короткий квіз з UX-дизайну для студентів курсів Євгена Олексюка (Yevgen Oleksiuk): перевір знання та отримай розбір помилок на пошту.">
+<link rel="canonical" href="https://olex-world.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Design Nerd">
+<meta property="og:title" content="Квіз з UX-дизайну · Євген Олексюк">
+<meta property="og:description" content="Короткий квіз з UX-дизайну для студентів курсів Євгена Олексюка (Yevgen Oleksiuk): перевір знання та отримай розбір помилок на пошту.">
+<meta property="og:url" content="https://olex-world.github.io/">
+<meta property="og:image" content="https://olex-world.github.io/brand/avatar.webp">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/onest-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root {
+  --bg: var(--sand-1); --fg: var(--sand-12); --muted: var(--sand-11); --line: var(--sand-6); --soft: var(--sand-3); --invert-fg: var(--sand-1);
+  --display: "Onest", "Helvetica Neue", Arial, sans-serif;
+  --body: "Onest", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+
+.app {
+  min-height: 100%; display: flex; flex-direction: column; max-width: 980px; margin: 0 auto;
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; min-height: 24px; }
+a.btn { text-decoration: none; }
+.factslink { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent-text); background: transparent; font: 600 15px/1 var(--body); text-transform: none; text-decoration: none; }
+.factslink:hover { background: var(--accent-soft); }
+.factslink:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; }
+.sub { max-width: 720px; display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sub-title { margin: 16px 0 0; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; }
+.sub-text { margin: 0; color: var(--muted); font-size: 16px; max-width: 52ch; }
+.sub-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.analyze { max-width: 720px; }
+.an-err { flex-basis: 100%; }
+.an-err:empty { display: none; }
+.sub-btn { background: transparent; color: var(--accent-text); border-color: var(--accent); }
+.sub-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.sub-done { margin: 0; font: 600 18px/1.4 var(--body); }
+.brand { color: var(--fg); font: 800 15px/1 var(--display); letter-spacing: -0.01em; }
+.screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 40px; gap: 32px; }
+
+.hero { margin: 0; font: 800 clamp(40px, 8.4vw, 96px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+.hero span { display: block; color: var(--muted); font-weight: 500; }
+.start-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; max-width: 720px; }
+.field { flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font: 500 13px/1 var(--mono); color: var(--muted); text-transform: lowercase; }
+.field input { font: 500 24px/1.2 var(--body); color: var(--fg); background: transparent; border: 0; border-bottom: 2px solid var(--line); padding: 8px 0 10px; outline: none; border-radius: 0; width: 100%; }
+.field input:focus { border-bottom-color: var(--accent); }
+.field input::placeholder { color: var(--muted); opacity: .6; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px/1 var(--body); color: var(--on-accent); background: var(--accent-grad) border-box; border: 2px solid transparent; border-radius: 999px; padding: 18px 30px; cursor: pointer; transition: transform .15s ease, opacity .15s ease; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); background: var(--accent-grad-hover) border-box; border-color: transparent; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn:disabled:hover { opacity: 1; cursor: not-allowed; transform: none; background: var(--sand-4); border-color: var(--sand-6); color: var(--sand-10); box-shadow: none; }
+.btn:focus-visible, .opt:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 3px; }
+.field input:focus-visible { outline: none; }
+.arrow { font-family: var(--mono); font-weight: 400; }
+.hint { font: 400 13px/1.4 var(--mono); color: var(--muted); }
+.start-keys { margin: 28px 0 0; }
+.err { font: 500 14px/1.4 var(--body); color: var(--red-11); min-height: 1.4em; }
+
+.progress { height: 6px; margin-top: 14px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent-grad) border-box; transition: width .35s ease; }
+.q-screen { justify-content: flex-start; padding-top: clamp(28px, 8vh, 80px); }
+.q-num { font: 600 13px/1 var(--mono); color: var(--muted); }
+.q-text { margin: 0; font: 800 clamp(26px, 4.4vw, 46px)/1.08 var(--display); letter-spacing: -0.03em; text-wrap: balance; max-width: 22ch; }
+.q-text.long { font-size: clamp(22px, 3.2vw, 34px); max-width: 30ch; letter-spacing: -0.02em; }
+
+.opts { display: grid; gap: 10px; max-width: 760px; }
+.opt { display: flex; align-items: center; gap: 16px; text-align: left; font: 500 18px/1.35 var(--body); color: var(--fg); background: var(--soft); border: 2px solid transparent; border-radius: 18px; padding: 16px 18px; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+/* підсвітка при наведенні — лише справжньою мишею і лише після того, як курсор зрушив на новому питанні
+   (інакше під пальцем/курсором одразу «загоряється» варіант на місці попереднього кліку) */
+@media (hover: hover) and (pointer: fine) { .opts:not(.fresh) .opt:hover { border-color: var(--accent-line); background: var(--accent-soft); } }
+.opt .key { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font: 600 12px/1 var(--mono); text-transform: uppercase; opacity: .7; }
+.opt.picked { background: var(--accent-grad) border-box; color: var(--on-accent); border-color: transparent; }
+.opt.picked .key { opacity: 1; }
+.opts.locked .opt { pointer-events: none; }
+.opts.glyphs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; }
+.opts.glyphs .opt { flex-direction: column; gap: 6px; padding: 18px 8px 14px; justify-content: center; }
+.opts.glyphs .glyph { font: 400 44px/1.1 Georgia, "Times New Roman", serif; }
+.glyph.b { font-weight: 700; }
+.glyph.bi { font-weight: 700; font-style: italic; }
+.opts.glyphs .key { width: 24px; height: 24px; font-size: 11px; }
+
+.qimg { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 14px; border: 2px solid var(--fg); }
+.mock { max-width: 420px; border: 2px solid var(--fg); border-radius: 14px; overflow: hidden; background: var(--bg); }
+.mock-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 2px solid var(--fg); }
+.mock-bar b { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.mock-body { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 16px; }
+.sk { background: var(--line); border-radius: 6px; }
+.sk.ava { width: 64px; height: 64px; border-radius: 50%; }
+.sk-lines { display: grid; gap: 10px; align-content: center; }
+.sk-lines .sk { height: 12px; }
+.sk.wide { grid-column: 1 / -1; height: 110px; border-radius: 10px; }
+.sk-row { grid-column: 1 / -1; display: grid; gap: 10px; }
+.sk-row .sk { height: 12px; }
+
+.done-name { display: block; }
+.done-name[hidden] { display: none; }
+.done-title { margin: 0; font: 800 clamp(38px, 7.6vw, 88px)/0.98 var(--display); letter-spacing: -0.045em; text-wrap: balance; }
+.score-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; font: 500 clamp(22px, 3vw, 30px)/1.2 var(--body); }
+.score-num { color: var(--accent); background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .06em .04em 0; font: 800 clamp(56px, 11vw, 112px)/0.85 var(--display); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.center-msg h1 { margin: 0; font: 800 clamp(32px, 6vw, 64px)/1 var(--display); letter-spacing: -0.04em; }
+.center-msg p { margin: 0; color: var(--muted); max-width: 46ch; font-size: 18px; }
+.center-msg p a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+a.brand { text-decoration: none; }
+a.brand:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; border-radius: 4px; }
+
+.slide-in { animation: slide .35s ease both; }
+@keyframes slide { from { opacity: .001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide-in { animation: none; } .progress i, .btn, .opt { transition: none; } }
+@media (max-width: 520px) {
+  .opt { font-size: 16px; padding: 14px 14px; gap: 12px; border-radius: 14px; }
+  .btn { width: 100%; }
+  .opts.glyphs .glyph { font-size: 36px; }
+}
+
+.brand { display: inline-flex; align-items: center; }
+.brand-logo { height: 14px; width: auto; color: var(--fg); display: block; }
+.site-foot { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; align-items: flex-end; gap: 10px; }
+.site-foot .hero { height: auto; flex: none; display: block; }
+.site-foot .meta { display: grid; gap: 3px; min-width: 0; padding-bottom: 1px; text-align: left; }
+.site-foot .dn-logo {  width: auto; color: var(--fg); display: block; }
+.site-foot .love { margin: 0; font: 500 11px/1.25 var(--body); color: var(--fg); text-transform: none; }
+.site-foot .love .heart { color: var(--accent); }
+.site-foot .copy { margin: 0; font: 400 10px/1.25 var(--mono); color: var(--muted); text-transform: none; }
+@media (max-width: 520px) { .site-foot { gap: 8px; } }
+
+*:has(+ .site-foot) { margin-bottom: 40px; }
+.site-foot { --fh: 47px; --fo: 26px; --fl: 8px; position: sticky; bottom: 0; z-index: 20; margin-top: auto; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); background: var(--bg); transition: padding .25s ease; }
+.site-foot .hero { width: var(--fh); margin-top: calc(var(--fo) * -1); transition: width .25s ease, margin .25s ease; }
+.site-foot .dn-logo { height: var(--fl); transition: height .25s ease; }
+.site-foot .love { transition: opacity .2s ease; }
+.site-foot.compact { --fh: 23.5px; --fo: 13.0px; --fl: 6.0px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)); }
+.site-foot.compact .love { display: none; }
+@media (max-width: 520px) { .site-foot { --fh: 40px; --fo: 22px; --fl: 7px; } .site-foot.compact { --fh: 20.0px; --fo: 11.0px; --fl: 5.5px; } }
+@media (prefers-reduced-motion: reduce) { .site-foot, .site-foot * { transition: none !important; } }
+
+.theme-toggle { margin-left: auto; align-self: flex-end; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; border: 1px solid var(--line); background: var(--sand-3); color: var(--fg); transition: background-color .2s ease, transform .2s ease; }
+.theme-toggle:hover { background: var(--sand-4); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 2px; }
+.theme-toggle svg { grid-area: 1 / 1; }
+.theme-toggle .i-sun { display: none; }
+.theme-toggle.is-dark .i-sun { display: block; }
+.theme-toggle.is-dark .i-moon { display: none; }
+@media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
+</style>
+</head>
+<body data-page="quiz">
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Design Nerd — на головну"><svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 58" role="img" aria-label="Design Nerd"><path fill="currentColor" d="M0 57.0832V0.404845H22.5487C28.5726 0.404845 33.8638 1.61938 38.4224 4.04845C42.981 6.47753 46.5085 9.8243 49.0048 14.0886C51.5555 18.3529 52.8308 23.2381 52.8308 28.744C52.8308 34.2499 51.5555 39.1351 49.0048 43.3994C46.5085 47.6637 42.981 51.0105 38.4224 53.4396C33.8638 55.8687 28.5726 57.0832 22.5487 57.0832H0ZM4.15158 53.3586H22.2231C27.5957 53.3586 32.2629 52.306 36.2245 50.2008C40.1862 48.0956 43.2524 45.2078 45.4231 41.5371C47.5939 37.8126 48.6792 33.5482 48.6792 28.744C48.6792 23.9398 47.5939 19.7025 45.4231 16.0319C43.2524 12.3073 40.1862 9.39241 36.2245 7.28722C32.2629 5.18202 27.5957 4.12942 22.2231 4.12942H4.15158V53.3586ZM70.9164 26.4769H101.768V30.1205H70.9164V26.4769ZM71.4048 53.3586H106.571V57.0832H67.2532V0.404845H105.35V4.12942H71.4048V53.3586ZM136.686 57.488C132.453 57.488 128.437 56.7864 124.638 55.3828C120.894 53.9254 117.99 52.0631 115.928 49.796L117.8 46.7191C119.754 48.7163 122.413 50.4167 125.778 51.8202C129.197 53.1696 132.806 53.8444 136.605 53.8444C140.403 53.8444 143.497 53.3586 145.885 52.387C148.327 51.3614 150.118 50.0118 151.257 48.3385C152.451 46.6652 153.049 44.8029 153.049 42.7517C153.049 40.3226 152.397 38.3793 151.094 36.9219C149.792 35.4645 148.082 34.3038 145.966 33.4402C143.849 32.5766 141.543 31.8479 139.047 31.2541C136.55 30.6602 134.027 30.0395 131.476 29.3918C128.925 28.6901 126.592 27.7994 124.475 26.7198C122.359 25.6402 120.649 24.1827 119.347 22.3475C118.099 20.4581 117.475 18.0291 117.475 15.0602C117.475 12.3612 118.18 9.87823 119.591 7.61109C121.002 5.34396 123.2 3.50871 126.185 2.1052C129.17 0.701678 132.996 0 137.663 0C140.81 0 143.904 0.458771 146.943 1.37647C150.036 2.29418 152.668 3.53559 154.839 5.10105L153.293 8.42078C150.904 6.8014 148.327 5.61391 145.559 4.85814C142.845 4.04845 140.213 3.64361 137.663 3.64361C134.027 3.64361 131.015 4.15647 128.627 5.18202C126.239 6.20757 124.475 7.58405 123.336 9.31144C122.196 10.9847 121.626 12.8741 121.626 14.9793C121.626 17.4083 122.25 19.3516 123.499 20.809C124.801 22.2665 126.511 23.4271 128.627 24.2907C130.744 25.1543 133.077 25.8831 135.628 26.4769C138.178 27.0707 140.702 27.7185 143.198 28.4201C145.695 29.0679 148.001 29.9315 150.118 31.0112C152.234 32.0908 153.944 33.5482 155.246 35.3835C156.549 37.2187 157.2 39.5939 157.2 42.5088C157.2 45.1537 156.467 47.6369 155.002 49.9579C153.537 52.225 151.284 54.0603 148.245 55.4638C145.261 56.8132 141.407 57.488 136.686 57.488ZM171.312 57.0832V0.404845H175.464V57.0832H171.312ZM219.661 57.488C215.373 57.488 211.412 56.7864 207.776 55.3828C204.139 53.9254 200.964 51.9012 198.252 49.3102C195.592 46.7192 193.53 43.6963 192.065 40.2416C190.6 36.7329 189.867 32.9005 189.867 28.744C189.867 24.5876 190.6 20.782 192.065 17.3274C193.53 13.8187 195.619 10.7689 198.333 8.17787C201.046 5.58686 204.194 3.58968 207.776 2.18617C211.412 0.728722 215.4 0 219.742 0C223.866 0 227.692 0.647752 231.22 1.94326C234.747 3.23876 237.759 5.18202 240.256 7.77303L237.651 10.526C235.154 8.09691 232.414 6.36951 229.429 5.34396C226.499 4.3184 223.296 3.80555 219.824 3.80555C216.133 3.80555 212.714 4.42626 209.567 5.66783C206.418 6.90941 203.678 8.66369 201.345 10.9308C199.011 13.198 197.194 15.8429 195.891 18.8658C194.642 21.8887 194.019 25.1814 194.019 28.744C194.019 32.3067 194.642 35.5993 195.891 38.6222C197.194 41.6451 199.011 44.2901 201.345 46.5572C203.678 48.8243 206.418 50.5786 209.567 51.8202C212.714 53.0618 216.133 53.6825 219.824 53.6825C223.187 53.6825 226.362 53.1696 229.348 52.1441C232.386 51.1185 235.154 49.4182 237.651 47.043L240.012 50.2008C237.461 52.6299 234.395 54.4651 230.813 55.7067C227.285 56.8942 223.568 57.488 219.661 57.488ZM236.023 49.796V28.9869H240.012V50.2008L236.023 49.796Z"/><path fill="#E7442D" d="M256 57.0827V0.404388H264.71L300.446 44.0467H296.132V0.404388H306.633V57.0827H297.923L262.187 13.4404H266.501V57.0827H256ZM333.136 23.2377H360.569V33.4398H333.136V23.2377ZM334.113 46.5568H365.128V57.0827H321.007V0.404388H364.07V10.9304H334.113V46.5568ZM374.563 57.0827V0.404388H400.612C405.822 0.404388 410.299 1.24112 414.043 2.91443C417.842 4.58774 420.772 7.01681 422.835 10.2016C424.898 13.3324 425.928 17.057 425.928 21.3754C425.928 25.6397 424.898 29.3374 422.835 32.4681C420.772 35.545 417.842 37.9201 414.043 39.5934C410.299 41.2128 405.822 42.0225 400.612 42.0225H383.517L390.68 35.3021V57.0827H374.563ZM409.81 57.0827L395.646 36.4356H412.822L427.068 57.0827H409.81ZM390.68 37.0024L383.517 29.6342H399.635C403 29.6342 405.496 28.9055 407.124 27.4481C408.806 25.9906 409.647 23.9664 409.647 21.3754C409.647 18.7304 408.806 16.6792 407.124 15.2217C405.496 13.7643 403 13.0356 399.635 13.0356H383.517L390.68 5.66738V37.0024ZM433.762 57.0827V0.404388H461.847C468.196 0.404388 473.785 1.565 478.616 3.88606C483.445 6.15319 487.217 9.39195 489.931 13.6023C492.643 17.8127 494.001 22.8328 494.001 28.6626C494.001 34.5463 492.643 39.6205 489.931 43.8848C487.217 48.0952 483.445 51.361 478.616 53.682C473.785 55.9492 468.196 57.0827 461.847 57.0827H433.762ZM452.974 42.1844H461.033C463.745 42.1844 466.106 41.6716 468.115 40.646C470.176 39.6205 471.778 38.1089 472.917 36.1117C474.057 34.0605 474.627 31.5775 474.627 28.6626C474.627 25.8016 474.057 23.3726 472.917 21.3754C471.778 19.3782 470.176 17.8667 468.115 16.8411C466.106 15.8156 463.745 15.3027 461.033 15.3027H452.974V42.1844Z"/></svg></a>
+    <span class="topright"><button type="button" class="install" data-install hidden aria-label="Встановити застосунок" title="Встановити застосунок"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5"/><path d="M9 21h6m-3-4v4"/></svg></button><nav class="site-nav" id="siteNav" aria-label="Меню сайту"><a href="design-quiz/" data-quiz aria-current="page">Квіз</a><a id="factsLink" href="fun-facts" data-facts>Фан Фактс</a><a id="aboutLink" href="about-me" data-about>Про мене</a></nav><span id="meta" hidden>design quiz</span></span>
+  </header>
+  <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-label="Прогрес квізу" hidden></div>
+
+  <main class="screen slide-in" id="sStart" hidden>
+    <h1 class="hero">Сьогодні<br>будемо чілити <span>(принаймні я 🤣)</span></h1>
+    <form class="start-form" id="startForm" novalidate>
+      <div class="field">
+        <label for="nameInput">як до тебе звертатись?</label>
+        <input id="nameInput" name="name" autocomplete="given-name" maxlength="60" placeholder="Імʼя">
+      </div>
+      <button class="btn" id="startBtn" type="submit" disabled>Почати квіз <span class="arrow">→</span></button>
+    </form>
+    <div class="err" id="startErr" role="alert"></div>
+    <p class="hint start-keys">Обирай відповіді на клавіатурі: цифри 1, 2, 3…</p>
+  </main>
+
+  <main class="screen q-screen" id="sQuestion" hidden>
+    <div class="q-num" id="qNum"></div>
+    <h2 class="q-text" id="qText"></h2>
+    <div id="qMedia"></div>
+    <div class="opts" id="qOpts" role="list"></div>
+  </main>
+
+  <main class="screen center-msg" id="sSending" hidden>
+    <h1>Рахуємо.</h1>
+    <p>Секунду, зберігаємо твої відповіді.</p>
+  </main>
+
+  <main class="screen center-msg" id="sRetry" hidden>
+    <h1>Не вдалося зберегти.</h1>
+    <p id="retryMsg">Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.</p>
+    <div><button class="btn" id="retryBtn" type="button">Надіслати ще раз <span class="arrow">↻</span></button></div>
+  </main>
+
+  <main class="screen" id="sDone" hidden>
+    <h1 class="done-title"><span class="done-name" id="doneName" hidden></span>Класно почілили!</h1>
+    <div class="score-line">Ти набрав <span class="score-num" id="scoreNum">0</span> <span id="scoreWord">балів</span></div>
+    <form class="sub-row analyze" id="analyzeForm" novalidate>
+      <div class="field"><label for="anEmail">твоя пошта</label><input id="anEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></div>
+      <button class="btn" id="anBtn" type="submit" disabled>Проаналізувати тест</button>
+      <div class="err an-err" id="anErr" role="alert"></div>
+    </form>
+    <p class="sub-done" id="anDone" hidden role="status" tabindex="-1"></p>
+    <form class="sub" id="subForm" novalidate hidden>
+      <p class="sub-title">Хочеш розбір квізу на пошту?</p>
+      <p class="sub-text">Надішлю питання, на якому спіткнулась більшість, з поясненням, і кілька фан-фактів. Лише листи про квіз, відписатися — одним кліком.</p>
+      <div class="sub-row">
+        <div class="field"><label for="subEmail">твоя пошта</label><input id="subEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@gmail.com"></div>
+        <button class="btn sub-btn" id="subBtn" type="submit">Надіслати мені</button>
+      </div>
+      <div class="err" id="subErr" role="alert"></div>
+    </form>
+    <p class="sub-done" id="subDone" hidden role="status">Готово! Лист прийде на пошту за кілька днів 😈</p>
+  </main>
+
+  <main class="screen center-msg" id="sClosed" hidden>
+    <h1>Квіз поки закритий.</h1>
+    <p>Він відкриється, щойно куратор його запустить. А поки — зазирни у <a href="fun-facts">Фан Фактс</a>.</p>
+  </main>
+  <main class="screen center-msg" id="sLoading">
+    <h1>Завантажуємо</h1>
+    <p id="loadMsg">Зʼєднуємось — це може зайняти кілька секунд</p>
+    <div><button class="btn" id="reloadBtn" type="button" hidden>Спробувати ще раз <span class="arrow">↻</span></button></div>
+  </main>
+  <footer class="site-foot">
+    <img class="hero" src="brand/hero.webp" width="229" height="254" alt="" loading="lazy" decoding="async">
+    <div class="meta">
+      <svg class="dn-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 58" role="img" aria-label="Design Nerd"><path fill="currentColor" d="M0 57.0832V0.404845H22.5487C28.5726 0.404845 33.8638 1.61938 38.4224 4.04845C42.981 6.47753 46.5085 9.8243 49.0048 14.0886C51.5555 18.3529 52.8308 23.2381 52.8308 28.744C52.8308 34.2499 51.5555 39.1351 49.0048 43.3994C46.5085 47.6637 42.981 51.0105 38.4224 53.4396C33.8638 55.8687 28.5726 57.0832 22.5487 57.0832H0ZM4.15158 53.3586H22.2231C27.5957 53.3586 32.2629 52.306 36.2245 50.2008C40.1862 48.0956 43.2524 45.2078 45.4231 41.5371C47.5939 37.8126 48.6792 33.5482 48.6792 28.744C48.6792 23.9398 47.5939 19.7025 45.4231 16.0319C43.2524 12.3073 40.1862 9.39241 36.2245 7.28722C32.2629 5.18202 27.5957 4.12942 22.2231 4.12942H4.15158V53.3586ZM70.9164 26.4769H101.768V30.1205H70.9164V26.4769ZM71.4048 53.3586H106.571V57.0832H67.2532V0.404845H105.35V4.12942H71.4048V53.3586ZM136.686 57.488C132.453 57.488 128.437 56.7864 124.638 55.3828C120.894 53.9254 117.99 52.0631 115.928 49.796L117.8 46.7191C119.754 48.7163 122.413 50.4167 125.778 51.8202C129.197 53.1696 132.806 53.8444 136.605 53.8444C140.403 53.8444 143.497 53.3586 145.885 52.387C148.327 51.3614 150.118 50.0118 151.257 48.3385C152.451 46.6652 153.049 44.8029 153.049 42.7517C153.049 40.3226 152.397 38.3793 151.094 36.9219C149.792 35.4645 148.082 34.3038 145.966 33.4402C143.849 32.5766 141.543 31.8479 139.047 31.2541C136.55 30.6602 134.027 30.0395 131.476 29.3918C128.925 28.6901 126.592 27.7994 124.475 26.7198C122.359 25.6402 120.649 24.1827 119.347 22.3475C118.099 20.4581 117.475 18.0291 117.475 15.0602C117.475 12.3612 118.18 9.87823 119.591 7.61109C121.002 5.34396 123.2 3.50871 126.185 2.1052C129.17 0.701678 132.996 0 137.663 0C140.81 0 143.904 0.458771 146.943 1.37647C150.036 2.29418 152.668 3.53559 154.839 5.10105L153.293 8.42078C150.904 6.8014 148.327 5.61391 145.559 4.85814C142.845 4.04845 140.213 3.64361 137.663 3.64361C134.027 3.64361 131.015 4.15647 128.627 5.18202C126.239 6.20757 124.475 7.58405 123.336 9.31144C122.196 10.9847 121.626 12.8741 121.626 14.9793C121.626 17.4083 122.25 19.3516 123.499 20.809C124.801 22.2665 126.511 23.4271 128.627 24.2907C130.744 25.1543 133.077 25.8831 135.628 26.4769C138.178 27.0707 140.702 27.7185 143.198 28.4201C145.695 29.0679 148.001 29.9315 150.118 31.0112C152.234 32.0908 153.944 33.5482 155.246 35.3835C156.549 37.2187 157.2 39.5939 157.2 42.5088C157.2 45.1537 156.467 47.6369 155.002 49.9579C153.537 52.225 151.284 54.0603 148.245 55.4638C145.261 56.8132 141.407 57.488 136.686 57.488ZM171.312 57.0832V0.404845H175.464V57.0832H171.312ZM219.661 57.488C215.373 57.488 211.412 56.7864 207.776 55.3828C204.139 53.9254 200.964 51.9012 198.252 49.3102C195.592 46.7192 193.53 43.6963 192.065 40.2416C190.6 36.7329 189.867 32.9005 189.867 28.744C189.867 24.5876 190.6 20.782 192.065 17.3274C193.53 13.8187 195.619 10.7689 198.333 8.17787C201.046 5.58686 204.194 3.58968 207.776 2.18617C211.412 0.728722 215.4 0 219.742 0C223.866 0 227.692 0.647752 231.22 1.94326C234.747 3.23876 237.759 5.18202 240.256 7.77303L237.651 10.526C235.154 8.09691 232.414 6.36951 229.429 5.34396C226.499 4.3184 223.296 3.80555 219.824 3.80555C216.133 3.80555 212.714 4.42626 209.567 5.66783C206.418 6.90941 203.678 8.66369 201.345 10.9308C199.011 13.198 197.194 15.8429 195.891 18.8658C194.642 21.8887 194.019 25.1814 194.019 28.744C194.019 32.3067 194.642 35.5993 195.891 38.6222C197.194 41.6451 199.011 44.2901 201.345 46.5572C203.678 48.8243 206.418 50.5786 209.567 51.8202C212.714 53.0618 216.133 53.6825 219.824 53.6825C223.187 53.6825 226.362 53.1696 229.348 52.1441C232.386 51.1185 235.154 49.4182 237.651 47.043L240.012 50.2008C237.461 52.6299 234.395 54.4651 230.813 55.7067C227.285 56.8942 223.568 57.488 219.661 57.488ZM236.023 49.796V28.9869H240.012V50.2008L236.023 49.796Z"/><path fill="#E7442D" d="M256 57.0827V0.404388H264.71L300.446 44.0467H296.132V0.404388H306.633V57.0827H297.923L262.187 13.4404H266.501V57.0827H256ZM333.136 23.2377H360.569V33.4398H333.136V23.2377ZM334.113 46.5568H365.128V57.0827H321.007V0.404388H364.07V10.9304H334.113V46.5568ZM374.563 57.0827V0.404388H400.612C405.822 0.404388 410.299 1.24112 414.043 2.91443C417.842 4.58774 420.772 7.01681 422.835 10.2016C424.898 13.3324 425.928 17.057 425.928 21.3754C425.928 25.6397 424.898 29.3374 422.835 32.4681C420.772 35.545 417.842 37.9201 414.043 39.5934C410.299 41.2128 405.822 42.0225 400.612 42.0225H383.517L390.68 35.3021V57.0827H374.563ZM409.81 57.0827L395.646 36.4356H412.822L427.068 57.0827H409.81ZM390.68 37.0024L383.517 29.6342H399.635C403 29.6342 405.496 28.9055 407.124 27.4481C408.806 25.9906 409.647 23.9664 409.647 21.3754C409.647 18.7304 408.806 16.6792 407.124 15.2217C405.496 13.7643 403 13.0356 399.635 13.0356H383.517L390.68 5.66738V37.0024ZM433.762 57.0827V0.404388H461.847C468.196 0.404388 473.785 1.565 478.616 3.88606C483.445 6.15319 487.217 9.39195 489.931 13.6023C492.643 17.8127 494.001 22.8328 494.001 28.6626C494.001 34.5463 492.643 39.6205 489.931 43.8848C487.217 48.0952 483.445 51.361 478.616 53.682C473.785 55.9492 468.196 57.0827 461.847 57.0827H433.762ZM452.974 42.1844H461.033C463.745 42.1844 466.106 41.6716 468.115 40.646C470.176 39.6205 471.778 38.1089 472.917 36.1117C474.057 34.0605 474.627 31.5775 474.627 28.6626C474.627 25.8016 474.057 23.3726 472.917 21.3754C471.778 19.3782 470.176 17.8667 468.115 16.8411C466.106 15.8156 463.745 15.3027 461.033 15.3027H452.974V42.1844Z"/></svg>
+      <p class="love">Зроблено з любовʼю до дизайну <span class="heart" aria-hidden="true">♥</span></p>
+      <p class="copy">© <span data-year>2026</span> Євген Олексюк. Усі права захищено</p>
+    </div>
+    <div class="foot-ctrls"><button class="theme-toggle lang-toggle" id="langToggle" type="button"></button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему"><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg></button></div>
+  </footer>
+</div>
+
+<div class="modal" id="soonModal" hidden role="dialog" aria-modal="true" aria-labelledby="soonTitle" aria-describedby="soonText">
+  <div class="modal-card">
+    <h2 id="soonTitle">Ого, тобі цікаво 😈</h2>
+    <p class="sub" id="soonText">Дякую за цікавість! Фан Фактс уже майже готові: збираю для тебе найсмачніше про дизайн, психологію та продукти. Зовсім скоро тут буде що почитати між квізами.</p>
+    <div class="btns"><button class="btn" type="button" id="soonOk">Чекатиму</button></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="analytics.js"></script>
+<script src="install.js"></script>
+<script src="nav.js"></script>
+<script>
+const GROUP = window.DQ_PREVIEW ? 'preview' : (new URLSearchParams(location.search).get('group') || 'general'); /* пісочниця з дашборда завжди пише в окрему групу */
+
+const $ = (id) => document.getElementById(id);
+try { if (!window.DQ_PREVIEW && new URLSearchParams(location.search).get('group')) localStorage.setItem('dq:lastGroup', JSON.stringify(GROUP)); } catch (e) {}
+const screens = ['sStart', 'sQuestion', 'sSending', 'sRetry', 'sDone', 'sClosed', 'sLoading'];
+const isEn = () => !!(window.dqI18n && dqI18n.lang() === 'en');
+
+let quiz = null;      // дані з сервера (без правильних відповідей)
+let curScreen = null; // який екран зараз показано
+let state = null;     // { name, startedAt, idx, answers[], times[], orders[][] }
+let qShownAt = 0;     // коли показали поточне питання (для часу на відповідь)
+let locked = false;
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// Анонімний ідентифікатор пристрою: одна спроба з одного браузера в межах групи.
+const DEVICE = (() => {
+  let id = store.get('dq:device');
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    store.set('dq:device', id);
+  }
+  return id;
+})();
+const progressKey = () => `dq:progress:${quiz.group}:${quiz.round}`;
+
+/* підписка студента на лист після квізу */
+$('subForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!window.DQ_SUBSCRIBE_OPEN) return;
+  const email = $('subEmail').value.trim();
+  $('subErr').textContent = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('subErr').textContent = 'Схоже, в адресі помилка. Перевір її, будь ласка.'; $('subEmail').focus(); return; }
+  $('subBtn').disabled = true;
+  try {
+    await dqApi('subscribe', { email, device: DEVICE, name: doneFullName || '', score: Number($('scoreNum').textContent) || 0 });
+    store.set('dq:sub', '1');
+    $('subForm').hidden = true; $('subDone').hidden = false; $('subDone').focus && $('subDone').setAttribute('tabindex', '-1');
+  } catch (err) { $('subErr').textContent = (err && err.message) || 'Не вдалося. Спробуй ще раз.'; }
+  finally { $('subBtn').disabled = false; }
+});
+
+/* відписка за посиланням з листа: ?unsubscribe=<token> */
+(function () {
+  const t = new URLSearchParams(location.search).get('unsubscribe');
+  if (!t) return;
+  history.replaceState(null, '', location.pathname);
+  dqApi('unsubscribe', { token: t }).catch(() => {});
+  $('soonTitle').textContent = 'Готово, відписали';
+  $('soonText').textContent = 'Більше листів про квіз не буде. Якщо передумаєш — залиш пошту після наступного квізу.';
+  $('soonOk').textContent = 'Зрозуміло';
+  setTimeout(() => openSoon(), 0);
+})();
+
+/* Фан Фактс поки закриті: замість переходу — віконце «скоро буде» */
+let soonReturn = null;
+const SOON = {
+  facts: ['Ого, тобі цікаво 😈', 'Дякую за цікавість! Фан Фактс уже майже готові: збираю для тебе найсмачніше про дизайн, психологію та продукти. Зовсім скоро тут буде що почитати між квізами.'],
+  about: ['Про мене — зовсім скоро', 'Готую сторінку про себе: хто я, чим займаюсь і де мене знайти. Поки що — проходь квіз 🙂']
+};
+function openSoon(kind) {
+  if (kind && SOON[kind]) { $('soonTitle').textContent = SOON[kind][0]; $('soonText').textContent = SOON[kind][1]; }
+  soonReturn = document.activeElement; $('soonModal').hidden = false; $('soonOk').focus();
+}
+/* «Про мене» поки закрита; Фан Фактс — поки DQ_FACTS_OPEN не увімкнено */
+if (!window.DQ_FACTS_OPEN) { $('factsLink').classList.add('is-locked'); $('factsLink').insertAdjacentHTML('beforeend', '<svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'); }
+/* «Про мене»: замок і віконце «скоро» — у nav.js */
+if (/^#(about|about-me|pro-mene)$/.test(location.hash) && !window.DQ_PREVIEW) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => window.dqSoonAbout && dqSoonAbout(), 300); }
+function closeSoon() { $('soonModal').hidden = true; if (soonReturn && soonReturn.focus) soonReturn.focus(); }
+document.querySelectorAll('[data-facts]').forEach((a) => a.addEventListener('click', (e) => {
+  window.dqTrack && dqTrack('facts_click', { where: a.id === 'factsLink' ? 'topbar' : 'done' });
+  dqApi('factsClick', { device: DEVICE, where: a.id === 'factsLink' ? 'topbar' : 'done' }).catch(() => {});
+  if (window.DQ_FACTS_OPEN) return;
+  e.preventDefault(); openSoon('facts');
+}));
+$('soonOk').addEventListener('click', closeSoon);
+$('soonModal').addEventListener('click', (e) => { if (e.target === $('soonModal')) closeSoon(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('soonModal').hidden) closeSoon(); });
+
+function show(id) {
+  curScreen = id;
+  screens.forEach((s) => { $(s).hidden = s !== id; });
+  const el = $(id);
+  el.classList.remove('slide-in'); void el.offsetWidth; el.classList.add('slide-in');
+  $('progress').hidden = id !== 'sQuestion';
+  /* хедер наскрізний: меню видно на кожному екрані, номер питання — у самому питанні */
+  window.scrollTo(0, 0);
+}
+
+function balWord(n) {
+  if (isEn()) return Math.abs(n) === 1 ? 'point' : 'points';
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return 'балів';
+  if (b === 1) return 'бал';
+  if (b >= 2 && b <= 4) return 'бали';
+  return 'балів';
+}
+
+window.addEventListener('dq:lang', () => {
+  const sw = $('scoreWord'); if (sw && !$('sDone').hidden) sw.textContent = balWord(Number($('scoreNum').textContent) || 0);
+});
+
+/* прогрес: суцільна смужка, заповнена на частку пройдених питань */
+function setProgress(idx) {
+  const bar = $('progress'), n = quiz.total;
+  if (!bar.firstElementChild) bar.appendChild(document.createElement('i'));
+  bar.firstElementChild.style.width = `${(Math.min(idx, n) / n) * 100}%`;
+  bar.setAttribute('aria-valuemax', n); bar.setAttribute('aria-valuenow', Math.min(idx, n));
+}
+
+function shuffled(n) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  if (n <= 2) return a;                       // так/ні не перемішуємо
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ── старт ── */
+$('nameInput').addEventListener('input', () => {
+  $('startBtn').disabled = $('nameInput').value.trim().length < 2;
+  $('startErr').textContent = '';
+});
+$('startForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('nameInput').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) { $('startErr').textContent = 'Напиши імʼя, щоб куратор бачив твій результат.'; return; }
+  window.dqTrack && dqTrack('quiz_start', { lang: window.dqI18n ? dqI18n.lang() : 'uk' });
+  state = {
+    name,
+    startedAt: new Date().toISOString(),
+    idx: 0,
+    answers: new Array(quiz.total).fill(-1),
+    times: new Array(quiz.total).fill(0),
+    orders: quiz.questions.map((q) => shuffled(q.options.length))
+  };
+  store.set(progressKey(), state);
+  renderQuestion();
+});
+
+/* ── питання ── */
+function renderQuestion() {
+  const q = quiz.questions[state.idx];
+  const order = state.orders[state.idx];
+  locked = false;
+
+  if (!Array.isArray(state.times)) state.times = new Array(quiz.total).fill(0);
+  qShownAt = Date.now();
+  $('meta').textContent = `${String(state.idx + 1).padStart(2, '0')} / ${quiz.total}`;
+  setProgress(state.idx);
+  $('qNum').textContent = `питання ${state.idx + 1} з ${quiz.total}`;
+  $('qText').textContent = q.text;
+  $('qText').classList.toggle('long', q.text.length > 90);
+
+  const media = $('qMedia');
+  media.innerHTML = '';
+  if (q.kind === 'image' && q.img && /^data:image\//.test(q.img)) {
+    const im = document.createElement('img');
+    im.className = 'qimg'; im.src = q.img; im.alt = 'Ілюстрація до питання';
+    media.appendChild(im);
+  } else if (q.kind === 'image') media.appendChild(skeletonMock());
+
+  const box = $('qOpts');
+  box.className = 'opts fresh' + (q.kind === 'glyph' ? ' glyphs' : '');
+  box.innerHTML = '';
+  // знімаємо «fresh», коли курсор реально зрушив (> 6 px) — тоді hover знову працює
+  let p0 = null;
+  const onMove = (e) => {
+    if (!p0) { p0 = [e.clientX, e.clientY]; return; }
+    if (Math.abs(e.clientX - p0[0]) + Math.abs(e.clientY - p0[1]) > 6) { box.classList.remove('fresh'); document.removeEventListener('pointermove', onMove); }
+  };
+  document.removeEventListener('pointermove', box._dqMove || (() => {}));
+  box._dqMove = onMove;
+  document.addEventListener('pointermove', onMove);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  order.forEach((orig, pos) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.setAttribute('role', 'listitem');
+    const key = document.createElement('span');
+    key.className = 'key';
+    key.textContent = pos + 1;   // номер = гаряча клавіша 1–N
+    const label = document.createElement('span');
+    label.textContent = q.options[orig];
+    if (q.kind === 'glyph') {
+      label.className = 'glyph ' + ((q.styles && q.styles[orig]) || '');
+      b.append(label, key);
+    } else {
+      b.append(key, label);
+    }
+    if (state.answers[state.idx] === orig) b.classList.add('picked');
+    b.addEventListener('click', () => pick(orig, b));
+    box.appendChild(b);
+  });
+
+  show('sQuestion');
+}
+
+function pick(orig, btn) {
+  if (locked) return;
+  locked = true;
+  $('qOpts').classList.add('locked');
+  [...$('qOpts').children].forEach((c) => c.classList.toggle('picked', c === btn));
+  state.answers[state.idx] = orig;
+  // час на відповідь: від показу питання до вибору (якщо сторінку перезавантажили — додається)
+  if (qShownAt) state.times[state.idx] = Math.round(((state.times[state.idx] || 0) + (Date.now() - qShownAt) / 1000) * 10) / 10;
+  qShownAt = 0;
+  store.set(progressKey(), state);
+  setTimeout(() => {
+    $('qOpts').classList.remove('locked');
+    if (state.idx < quiz.total - 1) {
+      state.idx++;
+      store.set(progressKey(), state);
+      renderQuestion();
+    } else {
+      setProgress(quiz.total);
+      finish();
+    }
+  }, 320);
+}
+
+document.addEventListener('keydown', (e) => {
+  if ($('sQuestion').hidden || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');   // цифри зверху й на цифровому блоці, за будь-якої розкладки
+  const n = m ? Number(m[1]) : parseInt(e.key, 10);
+  const opts = $('qOpts').children;
+  if (n >= 1 && n <= opts.length) opts[n - 1].click();
+});
+
+function skeletonMock() {
+  const wrap = document.createElement('div');
+  wrap.className = 'mock';
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', 'Інтерфейс картки: сірі прямокутники на місці аватара, тексту та зображення');
+  wrap.innerHTML =
+    '<div class="mock-bar"><b></b><b></b><b></b></div>' +
+    '<div class="mock-body">' +
+      '<div class="sk ava"></div>' +
+      '<div class="sk-lines"><div class="sk" style="width:70%"></div><div class="sk" style="width:45%"></div></div>' +
+      '<div class="sk wide"></div>' +
+      '<div class="sk-row"><div class="sk"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:60%"></div></div>' +
+    '</div>';
+  return wrap;
+}
+
+/* ── фініш ── */
+async function finish() {
+  show('sSending');
+  if (!state.finishedAt) { state.finishedAt = new Date().toISOString(); store.set(progressKey(), state); }
+  try {
+    const res = await dqApi('submit', {
+      device: DEVICE,
+      payload: { group: GROUP, name: state.name, answers: state.answers, times: state.times || [], startedAt: state.startedAt, finishedAt: state.finishedAt }
+    });
+    store.del(progressKey());
+    window.dqTrack && dqTrack('quiz_complete', { score: res.score, repeat: !!res.repeat, lang: window.dqI18n ? dqI18n.lang() : 'uk' });
+    showDone(res.score, !!res.repeat);
+  } catch (err) {
+    const msg = (err && err.message) || '';
+    if (/закрито/i.test(msg)) { show('sClosed'); return; }
+    $('retryMsg').textContent = msg || 'Перевір інтернет і спробуй ще раз. Відповіді нікуди не зникли.';
+    show('sRetry');
+  }
+}
+$('retryBtn').addEventListener('click', finish);
+
+function firstName(full) {
+  const w = String(full || '').replace(/\s+/g, ' ').trim().split(' ')[0] || '';
+  return w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+}
+let doneFullName = '';
+/* Розбір тесту на пошту: кнопка активна, лише коли адреса схожа на справжню */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const srcNorm = (t) => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+$('anEmail').addEventListener('input', () => {
+  $('anBtn').disabled = !EMAIL_RE.test($('anEmail').value.trim());
+  $('anErr').textContent = '';
+});
+async function analysisLinks() {
+  // джерела до кожного питання — з data/sources.json сайту (лише для листа, на сторінці не показуються)
+  try {
+    const src = await (await fetch('data/sources.json', { cache: 'no-cache' })).json();
+    const out = {};
+    ((quiz && quiz.questions) || []).forEach((q, i) => {
+      const ids = src.t[srcNorm(q.text)] || [];
+      const ls = ids.map((k) => src.u[k]).filter(Boolean).slice(0, 3);
+      if (ls.length) out[Number.isInteger(q.i) ? q.i : i] = ls;
+    });
+    return out;
+  } catch (e) { return {}; }
+}
+$('analyzeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('anEmail').value.trim();
+  if (!EMAIL_RE.test(email)) { $('anErr').textContent = 'Схоже, в адресі помилка. Перевір її, будь ласка.'; return; }
+  const btn = $('anBtn');
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = 'Аналізуємо…';
+  $('anErr').textContent = '';
+  try {
+    const links = await analysisLinks();
+    await dqApi('analysis', { device: DEVICE, group: GROUP, email, links });
+    window.dqTrack && dqTrack('analysis_request', {});
+    $('analyzeForm').hidden = true;
+    $('anDone').textContent = isEn() ? `Done! Your analysis is on its way to ${email}. Check your inbox in a minute (and Spam, just in case).` : `Готово! Розбір уже летить на ${email}. Зазирни в пошту за хвилину — і в «Спам» про всяк випадок.`;
+    $('anDone').hidden = false;
+    $('anDone').focus();
+  } catch (err) {
+    $('anErr').textContent = (err && err.message) || 'Не вдалося надіслати. Перевір інтернет і спробуй ще раз.';
+    btn.disabled = false;
+  } finally {
+    btn.textContent = label;
+    if (!$('analyzeForm').hidden) btn.disabled = !EMAIL_RE.test($('anEmail').value.trim());
+  }
+});
+function showDone(score, repeat, name) {
+  doneFullName = name || (state && state.name) || '';
+  $('subForm').hidden = !window.DQ_SUBSCRIBE_OPEN || !!store.get('dq:sub');
+  $('subDone').hidden = true;
+  $('analyzeForm').hidden = false; $('anDone').hidden = true; $('anErr').textContent = '';
+  $('anBtn').disabled = !EMAIL_RE.test($('anEmail').value.trim());
+  const fn = firstName(name || (state && state.name));
+  $('doneName').textContent = fn ? fn + ',' : '';
+  $('doneName').hidden = !fn;
+  $('meta').textContent = 'design quiz';
+  $('scoreWord').textContent = balWord(score);
+  show('sDone');
+  const el = $('scoreNum');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || score <= 0) { el.textContent = score; return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(score * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ── запуск ──
+   Питання майже не змінюються, тож останню відповідь сервера тримаємо на пристрої: екран старту
+   зʼявляється одразу, а сервер у фоні лише підтверджує, чи квіз відкритий і чи цей пристрій уже проходив. */
+const QUIZ_CACHE = 'dq:quizCache:' + GROUP;
+function route(q) {
+  quiz = q;
+  window.dqNavQuiz && dqNavQuiz(!!q.open);
+  if (quiz.done) { store.del(progressKey()); showDone(quiz.done.score, true, quiz.done.name); return; }
+  if (!quiz.open) { show('sClosed'); return; }
+  const saved = store.get(progressKey());
+  if (saved && Array.isArray(saved.answers) && saved.answers.length === quiz.total) {
+    state = saved;
+    if (state.finishedAt) { finish(); return; }
+    renderQuestion();
+    return;
+  }
+  show('sStart');
+  $('nameInput').focus({ preventScroll: true });
+}
+async function boot() {
+  const cached = store.get(QUIZ_CACHE);
+  const fast = cached && cached.open && !cached.done && Array.isArray(cached.questions) && cached.questions.length === cached.total;
+  if (fast) route(cached);
+  else {
+    show('sLoading');
+    $('loadMsg').textContent = 'Зʼєднуємось — це може зайняти кілька секунд';
+    $('reloadBtn').hidden = true;
+  }
+  let fresh;
+  try {
+    fresh = await dqApi('quiz', { group: GROUP, device: DEVICE });
+  } catch (err) {
+    if (fast) return; // офлайн або сервер не відповів — працюємо з копією, відповіді все одно перевірить сервер при надсиланні
+    $('loadMsg').textContent = (err && err.message) || 'Не вдалося завантажити квіз.';
+    $('reloadBtn').hidden = false;
+    return;
+  }
+  store.set(QUIZ_CACHE, fresh);
+  window.dqNavQuiz && dqNavQuiz(!!fresh.open);
+  if (!fast) { route(fresh); return; }
+  const same = fresh.total === cached.total && JSON.stringify(fresh.questions) === JSON.stringify(cached.questions);
+  // студент іще на старті — показуємо те, що каже сервер (вже проходив, закрито, нові питання)
+  if (curScreen === 'sStart') { if (fresh.done || !fresh.open || !same) route(fresh); else quiz = fresh; return; }
+  // уже відповідає: якщо питання не змінились, просто оновлюємо дані; інакше — починаємо з чистого аркуша
+  if (fresh.done) { route(fresh); return; }
+  if (same) { quiz = fresh; return; }
+  store.del(progressKey()); route(fresh);
+}
+$('reloadBtn').addEventListener('click', boot);
+boot();
+</script>
+<script>document.querySelectorAll("[data-year]").forEach((e) => { e.textContent = new Date().getFullYear(); });</script>
+<script>
+(() => {
+  const f = document.querySelector('.site-foot'); if (!f) return;
+  let raf = 0;
+  const upd = () => { raf = 0;
+    const doc = document.documentElement; const max = doc.scrollHeight - innerHeight;
+    const compact = max > 8 && scrollY > 8;
+    f.classList.toggle('compact', compact);
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  new ResizeObserver(req).observe(document.body); upd();
+})();
+</script>
+<script>window.dqVisit && window.dqVisit('quiz');</script>
+<script>
+(() => {
+  const b = document.getElementById('themeToggle'); if (!b || !window.dqTheme) return;
+  const sync = () => { const dark = dqTheme.current() === 'dark'; b.classList.toggle('is-dark', dark); b.setAttribute('aria-label', dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'); b.title = b.getAttribute('aria-label'); };
+  b.addEventListener('click', () => { dqTheme.set(dqTheme.current() === 'dark' ? 'light' : 'dark'); sync(); });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  sync();
+})();
+</script>
+</body>
+</html>
