@@ -1,69 +1,93 @@
-// Фон сторінки «Фан Фактс»: напівпрозорі градієнтні стрічки, що повільно літають під картками,
-// обертаються, плавно змінюють форму, а їхній градієнт іде по колу кольорів.
-// Лише SVG + кілька рядків JS: жодних картинок чи бібліотек, ~3 КБ.
+// Фон сторінки «Фан Фактс»: напівпрозорі SVG-стрічки (ріббони), що літають під картками,
+// обертаються, вигинаються хвилею і перекручуються навколо своєї осі — видно то лицьовий, то зворотний бік.
+// Градієнт повільно йде по колу кольорів. Лише вектор + невеликий скрипт, без картинок і бібліотек.
 // Якщо в системі вимкнено анімацію — стрічки стоять на місці. Коли вкладка прихована — пауза.
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const N = innerWidth < 600 ? 7 : 12;
-  const SAMPLES = 7; // точок уздовж кожного краю стрічки
+  const N = innerWidth < 600 ? 6 : 10;
+  const S = 28; // точок уздовж стрічки
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Насиченість і світлота підібрані так, щоб на будь-якому відтінку сірий текст на фоні мав контраст ≥ 4,5:1
-  const hsl = (h) => `hsl(${((h % 360) + 360) % 360.0} 85% 58%)`;
+  const hsl = (h) => `hsl(${(((h % 360) + 360) % 360).toFixed(0)} 85% 58%)`;
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
 
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'facts-bg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
   const defs = document.createElementNS(NS, 'defs'); svg.appendChild(defs);
   let W = innerWidth, H = innerHeight;
+
+  function grad(id, len) {
+    const g = document.createElementNS(NS, 'linearGradient');
+    g.id = id; g.setAttribute('gradientUnits', 'userSpaceOnUse');
+    g.setAttribute('x1', -len / 2); g.setAttribute('x2', len / 2); g.setAttribute('y1', 0); g.setAttribute('y2', 0);
+    const stops = [0, 0.15, 0.85, 1].map((o) => { const s = document.createElementNS(NS, 'stop'); s.setAttribute('offset', o); g.appendChild(s); return s; });
+    stops[0].setAttribute('stop-opacity', '0'); stops[3].setAttribute('stop-opacity', '0'); // кінці розчиняються
+    defs.appendChild(g);
+    return stops;
+  }
+
   const bars = [];
   for (let i = 0; i < N; i++) {
-    const g = document.createElementNS(NS, 'linearGradient');
-    g.id = 'fbg' + i;
-    const stops = [0, 0.5, 1].map((o) => { const s = document.createElementNS(NS, 'stop'); s.setAttribute('offset', o); g.appendChild(s); return s; });
-    stops[0].setAttribute('stop-opacity', '0'); // хвіст стрічки розчиняється
-    defs.appendChild(g);
-    const p = document.createElementNS(NS, 'path');
-    p.setAttribute('fill', 'url(#fbg' + i + ')');
-    svg.appendChild(p);
-    const ang = rnd(0, Math.PI * 2), sp = rnd(12, 34);
-    const len = rnd(180, 420), th = rnd(10, 26);
-    // gradientUnits=userSpaceOnUse: градієнт іде вздовж стрічки, навіть коли вона вигинається
-    g.setAttribute('gradientUnits', 'userSpaceOnUse');
-    g.setAttribute('x1', -len / 2); g.setAttribute('x2', len / 2); g.setAttribute('y1', 0); g.setAttribute('y2', 0);
+    const len = rnd(220, 480), th = rnd(16, 34);
+    const grp = document.createElementNS(NS, 'g');
+    const back = document.createElementNS(NS, 'path'), front = document.createElementNS(NS, 'path');
+    back.setAttribute('fill', `url(#fbgb${i})`); front.setAttribute('fill', `url(#fbgf${i})`);
+    grp.append(back, front); svg.appendChild(grp);
+    const ang = rnd(0, TAU), sp = rnd(12, 32);
     bars.push({
-      p, stops, len, th,
+      grp, back, front, len, th,
+      sf: grad('fbgf' + i, len), sb: grad('fbgb' + i, len),
       x: rnd(0, W), y: rnd(0, H), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-      a: rnd(0, 360), va: rnd(-6, 6),
-      hue: rnd(0, 360), vh: rnd(8, 18) * (Math.random() < 0.5 ? -1 : 1), // градусів кольорового кола за секунду
-      ph: rnd(0, 6.28), wv: rnd(0.35, 0.8), amp: rnd(0.08, 0.2), // хвиля вигину
-      tp: rnd(0, 6.28), tv: rnd(0.4, 0.9) // «дихання» товщини
+      a: rnd(0, 360), va: rnd(-8, 8),                                      // обертання, град/с
+      hue: rnd(0, 360), vh: rnd(8, 18) * (Math.random() < 0.5 ? -1 : 1),  // рух по колу кольорів, град/с
+      ph: rnd(0, TAU), wv: rnd(0.3, 0.7), amp: rnd(0.06, 0.16),            // хвиля вигину
+      turns: rnd(0.6, 1.6), tw: rnd(0.5, 1.1) * (Math.random() < 0.5 ? -1 : 1), tph: rnd(0, TAU) // перекручування
     });
   }
 
-  // Замкнений контур через точки з плавними кривими (Catmull-Rom → кубічні Безьє)
-  function smooth(pts) {
-    const n = pts.length; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-      d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-    }
-    return d + 'Z';
-  }
-
+  const f = (n) => n.toFixed(1);
   function draw(b, t) {
-    const top = [], bot = [], L = b.len, A = b.amp * L;
-    for (let i = 0; i < SAMPLES; i++) {
-      const u = i / (SAMPLES - 1), x = (u - 0.5) * L;
-      const cy = A * Math.sin(u * Math.PI * 1.6 + b.ph + t * b.wv);       // вигин центральної лінії
-      const taper = Math.sin(Math.PI * (0.06 + u * 0.88));                  // кінці тонші
-      const half = (b.th / 2) * taper * (1 + 0.45 * Math.sin(u * 5 + b.tp + t * b.tv));
-      top.push([x, cy - half]); bot.unshift([x, cy + half]);
+    const L = b.len, A = b.amp * L;
+    const P = [];
+    for (let i = 0; i < S; i++) {
+      const u = i / (S - 1), x = (u - 0.5) * L;
+      const k = u * Math.PI * 1.6 + b.ph + t * b.wv;
+      const y = A * Math.sin(k);
+      const dy = A * Math.cos(k) * Math.PI * 1.6 / L;                         // нахил центральної лінії
+      const nl = Math.hypot(1, dy), nx = -dy / nl, ny = 1 / nl;               // нормаль
+      const taper = Math.min(1, Math.sin(Math.PI * u) * 2.2);
+      const w = (b.th / 2) * taper * Math.cos(u * TAU * b.turns + b.tph + t * b.tw); // знак = який бік видно
+      P.push([x, y, nx, ny, w]);
     }
-    b.p.setAttribute('d', smooth(top.concat(bot)));
-    b.p.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.a.toFixed(1)})`);
-    b.stops[0].setAttribute('stop-color', hsl(b.hue));
-    b.stops[1].setAttribute('stop-color', hsl(b.hue));
-    b.stops[2].setAttribute('stop-color', hsl(b.hue + 70));
+    let dF = '', dB = '';
+    let seg = [P[0]];
+    const flush = () => {
+      if (seg.length < 2) return;
+      const s = seg.reduce((m, p) => m + p[4], 0) >= 0;
+      let d = '';
+      seg.forEach((p, j) => { d += (j ? 'L' : 'M') + f(p[0] + p[2] * p[4]) + ' ' + f(p[1] + p[3] * p[4]); });
+      for (let j = seg.length - 1; j >= 0; j--) { const p = seg[j]; d += 'L' + f(p[0] - p[2] * p[4]) + ' ' + f(p[1] - p[3] * p[4]); }
+      d += 'Z';
+      if (s) dF += d; else dB += d;
+    };
+    for (let i = 1; i < S; i++) {
+      const p0 = P[i - 1], p1 = P[i];
+      if ((p0[4] < 0) !== (p1[4] < 0)) {                                     // перекрут: ширина проходить через нуль
+        const r = p0[4] / (p0[4] - p1[4]);
+        const z = p0.map((v, j) => v + (p1[j] - v) * r); z[4] = 0;
+        seg.push(z); flush(); seg = [z];
+      }
+      seg.push(p1);
+    }
+    flush();
+    b.front.setAttribute('d', dF); b.back.setAttribute('d', dB);
+    b.grp.setAttribute('transform', `translate(${f(b.x)} ${f(b.y)}) rotate(${f(b.a)})`);
+    // лицьовий бік — градієнт h → h+70, зворотний — зсунутий по колу кольорів, щоб перекрут читався
+    b.sf[0].setAttribute('stop-color', hsl(b.hue)); b.sf[1].setAttribute('stop-color', hsl(b.hue));
+    b.sf[2].setAttribute('stop-color', hsl(b.hue + 70)); b.sf[3].setAttribute('stop-color', hsl(b.hue + 70));
+    b.sb[0].setAttribute('stop-color', hsl(b.hue + 150)); b.sb[1].setAttribute('stop-color', hsl(b.hue + 150));
+    b.sb[2].setAttribute('stop-color', hsl(b.hue + 220)); b.sb[3].setAttribute('stop-color', hsl(b.hue + 220));
   }
 
   bars.forEach((b) => draw(b, 0));
