@@ -98,6 +98,12 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 .theme-toggle.is-dark .i-sun { display: block; }
 .theme-toggle.is-dark .i-moon { display: none; }
 @media (max-width: 520px) { .theme-toggle { width: 36px; height: 36px; } }
+
+/* анімований фон: смужки під усім вмістом, напівпрозорі, щоб текст лишався контрастним */
+.facts-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .12; } /* група прозора цілком: смужки, що перетинаються, не темнішають; контраст сірого тексту ≥ 4.8:1 */
+@media (prefers-color-scheme: dark) { :root:not(.day) .facts-bg { opacity: .16; } }
+:root.night .facts-bg { opacity: .16; }
+.app { position: relative; z-index: 1; }
 </style>
 </head>
 <body class="student">
@@ -127,6 +133,7 @@ a:focus-visible { outline: 2.5px solid var(--accent-line); outline-offset: 3px; 
 <script src="analytics.js"></script>
 <script src="install.js"></script>
 <script src="nav.js"></script>
+<script src="facts-bg.js"></script>
 <script>
 const SOURCE_SITES = {
   'NN/g': ['nngroup.com'], 'Baymard': ['baymard.com'], 'MeasuringU': ['measuringu.com'],
