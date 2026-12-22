@@ -142,6 +142,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .src { display: inline-flex; align-items: center; gap: 6px; }
 .src b { color: var(--fg); font-weight: 600; }
 .src-logo { width: 16px; height: 16px; border-radius: 4px; flex: none; background: #fff; object-fit: contain; }
+.src-mono { display: inline-grid; place-items: center; background: var(--soft); color: var(--muted); font: 700 8px/1 var(--mono); letter-spacing: -0.02em; }
 .src-book { display: inline-grid; place-items: center; background: none; color: var(--muted); }
 .src-book svg { width: 15px; height: 15px; }
 /* ── факти ── */
@@ -2032,8 +2033,12 @@ const SOURCE_SITES = {
   'NN/g': ['nngroup.com'], 'Baymard': ['baymard.com'], 'MeasuringU': ['measuringu.com'],
   'Design Council': ['designcouncil.org.uk'], 'Butterick': ['practicaltypography.com'],
   'W3C WAI': ['w3.org'], 'Material / HIG': ['m3.material.io', 'developer.apple.com'],
-  'Laws of UX': ['lawsofux.com'], 'IxDF': ['interaction-design.org'], 'Smashing': ['smashingmagazine.com']
+  'Laws of UX': ['lawsofux.com'], 'IxDF': ['interaction-design.org'], 'Smashing': ['smashingmagazine.com'],
+  'WebAIM': ['webaim.org'], 'Web Almanac': ['almanac.httparchive.org'], 'The Decision Lab': ['thedecisionlab.com'],
+  'GOV.UK': ['gov.uk'], 'Microsoft Inclusive': ['inclusive.microsoft.design']
 };
+/* якщо логотипа джерела ще немає — кружечок з ініціалами, а не іконка книжки */
+const srcMono = (name) => { const m = el('span', 'src-logo src-mono', name.replace(/^The\s+/i, '').split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()); m.setAttribute('aria-hidden', 'true'); return m; };
 const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 /* джерела до питань і фактів (data/sources.json): 2–3 сторінки з довірених джерел */
 let SRC = null;
@@ -2062,7 +2067,7 @@ function sourceTag(name) {
       const im = document.createElement('img');
       im.className = 'src-logo'; im.alt = ''; im.width = 16; im.height = 16; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
       im.src = 'brand/sources/' + d + '.png';
-      im.addEventListener('error', () => im.remove());
+      im.addEventListener('error', () => im.replaceWith(srcMono(name)));
       t.appendChild(im);
     });
   } else {
