@@ -120,7 +120,11 @@ html body .site-foot { --fh: 23.5px; --fo: 13px; --fl: 6px; padding-top: 5px; pa
 html body .site-foot .hero { width: var(--fh); height: auto; margin: 0; align-self: center; }
 html body .site-foot .meta { display: grid; gap: 3px; min-width: 0; padding: 0; text-align: left; align-self: center; }
 html body .site-foot .dn-logo { height: var(--fl); width: auto; align-self: auto; }
-html body .site-foot .love { display: none; }
+html body .site-foot .meta { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; }
+html body .site-foot .meta .dn-logo { grid-column: 1; }
+html body .site-foot .meta .love { display: block; grid-column: 2; margin: 0; font: 500 10px/1.25 var(--body); color: var(--fg); text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; } /* «Зроблено з любовʼю до дизайну» лишається і в зменшеному футері — поруч із логотипом */
+html body .site-foot .meta .love .heart { color: var(--accent); }
+html body .site-foot .meta .copy { grid-column: 1 / -1; }
 html body .site-foot .copy { margin: 0; font: 400 10px/1.25 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body .site-foot .foot-ctrls { gap: 15px; align-self: center; }
 html body .site-foot .theme-toggle { width: 30px; height: 30px; }
