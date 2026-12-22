@@ -65,7 +65,7 @@ const UI_EXACT = {
   'Design Nerd — на головну': 'Design Nerd — home',
   'Головна': 'Home',
   'Привіт, я Євген': 'Hi, I’m Yevgen',
-  'Senior UX Designer, у дизайні з 2013 року. Курую курси з UX-дизайну й менторю дизайнерів. Цей сайт я зробив для своїх студентів: тут можна перевірити знання без стресу і щодня дізнаватися щось нове.': 'Senior UX Designer, in design since 2013. I curate UX design courses and mentor designers. I made this site for my students: a place to test your knowledge without stress and learn something new every day.',
+  'Євген Олексюк (Yevgen Oleksiuk), Senior UX Designer, у дизайні з 2013 року. Курую курси з UX-дизайну й менторю дизайнерів: допомагаю з карʼєрою, портфоліо та підготовкою до співбесід. Цей сайт я зробив для своїх студентів: тут можна перевірити знання без стресу і щодня дізнаватися щось нове.': 'Yevgen Oleksiuk, Senior UX Designer, in design since 2013. I curate UX design courses and mentor designers: I help with careers, portfolios and interview prep. I made this site for my students: a place to test your knowledge without stress and learn something new every day.',
   'квіз': 'quiz',
   'Перевір себе': 'Test yourself',
   'Короткий квіз з UX-дизайну. Відповідаєш на питання, бачиш свій бал, а розбір помилок можна отримати на пошту.': 'A short UX design quiz. Answer the questions, see your score, and get a breakdown of your mistakes by email.',
