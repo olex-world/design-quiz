@@ -1085,7 +1085,7 @@ function setRole(role) {
   document.body.classList.toggle('is-student', student);
   $('main').hidden = student; $('studentView').hidden = !student;
   const f = $('studentFrame');
-  if (student) { if (!f.getAttribute('src')) f.src = './?preview=1'; }
+  if (student) { if (!f.getAttribute('src')) f.src = 'home?preview=1'; }
   else { f.removeAttribute('src'); }
   window.scrollTo(0, 0); fitStudentView();
 }

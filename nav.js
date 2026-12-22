@@ -1,5 +1,5 @@
 // Меню сторінок студента: «Квіз» показує замок, поки квіз закритий у дашборді;
-// «Про мене» поки закрита (у «Студент вʼю» дашборда — відкрита). Підключати після api.js.
+// Підключати після api.js.
 (function () {
   const LOCK = '<svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -41,11 +41,6 @@
   };
 
   function init() {
-    document.querySelectorAll('.site-nav a[data-about]').forEach((a) => {
-      if (window.DQ_PREVIEW) { a.href = 'about-me'; setLock(a, false); return; }
-      setLock(a, true);
-      a.addEventListener('click', (e) => { e.preventDefault(); window.dqTrack && dqTrack('about_click'); window.dqSoonAbout(); });
-    });
     if (window.DQ_PREVIEW || document.body.dataset.page === 'quiz') return;
     /* інші сторінки: спершу те, що вже знає цей пристрій, потім тиха перевірка на сервері */
     const g = group(), cached = get('dq:quizCache:' + g);
