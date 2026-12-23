@@ -76,6 +76,8 @@ const UI_EXACT = {
   'Факти про дизайн, психологію та продукти, кожен з іншого перевіреного джерела. Завтра будуть нові.': 'Facts about design, psychology and products, each from a different trusted source. New ones tomorrow.',
   'Читати факти': 'Read the facts',
   'Мої статті': 'My articles',
+  'Статті': 'Articles',
+  'Відео': 'Videos',
   'Усі статті на Medium ↗': 'All articles on Medium ↗',
   'Усі статті на Medium': 'All articles on Medium',
   'Мої виступи': 'My talks',
