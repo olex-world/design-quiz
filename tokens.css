@@ -138,3 +138,8 @@ body.student .topbar::before, body.student .site-foot::after {
 }
 body.student .site-foot { position: sticky; z-index: 20; }
 body.student .topbar::before { top: -80px; } /* закриває і відступ над хедером до верху вікна */
+
+/* Іконки: єдиний набір Material Symbols Rounded (Google, Apache 2.0), вбудовані як SVG — без шрифтів і запитів */
+svg.mi { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.arrow svg.mi, .go svg.mi { width: 1.1em; height: 1.1em; }
+.heart svg.mi { width: 1em; height: 1em; vertical-align: -0.15em; }
