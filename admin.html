@@ -201,6 +201,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; backgr
 .nq { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .nq .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 500 12px/1.3 var(--mono); color: var(--muted); }
 .nq .meta b { color: var(--fg); font-weight: 600; }
+.nq .meta .gen { white-space: nowrap; }
 /* джерела для вивчення теми — лише в дашборді */
 .srcs { display: grid; gap: 6px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .nq .srcs { margin: auto 0 0; }
@@ -1904,6 +1905,7 @@ function candCard(c) {
   if (c.topic) meta.appendChild(el('span', null, c.topic));
   if (c.source) meta.appendChild(sourceTag(c.source));
   meta.appendChild(el('span', null, `пропоновано: ${c.points} ${plural(c.points, 'бал', 'бали', 'балів')}`));
+  { const g = genTag(c); if (g) meta.appendChild(g); }
   meta.prepend(el('span', 'lvl lvl-' + (c.level || 'junior'), LEVEL_NAMES[c.level] || 'Junior'));
   card.appendChild(meta);
   card.appendChild(el('h3', null, c.text));
@@ -2042,7 +2044,23 @@ const srcMono = (name) => { const m = el('span', 'src-logo src-mono', name.repla
 const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 /* джерела до питань і фактів (data/sources.json): 2–3 сторінки з довірених джерел */
 let SRC = null;
-const SRC_P = fetch('data/sources.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => { SRC = j || { u: {}, id: {}, t: {} }; }).catch(() => { SRC = { u: {}, id: {}, t: {} }; });
+const SRC_P0 = fetch('data/sources.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => { SRC = j || { u: {}, id: {}, t: {} }; }).catch(() => { SRC = { u: {}, id: {}, t: {} }; });
+/* дата, коли Claude згенерував пропозицію: поле date у самому записі, data/created.json (з історії репозиторію) або дата в id партії q-YYYYMMDD-NN */
+let CREATED = {};
+const CREATED_P = fetch('data/created.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((j) => { CREATED = j || {}; }).catch(() => {});
+const SRC_P = Promise.all([SRC_P0, CREATED_P]);
+function createdOf(x) {
+  let d = (x && x.date) || CREATED[x && x.id] || '';
+  if (!d) { const m = /^q-(\d{4})(\d{2})(\d{2})-/.exec((x && x.id) || ''); if (m) d = `${m[1]}-${m[2]}-${m[3]}`; }
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+}
+function genTag(x) {
+  const d = createdOf(x); if (!d) return null;
+  const [y, m, dd] = d.split('-');
+  const t = el('span', 'gen', `згенеровано ${dd}.${m}.${y}`);
+  t.title = 'Коли Claude згенерував цю пропозицію';
+  return t;
+}
 const srcNorm = (t) => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
 function srcLinks(id, text) {
   if (!SRC) return null;
@@ -2291,6 +2309,7 @@ function factCard(f) {
   if (on) meta.appendChild(el('span', 'fav-label', 'обране'));
   meta.appendChild(el('span', null, f.topic));
   meta.appendChild(sourceTag(f.source));
+  { const g = genTag(f); if (g) meta.appendChild(g); }
   card.append(meta, el('p', null, f.text));
   const star = el('button', 'star'); star.type = 'button'; star.innerHTML = STAR;
   star.setAttribute('aria-pressed', String(on));
