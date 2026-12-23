@@ -78,6 +78,7 @@ const UI_EXACT = {
   'Мої статті': 'My articles',
   'Усі статті на Medium ↗': 'All articles on Medium ↗',
   'Усі статті на Medium': 'All articles on Medium',
+  'Мої виступи': 'My talks',
   'Готую сторінку про себе: хто я, чим займаюсь і де мене знайти. Поки що — проходь квіз 🙂': 'I’m preparing a page about myself: who I am, what I do and where to find me. For now, take the quiz 🙂',
   'Прогрес квізу': 'Quiz progress',
   'Обирай відповіді на клавіатурі: цифри 1, 2, 3…': 'Use your keyboard to pick an answer: press 1, 2, 3…',
